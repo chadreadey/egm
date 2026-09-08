@@ -89,3 +89,19 @@ Per `docs/04-roadmap/milestones.md`, M1 is single-user with SQLite and no auth b
 basic auth. **Supabase/Postgres, share links, and real user auth (magic link) arrive at M3**
 ("Shareable App") alongside the map library, re-run diff, and exports — none of that exists in
 this deploy. Don't design against a database migration or a multi-tenant auth model until M3.
+
+## Lessons from the first deploy (2026-09-08)
+
+- **Volume ownership.** Railway mounts the volume over `/data` as root at container start, which
+  overrides any `chown` done in the image. A non-root `USER` then fails with `SQLITE_CANTOPEN`.
+  Fix in place: `docker/entrypoint.sh` runs as root only to `chown` the mount, then `exec setpriv`
+  drops to `egm`. Keep this if you ever change the user or the mount path.
+- **"Application not found" (404 from Railway's edge) and 502s** are normal while a deployment is
+  building or crash-looping — check `railway service status --all --json` and `railway logs`
+  before assuming routing is wrong.
+- **A green deploy workflow means `railway up` uploaded, not that the app is healthy.** The
+  Railway healthcheck on `/health` is the real signal; the workflow does not wait for it. Worth
+  adding a post-deploy `curl /health` step with retries.
+- **Builder.** The service config displays `RAILPACK` as its builder until the first build reads
+  `railway.json`; the build log's `[runtime n/m]` stages confirm the Dockerfile was used.
+
