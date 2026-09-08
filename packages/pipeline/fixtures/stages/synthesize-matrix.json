@@ -1,0 +1,44 @@
+{
+  "taxonomy_version": "v1",
+  "outcomes": ["EFF", "PER"],
+  "designs": ["RCT", "CLM"],
+  "payer_gap_rows": ["PER"],
+  "cells": [
+    {
+      "outcome": "EFF",
+      "design": "RCT",
+      "count": 5,
+      "study_ids": ["e1", "e2"],
+      "state": "evidence",
+      "coverage": { "adult": true, "pediatric": true, "us": true, "ex_us": true, "indications": ["UC"] },
+      "flags": []
+    },
+    {
+      "outcome": "EFF",
+      "design": "CLM",
+      "count": 0,
+      "study_ids": [],
+      "state": "gap",
+      "coverage": { "adult": false, "pediatric": false, "us": false, "ex_us": false, "indications": [] },
+      "flags": []
+    },
+    {
+      "outcome": "PER",
+      "design": "RCT",
+      "count": 3,
+      "study_ids": ["p1"],
+      "state": "partial",
+      "coverage": { "adult": true, "pediatric": false, "us": true, "ex_us": false, "indications": ["UC"] },
+      "flags": ["partial_coverage"]
+    },
+    {
+      "outcome": "PER",
+      "design": "CLM",
+      "count": 0,
+      "study_ids": [],
+      "state": "gap",
+      "coverage": { "adult": false, "pediatric": false, "us": false, "ex_us": false, "indications": [] },
+      "flags": ["payer_gap"]
+    }
+  ]
+}

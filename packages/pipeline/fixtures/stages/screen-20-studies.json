@@ -1,0 +1,182 @@
+[
+  {
+    "id": "s1",
+    "title": "Study 1 on ustekinumab switching",
+    "abstract": "Abstract text for study 1.",
+    "year": 2019,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s2",
+    "title": "Study 2 on ustekinumab switching",
+    "abstract": "Abstract text for study 2.",
+    "year": 2020,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s3",
+    "title": "Study 3 on ustekinumab switching",
+    "abstract": "Abstract text for study 3.",
+    "year": 2021,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s4",
+    "title": "Study 4 on ustekinumab switching",
+    "abstract": "Abstract text for study 4.",
+    "year": 2022,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s5",
+    "title": "Study 5 on ustekinumab switching",
+    "abstract": "Abstract text for study 5.",
+    "year": 2018,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s6",
+    "title": "Study 6 on ustekinumab switching",
+    "abstract": "Abstract text for study 6.",
+    "year": 2019,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s7",
+    "title": "Study 7 on ustekinumab switching",
+    "abstract": "Abstract text for study 7.",
+    "year": 2020,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s8",
+    "title": "Study 8 on ustekinumab switching",
+    "abstract": "Abstract text for study 8.",
+    "year": 2021,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s9",
+    "title": "Study 9 on ustekinumab switching",
+    "abstract": "Abstract text for study 9.",
+    "year": 2022,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s10",
+    "title": "Study 10 on ustekinumab switching",
+    "abstract": "Abstract text for study 10.",
+    "year": 2018,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s11",
+    "title": "Study 11 on ustekinumab switching",
+    "abstract": "Abstract text for study 11.",
+    "year": 2019,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s12",
+    "title": "Study 12 on ustekinumab switching",
+    "abstract": "Abstract text for study 12.",
+    "year": 2020,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s13",
+    "title": "Study 13 on ustekinumab switching",
+    "abstract": "Abstract text for study 13.",
+    "year": 2021,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s14",
+    "title": "Study 14 on ustekinumab switching",
+    "abstract": "Abstract text for study 14.",
+    "year": 2022,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s15",
+    "title": "Study 15 on ustekinumab switching",
+    "abstract": "Abstract text for study 15.",
+    "year": 2018,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s16",
+    "title": "Study 16 on ustekinumab switching",
+    "abstract": "Abstract text for study 16.",
+    "year": 2019,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s17",
+    "title": "Study 17 on ustekinumab switching",
+    "abstract": "Abstract text for study 17.",
+    "year": 2020,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s18",
+    "title": "Study 18 on ustekinumab switching",
+    "abstract": "Abstract text for study 18.",
+    "year": 2021,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s19",
+    "title": "Study 19 on ustekinumab switching",
+    "abstract": "Abstract text for study 19.",
+    "year": 2022,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  },
+  {
+    "id": "s20",
+    "title": "Study 20 on ustekinumab switching",
+    "abstract": "Abstract text for study 20.",
+    "year": 2018,
+    "source": "pubmed",
+    "source_tier": "indexed",
+    "needs_review": false
+  }
+]

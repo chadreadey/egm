@@ -1,0 +1,19 @@
+{
+  "version": "vEVAL-TEST",
+  "profile": "eval-test",
+  "outcomes": [
+    { "code": "EFF", "label": "Effectiveness", "definition": "Test effectiveness row.", "applies_to": "all" },
+    { "code": "SAF", "label": "Safety", "definition": "Test safety row.", "applies_to": "all" },
+    { "code": "PRO", "label": "Patient-reported", "definition": "Test PRO row.", "applies_to": "all" },
+    { "code": "QOL", "label": "Quality of life", "definition": "Test QOL row.", "applies_to": "all" }
+  ],
+  "designs": [
+    { "code": "TRIAL", "label": "Trial", "definition": "Test primary-evidence column.", "primary_evidence": true },
+    { "code": "OBS", "label": "Observational", "definition": "Test primary-evidence column.", "primary_evidence": true },
+    { "code": "REVIEW", "label": "Review", "definition": "Test non-suppressing column.", "primary_evidence": false, "suppresses_gap": false }
+  ],
+  "gap_rules": {
+    "primary_evidence_columns": ["TRIAL", "OBS"],
+    "non_suppressing_columns": ["REVIEW"]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "relatedGroup": {
+    "rxcui": "1658874",
+    "termType": ["BN", "IN"],
+    "conceptGroup": [
+      {
+        "tty": "IN",
+        "conceptProperties": [
+          { "rxcui": "1658874", "name": "ustekinumab", "tty": "IN" },
+          { "rxcui": "2638561", "name": "ustekinumab-auub", "tty": "IN" }
+        ]
+      },
+      {
+        "tty": "BN",
+        "conceptProperties": [
+          { "rxcui": "1658875", "name": "Stelara", "tty": "BN" },
+          { "rxcui": "2638562", "name": "Wezlana", "tty": "BN" }
+        ]
+      }
+    ]
+  }
+}

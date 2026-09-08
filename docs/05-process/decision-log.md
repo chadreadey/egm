@@ -1,0 +1,224 @@
+# Decision Log (ADRs)
+
+Append-only. Format: context → decision → consequences. Reversing a decision gets a new entry, never an edit.
+
+## ADR-001 · Gap-first visualization
+**Context:** Evidence heatmaps conventionally highlight where evidence is dense. Our user's deliverable is the absence. **Decision:** Empty cells get the loud treatment (amber hatch, GAP label); evidence recedes into teal alpha. **Consequences:** Signature design element; all future views (exports, MCP text rendering) must preserve gap-first emphasis. Validated by design partner at M0.
+
+## ADR-002 · Separated 4-step pipeline over single mega-call
+**Context:** M0 collapsed retrieve/screen/classify into one call — fast to build, impossible to debug or score per-stage. **Decision:** M1 separates retrieve (deterministic), screen, classify, synthesize; each independently inspectable and evaluable. **Consequences:** More calls and latency; in exchange, miss-attribution ("lost at screening") becomes possible, which the whole eval loop depends on.
+
+## ADR-003 · Structured output treated as a breakable contract
+**Context:** M0 demo failure: token-cap truncation mid-JSON at char 3053, surfaced with a misleading "timeout" message. **Decision:** Budgeted max_tokens with headroom, degrade-gracefully prompt instruction, JSON Schema validation on every response, salvage parser, re-ask-once-then-quarantine. Error copy must name the actual failure class. **Consequences:** Reliability layer is definition-of-done for all LLM-touching PRs (see pr-template).
+
+## ADR-004 · Taxonomy is versioned data owned by the domain partner
+**Context:** Outcome rows and design columns are domain judgment (does switch-back merit its own row?), not engineering opinion, and they will change. **Decision:** `taxonomy_vN.json` with definitions injected into prompts from the file; every map and gold case pins a taxonomy version. **Consequences:** Rosalie can revise semantics without code changes; taxonomy migration of gold sets is an explicit, owned task.
+
+## ADR-005 · Web search for prototype retrieval; PubMed/CTG APIs from M1
+**Context:** Web search shipped the M0 demo in a day but is irreproducible and hallucination-prone (FM-2). **Decision:** M1 retrieval is E-utilities + CTG v2 with logged query strings; web search demoted to grey-literature fallback with visually distinct records. **Consequences:** Reproducibility becomes a stated product feature; grey-lit tier concept enters the data model.
+
+## ADR-006 · Eval gates shipping; strawman labeling de-risks the partner dependency
+**Context:** M2 is calendar-gated on a volunteer partner's labeling time during rotations/recruiting season. **Decision:** Gap-precision >= 0.90 gates M3; builder pre-labels one gold case as a correctable strawman; harness engineering proceeds against the strawman immediately. **Consequences:** M2 critical path is Rosalie's review time only, not her from-scratch time; targets can be re-ratified with her, but only consciously and logged here.
+
+## ADR-007 · Taxonomy v1 ratified; immunogenicity promoted to its own row
+**Context:** ADR-004 made the taxonomy partner-owned data. The v1 review put five questions to
+the design partner: SWB vs PER, splitting SAF, a qualitative column, ECON's status, and whether
+an SLR suppresses a gap flag. **Decision:** SWB stays a distinct row; **immunogenicity (IMM)
+splits out of SAF into its own row** (8 rows total); no qualitative column in v1; ECON stays a
+distinct column; **an SLR never suppresses a gap flag in a primary-evidence cell** — gap
+detection ignores the SLR column when evaluating primary-evidence cells. **Consequences:** SAF
+and IMM definitions must be mutually exclusive or classification double-counts across rows;
+matrix gap detection is no longer a uniform "count == 0" over all columns and needs an explicit
+primary-evidence column set; the M0 artifact's 7-row layout is now stale as a visual reference
+for row count only (all other design language still governs).
+
+## ADR-008 · Population is a first-class distinction (pediatric vs adult, US vs non-US)
+**Context:** The v1 review established that "studied, but only in adults" and "studied, but only
+outside the US" are gaps this audience needs to see — a US managed-care reader cannot act on
+ex-US-only evidence, and pediatric applicability does not follow from adult data.
+**Decision:** Population is a required v1 distinction, not a later addition. **Mechanism is
+deliberately not decided in this entry** — see `00-product/open-questions.md` A6; the choice
+between a third matrix axis, run-level scoping, and per-cell coverage badges gets its own ADR.
+**Consequences:** `Study` gains population fields; the gold-set labeling protocol must capture
+them per study *before* labeling starts, or gold cases need re-labeling later; gap detection
+becomes population-aware. Deferring the mechanism does not defer the data capture.
+
+## ADR-009 · Population expressed as per-cell coverage badges, not a third axis
+**Context:** ADR-008 required pediatric-vs-adult and US-vs-non-US to be distinguishable but left
+the mechanism open. Three candidates: run-level scope filter, per-cell coverage badges, faceted
+small-multiple matrices. **Decision:** per-cell coverage badges. The matrix stays one 8x6 object;
+each filled cell carries markers for the populations its studies actually cover, and a cell
+covered only partially renders as a distinct third state between full evidence and full gap.
+**Rejected:** run-level scoping, because "studied only in adults" would then never appear in a
+single view — which is precisely the gap the design partner asked to surface; and faceting,
+because splitting a thin biosimilar literature four ways makes nearly every cell empty, diluting
+the gap signal the product depends on. **Consequences:** a third cell state enters the design
+language (ADR-001's two-state gap-first grammar is now three-state, and the amber/teal hierarchy
+must absorb it without losing gap primacy); `Study` gains `population` and `geography`;
+classification must extract both; gap detection and gap-precision scoring become
+coverage-aware — a partially covered cell is neither a clean gap nor clean evidence and must be
+scored explicitly rather than falling through to one side.
+
+## ADR-010 · Economic models do not suppress gap flags; empty claims cells are named "payer gaps"
+**Context:** ADR-007 (A5) established that a systematic review never covers for missing primary
+evidence. A4-b asked the same of economic models: is a cost row holding three budget-impact
+models and zero claims analyses studied, or a gap? **Decision, from the design partner:** it is a
+gap — and specifically a *payer gap*. Two consequences follow. (1) The primary-evidence column
+set used by gap detection is **RCT, COH, CLM, XS**; SLR and ECON are non-suppressing columns —
+evidence can sit in them, but never prevents a gap flag in the primary-evidence cells of that
+row. (2) **"Payer gap" enters the product vocabulary** as a named gap type: an outcome row whose
+claims/administrative-database cell is empty, regardless of how much randomized or cohort
+evidence sits beside it. For a managed-care audience, claims evidence is the decision-relevant
+evidence; an outcome studied exhaustively in trials and never in claims is unresolved *for a
+payer*, and the tool should say so in those words. **Consequences:** the CLM column acquires
+status the other columns do not have, which is a deliberate domain bet, not a symmetry bug —
+the primary user is a managed-care pharmacist. Gap narratives (step 4) should name payer gaps as
+such. Open: whether payer gaps get distinct visual treatment in v1 or only distinct language.
+
+## ADR-011 · Gap-claim precision target raised to 0.95; sparse gold case dropped
+**Context:** ADR-006 set gap precision >= 0.90 as a draft. Asked directly what false-gap rate she
+would tolerate in a manuscript, the design partner answered **95%**. Separately, the sparse third
+gold case was dropped from scope. **Decision:** the M3 gate is gap-claim precision >= 0.95 on the
+pooled gold set; two cases, not three. **Consequences:** the bar rose while the evidence base for
+clearing it shrank — deliberate, but it means the number is measured on ~40–90 gap cells, where
+0.95 permits only two to four false gaps total and is statistically indistinguishable from 0.90.
+Every quotation of the metric must carry raw counts, never a bare percentage. Dropping the sparse
+case also leaves **over-claiming entirely unmeasured**: nothing in the eval detects the tool
+asserting evidence that does not exist. That absence is now a required line in the product's
+disclosure, not a footnote. If the 0.95 gate proves unreachable, re-ratify here rather than
+quietly reporting against 0.90.
+
+## ADR-012 · Taxonomy rows carry applicability; v1 ships a biologics profile
+**Context:** Taxonomy v1 was derived from a biosimilar-switching use case, and two of its eight
+rows are drug-class-specific: immunogenicity is meaningless for a small molecule, and
+switch-back describes biosimilar substitution rather than generic substitution. Applied
+unchanged to, say, metformin, the immunogenicity row would be empty in every column and the
+matrix would render an entire row of confident gaps that are not gaps but category errors —
+FM-1 manufactured by construction rather than by retrieval failure. **Decision:** each taxonomy
+row gains an `applies_to` condition (drug class / modality). Rows that do not apply to the drug
+under study are **suppressed from the matrix entirely — never rendered as empty cells.** The
+taxonomy file ships as a profile; v1 authors the biologics/biosimilar profile only.
+**Consequences:** the architecture was always drug-agnostic (rows are data, injected from file),
+but the *content* is not, and this is the mechanism that keeps that honest as the tool moves
+beyond biologics. A small-molecule profile is a data authoring task requiring domain review, not
+an engineering task. Determining drug class per run is a new step (RxNorm/ATC lookup, already a
+dependency via EGM-7). Until a profile is validated for a class, the disclosure line governs.
+
+## ADR-013 · A run covers all indications; indication is a coverage facet
+**Context:** Molecules like adalimumab and infliximab carry ten-plus indications and their
+switching literature crosses them, so restricting a map to one indication misrepresents the
+evidence base. **Decision:** a run covers **all indications** of the drug. Indication therefore
+joins population and geography as a **coverage facet** (ADR-009): each study records the
+indication it studied, each cell records which indications its studies cover, and a cell covered
+by only some indications renders partial rather than filled. **Rationale:** aggregating
+indications without tracking coverage is the population failure at larger scale — rheumatology
+evidence would fill a cell and make the gastroenterology question look studied, producing a
+confident false *non*-gap that no gap-precision metric would catch, because the cell is not
+claimed as a gap at all. **Consequences:** the run input is now drug + optional context, with
+indication derived rather than supplied; the set of a drug's indications must come from a
+source of truth (FDA labeling via DailyMed / Purple Book, alongside the RxNorm dependency
+already in EGM-7) rather than from the model, or the denominator of "which indications are
+covered" is itself a hallucination; grey-literature congress sources must span every specialty
+the drug is indicated in (already required by B6); and gold-set labeling records indication per
+study. Coverage badges now carry three facets — population, geography, indication — which is the
+practical limit before the cell becomes unreadable.
+
+## ADR-014 · Feasible-design constraint is audience-dependent, not global
+**Context:** C1 established that the design partner has no licensed database access, and the
+synthesis step was constrained accordingly — propose only designs runnable without one. That
+constraint was then found to be false for the builder: Columbia's Data Platform carries the
+MarketScan Commercial, Medicare and Medicaid collections, Benefit Plan Design, Redbook, and
+IQVIA IMRD (see `03-engineering/data-resources.md`). **Decision:** the feasible-design set is a
+property of *who will run the study*, not a global constant. Synthesis takes an explicit
+`analyst_context` (available datasets) and proposes only designs executable within it; the
+default remains the no-licensed-access set, because that is the more restrictive and the more
+common case. Each gap narrative names the dataset it assumes. **Consequences:** the same map
+yields different research questions for different people, which is correct but must be visible —
+a narrative generated under Columbia access, read by someone at UNC, is a proposal they cannot
+execute. Run provenance records the analyst context so a stored map is interpretable later.
+**Unverified dependency:** none of the Columbia access has been tested end to end; catalog
+metadata is public, the data is not. Treat the capability as provisional until a query has
+actually run. **Partnership consequence, non-technical:** if the design partner is first author
+on the evaluation poster, and the studies the tool proposes require data only the builder can
+reach, authorship and execution have quietly come apart. Worth naming explicitly rather than
+discovering at submission.
+
+## ADR-015 · Free public data only; analyst context is a free-text note (supersedes ADR-014)
+**Context:** ADR-014 made the feasible-design set audience-dependent and added a structured
+`analyst_context` to `MapRun` after surveying licensed databases available institutionally. That
+was disproportionate to the need — the entire requirement is a variable in one prompt — and it
+pointed the project at patient-level licensed data, which `00-product/vision.md` rules out as a
+non-goal. **Decision:** proposed designs assume **free, public data only**. The run carries a
+free-text `analyst_note` instead of a structured dataset list. Proprietary claims and EHR
+resources are out of scope for the tool and for its proposed designs. **Consequences:** the
+security surface stays minimal and HIPAA stays out of scope; no data use agreement governs
+anything here; the same map yields the same research agenda for anyone reading it, which for a
+project meant to be published openly is the right default. ADR-014's closing note about
+authorship and execution coming apart is also void: authorship is settled (`partnership.md`) and
+was never the point of the project.
+
+## ADR-016 · Validate step 8 first; build toward steps 4–9 as the product
+**Context:** Reconstructing the design partner's actual workflow (`00-product/research-workflow.md`)
+showed the tool serves step 8 of nine — *verify this gap* — while her laborious weeks were spent on
+steps 4–7: choosing an outcome, shortlisting drugs, choosing an indication. **Decision:** the
+long-term product replicates the whole workflow, and steps 4–9 are what would be sellable to
+researchers; the build order is nevertheless **step 8 first, validated, then expand.** Rationale:
+every upstream step consumes step 8's output, so a gap *finder* built on an unvalidated gap
+*verifier* produces confident errors at scale rather than one at a time — and the eval framework
+works only because the current claim is narrow. **Carried into the first build (cheap halves
+only):** (a) mine "future research" and "limitations" prose from reviews we already retrieve —
+these are *attributed leads*, not derived gaps, and are kept structurally separate from gap
+claims and excluded from gap-precision scoring; (b) make the data model plural in its subject
+from day one — a run has `subjects[]`, not `drug` — even though M1 only ever populates one,
+because step 5 (one outcome across many drugs) is the same matrix function with transposed
+inputs and is expensive to retrofit. **Deliberately deferred:** actually building cross-drug
+maps, outcome selection, and indication ranking. **Consequences:** steps 4–7 produce rankings
+and shortlists, which are far harder to evaluate than gap precision — the current gold set does
+not cover them and a second kind of measurement will be needed before any of that ships.
+Separately, "sellable to researchers" reverses the personal-use premise (D3) that justified
+deferring auth, hosting and share links in M3; not urgent, but those deferrals are now
+provisional rather than settled.
+
+## ADR-017 · No orchestration framework; Anthropic SDK direct with a thin wrapper
+**Context:** The pipeline is a fixed four-stage sequence, not an agent loop — no planner, no
+tool selection, no reflection (ADR-002). Frameworks such as LangChain offer provider
+abstraction, chains, memory, agents and retrievers; this system uses one pinned provider, has
+no memory, no agent loop, and retrieves via two REST APIs with no embeddings. **Decision:** call
+`@anthropic-ai/sdk` directly through a ~50-line internal `callStructured()` wrapper. **Rationale:**
+the structured-output contract (ADR-003) needs raw response bodies for salvage parsing,
+per-batch token-budget math, and re-ask-once-then-quarantine driven by validator output — an
+abstraction layer between us and the response is something to fight, not use, precisely where the
+system is most fragile. **Revisit condition:** the eval diff report attributes recall misses to
+query *formulation* (not synonyms) — that is the evidence for a bounded query-refinement loop,
+which would still not need a framework.
+
+## ADR-018 · Three cache layers; the eval variance harness bypasses the LLM cache
+**Context:** Target p50 under 90s; the M2 iteration loop re-runs the same cases constantly.
+**Decision:** (1) query cache `(source, query_string) → hits`, 7 days; (2) **study-level result
+cache** `(study_id, prompt_hash, taxonomy_version, model_id) → result` — screening and
+classification run at temperature 0 so the result is deterministic per key; (3) prompt caching on
+the injected taxonomy block, which is identical across every batched call. Batches within a stage
+run concurrently under a rate-limit bound. **Consequence that must not be forgotten:** the variance
+harness (EGM-16) runs each LLM step 3x to measure nondeterminism; against the result cache it
+would measure the cache and report zero variance. The cache exposes an explicit bypass, and the
+harness must use it.
+
+## ADR-019 · Named provider profiles, per-run selection, per-profile throughput
+**Context:** The first live runs (2026-09-08) were made against a free hosted tier. Three things
+surfaced. (1) The profile-prefixed provenance label (`kimi-groq/moonshotai/kimi-k2-instruct`) was
+being sent to the provider as the request model — a 404 on every batch; the label and the request
+string are different values and the type now carries both. (2) Groq had removed Kimi K2 from its
+catalogue within weeks of launch: the "hosted open-weight models rotate underneath you" risk in
+ADR-017 was observed, not hypothetical. (3) Groq's free tier is 8,000 tokens/minute; default
+batches of 12 with concurrency 4 exhausted it instantly and the pipeline *quarantined* the 429s as
+if they were validation failures. **Decision:** providers are named profiles (`groq`, `claude`,
+`openai`, `custom`), selectable per run from the UI and recorded in provenance as
+`<profile>/<model>`; each profile carries throughput hints (batch size, concurrency, optional
+tokens-per-minute) that the orchestrator honors and that a token-bucket enforces before the
+provider has to; 429/5xx/timeout on model calls are retried with provider-stated waits honored,
+and 413 splits the batch — quarantine is reserved for output that failed validation twice
+(ADR-003), never for transient limits. The Groq profile's model is env-overridable
+(`EGM_GROQ_MODEL`) precisely because its catalogue is not stable. **Consequences:** a free-tier
+run is slow (~100–120k tokens paced at 8k/min ≈ 13–15 min) but completes; provenance now records
+`model_retries` and the throughput a run used, so a slow run is explainable after the fact.
+

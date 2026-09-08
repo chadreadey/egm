@@ -1,0 +1,332 @@
+// Run lifecycle orchestrator (EGM-3, EGM-12). Wires the finished retrieval / synonyms / llm /
+// stages units into one `MapRun`, per docs/01-architecture/overview.md "Request lifecycle (M1)"
+// and the provenance contract in docs/03-engineering/api-contracts.md.
+//
+// M1 scope decisions (see the ticket for the full rationale):
+//   - A run covers ALL indications of the drug (ADR-013) — retrieval never filters by
+//     indication, and the classify subject carries no indication facet.
+//   - The taxonomy-applicability subject is hardcoded to
+//     `{ modality: "biosimilar", has_substitutable_alternative: true }` for every run. Real
+//     modality lookup (e.g. from RxNorm/DailyMed) is a later ticket; M1 only ever maps
+//     biosimilar-eligible molecules, so this is a documented placeholder, not a guess.
+//   - Query generation is deterministic (no LLM query generation in M1): one boolean OR clause
+//     of drug synonyms, ANDed against fixed-size groups of taxonomy outcome labels.
+
+import { randomUUID } from "node:crypto";
+import type {
+  ErrorClass,
+  ExecutedQuery,
+  MapRun,
+  MapRunInput,
+  Matrix,
+  RunStatus,
+  Study,
+  Taxonomy,
+} from "@egm/shared";
+import { buildMatrix, type TaxonomySubject } from "@egm/shared";
+import { isRetrievalError, retrieve, type CtgovConfig, type HttpClient, type PubmedConfig, type RateLimiter, type RetrievalCache, type RetrievalQuery } from "../retrieval/index.js";
+import { expandDrug, toPubMedClause, type BiosimilarFixture, type RxNormOptions } from "../synonyms/index.js";
+import type { ModelClient, ResultCache, ThroughputHints } from "../llm/index.js";
+import { classifyStudies, mineResearchAgenda, screenStudies, synthesize } from "../stages/index.js";
+import type { QuarantinedBatch } from "../stages/types.js";
+
+// Pinned into every MapRun and every eval result (eval-framework.md). Bump on any change
+// to prompts/, stage logic, or query generation — the trend line in results.jsonl keys on it.
+import pipelinePkg from "../../package.json" with { type: "json" };
+export const PIPELINE_VERSION: string = `${pipelinePkg.version}`;
+
+export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "synthesize" | "research_agenda";
+
+export interface PipelineEvent {
+  step: PipelineStepName;
+  status: "started" | "done" | "failed";
+  counts?: Record<string, number>;
+  ms?: number;
+}
+
+export type OnPipelineEvent = (event: PipelineEvent) => void;
+
+/** M1's fixed taxonomy-applicability subject — see module comment. */
+export const M1_TAXONOMY_SUBJECT: TaxonomySubject = {
+  modality: "biosimilar",
+  has_substitutable_alternative: true,
+};
+
+export interface RunPipelineDeps {
+  http: HttpClient;
+  cache: RetrievalCache;
+  modelClient: ModelClient;
+  /** Provenance label (profile-prefixed on hosted open models). Falls back to the request model string. */
+  modelId?: string;
+  /** Study-level LLM result cache (ADR-018). Optional — omit to always call the model. */
+  resultCache?: ResultCache;
+  taxonomy: Taxonomy;
+  fixture: BiosimilarFixture;
+  /** RxNorm lookup options. Omit entirely to skip the RxNorm network hop (fixture-only
+   * synonym expansion) — this is what tests do. */
+  rxnorm?: RxNormOptions;
+  pubmedConfig: PubmedConfig;
+  ctgovConfig?: CtgovConfig;
+  rateLimiters?: Partial<Record<RetrievalQuery["source"], RateLimiter>>;
+  now?: () => number;
+  idGen?: () => string;
+  /** This run's provider profile pacing (see provider.ts's `ThroughputHints` /
+   * `createProfileClient`) — batch size and concurrency for every batched LLM stage call, and
+   * (for provenance only; the actual pacing is applied to `modelClient` itself, e.g. via
+   * `withTokenBucketPacing` — see apps/api/src/deps.ts) the tokens-per-minute budget it ran
+   * under. Omit to keep each stage's own built-in default (12/4). */
+  throughput?: ThroughputHints;
+}
+
+const NOOP_EVENT: OnPipelineEvent = () => {};
+
+/** How many taxonomy outcome labels are ORed together per PubMed query. 8 v1 outcomes / 2 = 4
+ * queries — inside the 3-5 query band the ticket asks for, deterministic, no LLM involved. */
+const OUTCOME_GROUP_SIZE = 2;
+
+function chunkArray<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+function dedupeCaseInsensitive(values: Iterable<string>): string[] {
+  const seen = new Map<string, string>();
+  for (const v of values) {
+    const trimmed = v.trim();
+    if (trimmed === "") continue;
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) seen.set(key, trimmed);
+  }
+  return [...seen.values()];
+}
+
+/** Builds this subject's deterministic PubMed queries (base clause AND outcome-label group)
+ * plus one ClinicalTrials.gov query (base clause alone). */
+function buildQueriesForSubject(clause: string, taxonomy: Taxonomy): RetrievalQuery[] {
+  const groups = chunkArray(
+    taxonomy.outcomes.map((o) => o.label),
+    OUTCOME_GROUP_SIZE,
+  );
+  const pubmed: RetrievalQuery[] = groups.map((labels) => ({
+    source: "pubmed" as const,
+    query_string: `${clause} AND (${labels.map((l) => `"${l}"`).join(" OR ")})`,
+  }));
+  const ctgov: RetrievalQuery = { source: "clinicaltrials.gov" as const, query_string: clause };
+  return [...pubmed, ctgov];
+}
+
+function nowIso(now: () => number): string {
+  return new Date(now()).toISOString();
+}
+
+function emptyMapRun(id: string, input: MapRunInput, createdAt: string, taxonomyVersion: string, modelId: string): MapRun {
+  return {
+    id,
+    created_at: createdAt,
+    input,
+    taxonomy_version: taxonomyVersion,
+    model_id: modelId,
+    pipeline_version: PIPELINE_VERSION,
+    prompt_hashes: {},
+    queries: [],
+    candidates_count: 0,
+    included_count: 0,
+    studies: [],
+    gaps: [],
+    research_agenda: [],
+    status: "queued",
+    timings: {},
+  };
+}
+
+/**
+ * Runs the full M1 pipeline (retrieve -> screen -> classify -> matrix -> synthesize ->
+ * research-agenda mining) and assembles a complete, provenance-complete `MapRun`.
+ *
+ * Never throws: any stage failure is captured into the returned run's `status: "failed"` and
+ * `error: { class, message }` (reliability rule 6 / FM-7 — the error names its class, never a
+ * guessed cause). LLM-stage batch failures are handled internally by `callStructured` (re-ask
+ * once, then quarantine) and never throw; the only realistic thrown error here is a retrieval
+ * failure (network / NCBI circuit-open) or an unexpected bug, both caught below.
+ */
+export async function runPipeline(
+  input: MapRunInput,
+  deps: RunPipelineDeps,
+  onEvent: OnPipelineEvent = NOOP_EVENT,
+): Promise<MapRun> {
+  const now = deps.now ?? Date.now;
+  const id = deps.idGen ? deps.idGen() : randomUUID();
+  const createdAt = nowIso(now);
+  const run = emptyMapRun(id, input, createdAt, deps.taxonomy.version, deps.modelId ?? deps.modelClient.model);
+  const timings: Record<string, number> = {};
+  const quarantinedBatches: QuarantinedBatch[] = [];
+
+  function fail(step: PipelineStepName, errorClass: ErrorClass, message: string): MapRun {
+    onEvent({ step, status: "failed" });
+    run.status = "failed";
+    run.error = { class: errorClass, message };
+    run.timings = timings;
+    run.quarantined_batches = quarantinedBatches;
+    return run;
+  }
+
+  // --- 1. Retrieve ----------------------------------------------------------------------
+  onEvent({ step: "retrieve", status: "started" });
+  let candidates: Study[];
+  let executed: ExecutedQuery[];
+  let synonymTerms: string[];
+  try {
+    const retrieveStart = now();
+    const allQueries: RetrievalQuery[] = [];
+    const allSynonymTerms: string[] = [];
+
+    for (const subjectName of input.subjects) {
+      const syn = await expandDrug(subjectName, {
+        fixture: deps.fixture,
+        ...(deps.rxnorm ? { rxnorm: deps.rxnorm } : {}),
+      });
+      const clause = toPubMedClause(syn);
+      allQueries.push(...buildQueriesForSubject(clause, deps.taxonomy));
+      allSynonymTerms.push(syn.base, ...syn.generics, ...syn.brands, ...syn.codes);
+    }
+    synonymTerms = dedupeCaseInsensitive(allSynonymTerms);
+
+    const result = await retrieve({
+      queries: allQueries,
+      http: deps.http,
+      cache: deps.cache,
+      pubmedConfig: deps.pubmedConfig,
+      ...(deps.ctgovConfig ? { ctgovConfig: deps.ctgovConfig } : {}),
+      ...(deps.rateLimiters ? { rateLimiters: deps.rateLimiters } : {}),
+      now,
+    });
+    candidates = result.candidates;
+    executed = result.executed;
+
+    timings.retrieve = now() - retrieveStart;
+    run.queries = executed;
+    run.candidates_count = candidates.length;
+    onEvent({ step: "retrieve", status: "done", counts: { candidates: candidates.length, queries: executed.length }, ms: timings.retrieve });
+  } catch (err) {
+    const errorClass: ErrorClass = isRetrievalError(err) ? err.class : "unknown";
+    const message = err instanceof Error ? err.message : String(err);
+    return fail("retrieve", errorClass, message);
+  }
+
+  // --- 2. Screen --------------------------------------------------------------------------
+  onEvent({ step: "screen", status: "started" });
+  const screenStart = now();
+  const screenResult = await screenStudies({
+    studies: candidates,
+    synonyms: synonymTerms,
+    taxonomy: deps.taxonomy,
+    client: deps.modelClient,
+    ...(deps.resultCache ? { cache: deps.resultCache } : {}),
+    ...(deps.throughput ? { batchSize: deps.throughput.batch_size, concurrency: deps.throughput.concurrency } : {}),
+  });
+  timings.screen = now() - screenStart;
+  quarantinedBatches.push(...screenResult.quarantined);
+  run.prompt_hashes.screen = screenResult.prompt_hash;
+  const includedAfterScreen = screenResult.studies.filter((s) => s.screen?.include === true).length;
+  onEvent({
+    step: "screen",
+    status: "done",
+    counts: { included: includedAfterScreen, quarantined: screenResult.quarantined.length },
+    ms: timings.screen,
+  });
+
+  // --- 3. Classify --------------------------------------------------------------------------
+  onEvent({ step: "classify", status: "started" });
+  const classifyStart = now();
+  const classifyResult = await classifyStudies({
+    studies: screenResult.studies,
+    taxonomy: deps.taxonomy,
+    subject: M1_TAXONOMY_SUBJECT,
+    client: deps.modelClient,
+    ...(deps.resultCache ? { cache: deps.resultCache } : {}),
+    ...(deps.throughput ? { batchSize: deps.throughput.batch_size, concurrency: deps.throughput.concurrency } : {}),
+  });
+  timings.classify = now() - classifyStart;
+  quarantinedBatches.push(...classifyResult.quarantined);
+  run.prompt_hashes.classify = classifyResult.prompt_hash;
+  const classifiedCount = classifyResult.studies.filter((s) => s.classification !== undefined).length;
+  onEvent({
+    step: "classify",
+    status: "done",
+    counts: { classified: classifiedCount, quarantined: classifyResult.quarantined.length },
+    ms: timings.classify,
+  });
+
+  run.studies = classifyResult.studies;
+  run.included_count = includedAfterScreen;
+
+  // --- 4. Matrix (pure function, no LLM/network — timed for parity with the other steps) ---
+  onEvent({ step: "matrix", status: "started" });
+  const matrixStart = now();
+  const matrix: Matrix = buildMatrix(run.studies, deps.taxonomy, M1_TAXONOMY_SUBJECT);
+  timings.matrix = now() - matrixStart;
+  onEvent({ step: "matrix", status: "done", counts: { cells: matrix.cells.length }, ms: timings.matrix });
+
+  // --- 5. Synthesize ------------------------------------------------------------------------
+  onEvent({ step: "synthesize", status: "started" });
+  const synthesizeStart = now();
+  const synthesizeResult = await synthesize({
+    matrix,
+    studies: run.studies,
+    taxonomy: deps.taxonomy,
+    client: deps.modelClient,
+    ...(input.analyst_note !== undefined ? { analystNote: input.analyst_note } : {}),
+  });
+  timings.synthesize = now() - synthesizeStart;
+  if (synthesizeResult.quarantined) quarantinedBatches.push(synthesizeResult.quarantined);
+  run.prompt_hashes.synthesize = synthesizeResult.prompt_hash;
+  run.gaps = synthesizeResult.gaps;
+  onEvent({
+    step: "synthesize",
+    status: "done",
+    counts: { gaps: synthesizeResult.gaps.length, quarantined: synthesizeResult.quarantined ? 1 : 0 },
+    ms: timings.synthesize,
+  });
+
+  // --- 6. Research-agenda mining --------------------------------------------------------------
+  onEvent({ step: "research_agenda", status: "started" });
+  const agendaStart = now();
+  const agendaResult = await mineResearchAgenda({
+    studies: run.studies,
+    taxonomy: deps.taxonomy,
+    client: deps.modelClient,
+    ...(deps.throughput ? { concurrency: deps.throughput.concurrency } : {}),
+  });
+  timings.research_agenda = now() - agendaStart;
+  quarantinedBatches.push(...agendaResult.quarantined);
+  run.prompt_hashes.research_agenda = agendaResult.prompt_hash;
+  run.research_agenda = agendaResult.items;
+  onEvent({
+    step: "research_agenda",
+    status: "done",
+    counts: { items: agendaResult.items.length, quarantined: agendaResult.quarantined.length },
+    ms: timings.research_agenda,
+  });
+
+  // --- Assemble -------------------------------------------------------------------------------
+  // Provenance for how this run was paced (deliverable 3/4 of the throughput unit): total
+  // retried model calls across every stage, plus the batch size/concurrency/TPM budget the run
+  // used, folded into `timings` (a plain Record<string, number> — see MapRun in
+  // @egm/shared/types.ts, out of scope for this change) rather than adding new MapRun fields.
+  timings.model_retries =
+    screenResult.retries + classifyResult.retries + synthesizeResult.retries + agendaResult.retries;
+  if (deps.throughput) {
+    timings.throughput_batch_size = deps.throughput.batch_size;
+    timings.throughput_concurrency = deps.throughput.concurrency;
+    if (deps.throughput.tokens_per_minute !== undefined) {
+      timings.throughput_tokens_per_minute = deps.throughput.tokens_per_minute;
+    }
+  }
+  run.timings = timings;
+  if (quarantinedBatches.length > 0) run.quarantined_batches = quarantinedBatches;
+  const status: RunStatus = quarantinedBatches.length > 0 ? "partial" : "done";
+  run.status = status;
+
+  return run;
+}

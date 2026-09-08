@@ -1,0 +1,1 @@
+{"classifications":[{"id":"s1","d":"RCT","o":["EFF"],"pop":"adult","geo":"US","ind":"UC"},{"id":"s2","d":"RCT","o":["SAF"],"pop":"adult","geo":"US","ind":"UC"},{"id":"s3","d":"RCT","o":["EFF","SAF"],"pop":"pediatric","geo":"non-US","ind":"UC"},{"id":"s4","d":"OBS","o":["PER"],"pop":"mixed","geo":"multinational","ind":"CD"},{"id":"s5","d":"OBS","inc

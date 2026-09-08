@@ -1,0 +1,17 @@
+node_modules
+dist
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage
+data/cache
+
+# SQLite sidecars + all runtime data
+*.db-shm
+*.db-wal
+*.db-journal
+data/
+apps/api/data/

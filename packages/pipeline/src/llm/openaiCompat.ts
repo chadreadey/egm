@@ -1,0 +1,193 @@
+// OpenAI-compatible provider adapter (ADR-017: thin wrapper, no framework, no provider
+// abstraction layer beyond what's needed here). Free hosted keys — Groq (Kimi K2), Google AI
+// Studio's OpenAI-compatible endpoint, OpenRouter — speak the OpenAI chat-completions shape,
+// not the Anthropic Messages API. createOpenAICompatClient implements the SAME
+// `AnthropicMessagesClient` interface client.ts's createModelClient accepts, using plain
+// `fetch` (no SDK — there's nothing to wrap; it's one POST). Dropping this in as the injected
+// `anthropic` client means callStructured.ts and every pipeline stage run unchanged: they only
+// ever see `Anthropic.Message`-shaped responses.
+//
+// cache_control is an Anthropic-only prompt-caching hint (ADR-018 layer 3); OpenAI-compatible
+// endpoints don't understand it, so it is dropped by construction — content is flattened to
+// plain strings before the request body is built, never copied through.
+
+import type Anthropic from "@anthropic-ai/sdk";
+import type { AnthropicMessagesClient } from "./client.js";
+import { ProviderApiError } from "./providerError.js";
+
+export interface OpenAICompatClientConfig {
+  baseURL: string;
+  apiKey: string;
+  /** Injectable for tests — tests MUST pass a fake here, never let the real network run. */
+  fetch?: typeof fetch;
+  timeoutMs?: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 60_000;
+
+/** Anthropic content can be a plain string or an array of blocks (text blocks — possibly
+ * carrying `cache_control` — are the only kind client.ts ever sends). Flattens either shape to
+ * plain text for the OpenAI-style request body; any `cache_control` on a block is simply not
+ * read, so it never reaches the request. */
+function flattenContent(content: string | Array<{ type: string; text?: string }> | null | undefined): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter((block) => block && block.type === "text" && typeof block.text === "string")
+    .map((block) => block.text as string)
+    .join("");
+}
+
+interface OpenAIChatCompletionResponse {
+  id?: string;
+  model?: string;
+  choices?: Array<{
+    message?: { content?: string | null };
+    finish_reason?: string | null;
+  }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+  };
+}
+
+function toAnthropicMessage(json: unknown, requestedModel: string): Anthropic.Message {
+  const body = json as OpenAIChatCompletionResponse;
+  const choice = body.choices?.[0];
+  const text = choice?.message?.content;
+  if (typeof text !== "string") {
+    throw new ProviderApiError(
+      "OpenAI-compatible endpoint response was valid JSON but had no choices[0].message.content string (parse_error)",
+      { class: "parse_error" },
+    );
+  }
+
+  const finishReason = choice?.finish_reason;
+  const stop_reason: Anthropic.Message["stop_reason"] = finishReason === "length" ? "max_tokens" : "end_turn";
+
+  return {
+    id: body.id ?? `openai-compat_${Date.now()}`,
+    type: "message",
+    role: "assistant",
+    model: body.model ?? requestedModel,
+    content: [{ type: "text", text, citations: null }],
+    stop_reason,
+    stop_sequence: null,
+    usage: {
+      input_tokens: body.usage?.prompt_tokens ?? 0,
+      output_tokens: body.usage?.completion_tokens ?? 0,
+      cache_creation_input_tokens: null,
+      cache_read_input_tokens: null,
+    },
+  } as Anthropic.Message;
+}
+
+/** Builds an `AnthropicMessagesClient` (see client.ts) backed by an OpenAI-compatible
+ * `/chat/completions` endpoint instead of the Anthropic SDK. Pass the result as
+ * `createModelClient({ anthropic: createOpenAICompatClient(...), model })` — everything
+ * downstream (callStructured, every stage) is unaware of the substitution. */
+export function createOpenAICompatClient(config: OpenAICompatClientConfig): AnthropicMessagesClient {
+  const doFetch = config.fetch ?? fetch;
+  const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const baseURL = config.baseURL.replace(/\/+$/, "");
+
+  return {
+    messages: {
+      async create(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> {
+        const systemText = flattenContent(
+          params.system as string | Array<{ type: string; text?: string }> | undefined,
+        );
+        const userText = params.messages
+          .map((m) => flattenContent(m.content as string | Array<{ type: string; text?: string }>))
+          .join("\n\n");
+
+        const requestBody = {
+          model: params.model,
+          messages: [
+            { role: "system", content: systemText },
+            { role: "user", content: userText },
+          ],
+          temperature: params.temperature,
+          max_tokens: params.max_tokens,
+        };
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        let res: Response;
+        try {
+          res = await doFetch(`${baseURL}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${config.apiKey}`,
+            },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal,
+          });
+        } catch (err) {
+          if (err instanceof Error && err.name === "AbortError") {
+            throw new ProviderApiError(`OpenAI-compatible request to ${baseURL} timed out after ${timeoutMs}ms`, {
+              class: "timeout",
+            });
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+
+        if (!res.ok) {
+          const status = res.status;
+          const bodyText = await res.text().catch(() => "");
+          // A `Retry-After` header (seconds) is the provider's own wait hint — prefer it over
+          // parsing the body text (callStructured.ts's retry loop falls back to a
+          // "try again in Xs" match in the message when this is absent, e.g. Groq's free tier).
+          const retryAfterHeader = res.headers.get("retry-after");
+          const retryAfterSecs = retryAfterHeader !== null ? Number(retryAfterHeader) : NaN;
+          const retryAfterMs = Number.isFinite(retryAfterSecs) && retryAfterSecs >= 0 ? retryAfterSecs * 1000 : undefined;
+          if (status === 429) {
+            throw new ProviderApiError(`OpenAI-compatible endpoint rate limited the request (429): ${bodyText}`, {
+              status,
+              class: "rate_limit",
+              ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+            });
+          }
+          if (status === 413) {
+            // A batch too large for the provider's per-request (or per-minute) token budget —
+            // e.g. Groq's free tier TPM cap. Not transient like a rate limit: retrying the SAME
+            // request only fails again. The caller (screen.ts / classify.ts) must shrink the
+            // batch and retry the halves instead of quarantining on first sight — see
+            // `requestTooLarge` on StructuredFailure in callStructured.ts.
+            throw new ProviderApiError(`OpenAI-compatible endpoint rejected the request as too large (413): ${bodyText}`, {
+              status,
+              class: "request_too_large",
+            });
+          }
+          if (status >= 500) {
+            throw new ProviderApiError(`OpenAI-compatible endpoint returned ${status}: ${bodyText}`, {
+              status,
+              class: "upstream_5xx",
+              ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+            });
+          }
+          // 400/401/403/404 are OUR configuration being rejected (model name, key, endpoint) —
+          // name that class so the UI can say so, instead of "unknown".
+          throw new ProviderApiError(`OpenAI-compatible endpoint returned ${status}: ${bodyText}`, { status, class: "config" });
+        }
+
+        const bodyText = await res.text();
+        let json: unknown;
+        try {
+          json = JSON.parse(bodyText);
+        } catch {
+          throw new ProviderApiError(
+            `OpenAI-compatible endpoint returned a non-JSON body (status ${res.status}): ${bodyText.slice(0, 200)}`,
+            { status: res.status, class: "parse_error" },
+          );
+        }
+
+        return toAnthropicMessage(json, params.model);
+      },
+    },
+  };
+}

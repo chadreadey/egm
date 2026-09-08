@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2024//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_240101.dtd">
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">30000001</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Print">
+            <PubDate>
+              <Year>2021</Year>
+              <Month>Mar</Month>
+            </PubDate>
+          </JournalIssue>
+        </Journal>
+        <ArticleTitle>Ustekinumab for moderate-to-severe psoriatic arthritis: a randomized controlled trial.</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Ustekinumab is an interleukin-12/23 inhibitor.</AbstractText>
+          <AbstractText Label="METHODS">We randomized 200 patients with active psoriatic arthritis.</AbstractText>
+          <AbstractText Label="RESULTS">ACR20 response was achieved in 54% of ustekinumab patients vs 20% placebo.</AbstractText>
+        </Abstract>
+      </Article>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">30000001</ArticleId>
+        <ArticleId IdType="doi">10.1001/example.2021.0001</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">30000002</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Print">
+            <PubDate>
+              <Year>2022</Year>
+              <Month>Jul</Month>
+            </PubDate>
+          </JournalIssue>
+        </Journal>
+        <ArticleTitle>Long-term safety of ustekinumab in psoriatic arthritis: 5-year follow-up.</ArticleTitle>
+        <Abstract>
+          <AbstractText>No new safety signals were observed over 5 years of follow-up in the PSUMMIT cohort.</AbstractText>
+        </Abstract>
+      </Article>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">30000002</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">30000003</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Print">
+            <PubDate>
+              <MedlineDate>2020 Jan-Feb</MedlineDate>
+            </PubDate>
+          </JournalIssue>
+        </Journal>
+        <ArticleTitle>Real-world switching patterns among biologic-experienced psoriatic arthritis patients.</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="OBJECTIVE">To describe switching from TNF inhibitors to ustekinumab in routine care.</AbstractText>
+          <AbstractText Label="CONCLUSION">Switching was common among inadequate responders to a first TNF inhibitor.</AbstractText>
+        </Abstract>
+      </Article>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">30000003</ArticleId>
+        <ArticleId IdType="doi">10.1002/example.2020.0099</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

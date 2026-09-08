@@ -1,0 +1,254 @@
+// Step 2 — Screen (docs/01-architecture/agent-pipeline.md). Batched include/exclude decisions
+// against explicit criteria, built entirely on the finished reliability layer in ../llm/ —
+// callStructured() owns validation, salvage, re-ask, retry-on-transient-failure, and
+// quarantine; this module only shapes batches, renders the prompt, folds results back onto
+// Study records, and — new — splits a batch in half and retries the halves when callStructured
+// reports `requestTooLarge` (HTTP 413) rather than quarantining it on first sight (a live Groq
+// free-tier run showed a taxonomy-bearing batch blow the provider's per-request token cap).
+
+import type { ErrorClass, ScreenDecision, Study, Taxonomy } from "@egm/shared";
+import {
+  callStructured,
+  maxTokensFor,
+  salvageJsonArray,
+  screenBatchSchema,
+  withResultCache,
+  type ModelClient,
+  type ResultCache,
+  type ScreenBatch,
+} from "../llm/index.js";
+import { loadPrompt } from "./promptLoader.js";
+import type { QuarantinedBatch } from "./types.js";
+import { chunk, mapWithConcurrency, splitInHalf } from "./util.js";
+
+export interface ScreenStudiesParams {
+  studies: Study[];
+  /** The drug's synonym / biosimilar-family names, injected verbatim into the prompt. */
+  synonyms: string[];
+  /** Present for API symmetry with classify/synthesize; the v1 screen prompt does not need
+   * taxonomy definitions (screening is about study eligibility, not outcome/design coding). */
+  taxonomy: Taxonomy;
+  client: ModelClient;
+  batchSize?: number;
+  concurrency?: number;
+  /** Optional study-level result cache (see llm/resultCache.ts). Keyed on the batch's sorted
+   * study ids (a batch call, not a per-study call, is what's cached here) alongside prompt_hash,
+   * taxonomy_version, and model_id. */
+  cache?: ResultCache;
+}
+
+export interface ScreenStudiesResult {
+  /** All input studies, in the original order, with `screen` (and `needs_review` where
+   * applicable) updated. Never drops a record. */
+  studies: Study[];
+  quarantined: QuarantinedBatch[];
+  /** Identifies which version of prompts/screen.v1.md produced this run (see promptLoader.ts). */
+  prompt_hash: string;
+  timing_ms: number;
+  /** Total count of retried model calls (rate_limit/upstream_5xx/timeout) across every batch —
+   * see callStructured.ts. For run provenance (runPipeline.ts's `timings.model_retries`). */
+  retries: number;
+}
+
+const SYSTEM = "You are the Evidence Gap Mapper screening assistant. Output only JSON matching the requested schema — no prose, no markdown fences.";
+
+const EST_TOKENS_PER_RECORD = 90;
+const MAX_TOKENS_CAP = 4096;
+
+function estTokens(recordCount: number): number {
+  return maxTokensFor({ records: recordCount, estTokensPerRecord: EST_TOKENS_PER_RECORD, cap: MAX_TOKENS_CAP });
+}
+
+function studyPayload(study: Study): { id: string; title: string; abstract: string; year?: number } {
+  const payload: { id: string; title: string; abstract: string; year?: number } = {
+    id: study.id,
+    title: study.title,
+    abstract: study.abstract ?? "",
+  };
+  if (study.year !== undefined) payload.year = study.year;
+  return payload;
+}
+
+export async function screenStudies(params: ScreenStudiesParams): Promise<ScreenStudiesResult> {
+  const { studies, synonyms, client, cache } = params;
+  const batchSize = params.batchSize ?? 12;
+  const concurrency = params.concurrency ?? 4;
+  const start = Date.now();
+
+  const template = loadPrompt("screen.v1.md", { synonyms: synonyms.join(", ") });
+  const schema = screenBatchSchema();
+
+  const byId = new Map<string, Study>(studies.map((s) => [s.id, { ...s }]));
+  const quarantined: QuarantinedBatch[] = [];
+  const retriesRef = { count: 0 };
+  const batches = chunk(studies, batchSize);
+
+  await mapWithConcurrency(batches, concurrency, async (batch) => {
+    await processBatch(batch, {
+      client,
+      schema,
+      template,
+      cache,
+      taxonomyVersion: params.taxonomy.version,
+      byId,
+      quarantined,
+      retriesRef,
+    });
+  });
+
+  return {
+    studies: studies.map((s) => byId.get(s.id) as Study),
+    quarantined,
+    prompt_hash: template.prompt_hash,
+    timing_ms: Date.now() - start,
+    retries: retriesRef.count,
+  };
+}
+
+type BatchOutcome =
+  | { kind: "decisions"; decisions: ScreenBatch["decisions"]; retries: number }
+  | { kind: "quarantine"; class: ErrorClass; message: string; prompt_hash: string; requestTooLarge?: boolean; retries: number };
+
+async function callAndDecide(
+  client: ModelClient,
+  schema: ReturnType<typeof screenBatchSchema>,
+  user: string,
+  maxTokens: number,
+): Promise<BatchOutcome> {
+  const result = await callStructured({
+    client,
+    schema,
+    system: SYSTEM,
+    user,
+    maxTokens,
+    salvage: (text) => {
+      const items = salvageJsonArray(text, "decisions");
+      return items.length === 0 ? null : ({ decisions: items } as never);
+    },
+  });
+
+  if (!result.ok) {
+    return {
+      kind: "quarantine",
+      class: result.class,
+      message: result.message,
+      prompt_hash: result.prompt_hash,
+      ...(result.requestTooLarge ? { requestTooLarge: true } : {}),
+      retries: result.retries,
+    };
+  }
+  const decisions = result.value.decisions ?? [];
+  return { kind: "decisions", decisions, retries: result.retries };
+}
+
+interface ProcessBatchCtx {
+  client: ModelClient;
+  schema: ReturnType<typeof screenBatchSchema>;
+  template: ReturnType<typeof loadPrompt>;
+  cache: ResultCache | undefined;
+  taxonomyVersion: string;
+  byId: Map<string, Study>;
+  quarantined: QuarantinedBatch[];
+  retriesRef: { count: number };
+}
+
+/** Runs one batch through callStructured (via the result cache, when configured) and folds the
+ * outcome back onto `byId`. On `requestTooLarge`, splits the batch in half and recurses instead
+ * of quarantining — down to a single record, which genuinely cannot be split further and is
+ * quarantined with a message naming the record. */
+async function processBatch(batch: Study[], ctx: ProcessBatchCtx): Promise<void> {
+  const { client, schema, template, cache, taxonomyVersion, byId, quarantined, retriesRef } = ctx;
+  const user = template.text.replace("{{studies}}", JSON.stringify(batch.map(studyPayload)));
+  const maxTokens = estTokens(batch.length);
+
+  const compute = () => callAndDecide(client, schema, user, maxTokens);
+
+  const outcome = cache
+    ? await withResultCache(
+        cache,
+        {
+          study_id: batch.map((s) => s.id).join("|"),
+          prompt_hash: template.prompt_hash,
+          taxonomy_version: taxonomyVersion,
+          model_id: client.model,
+        },
+        compute,
+      )
+    : await compute();
+
+  retriesRef.count += outcome.retries;
+
+  if (outcome.kind === "quarantine" && outcome.requestTooLarge) {
+    if (batch.length > 1) {
+      const [left, right] = splitInHalf(batch);
+      await processBatch(left, ctx);
+      await processBatch(right, ctx);
+      return;
+    }
+    // A single record is still too large — there is nothing left to split. Quarantine it with a
+    // message that says so plainly (FM-7: name the failure, never guess).
+    applyBatchResult(
+      batch,
+      byId,
+      {
+        kind: "quarantine",
+        class: outcome.class,
+        message: `Study ${batch[0]!.id} could not be screened: its prompt is too large for a single model call and cannot be split further (${outcome.message}).`,
+        prompt_hash: outcome.prompt_hash,
+        retries: outcome.retries,
+      },
+      quarantined,
+    );
+    return;
+  }
+
+  applyBatchResult(batch, byId, outcome, quarantined);
+}
+
+function applyBatchResult(
+  batch: Study[],
+  byId: Map<string, Study>,
+  outcome: BatchOutcome,
+  quarantined: QuarantinedBatch[],
+): void {
+  if (outcome.kind === "quarantine") {
+    for (const study of batch) {
+      const current = byId.get(study.id);
+      if (current === undefined) continue;
+      // Drop any prior `screen` rather than assigning `undefined` to it — exactOptionalPropertyTypes
+      // forbids the latter for an optional property.
+      const { screen: _drop, ...rest } = current;
+      byId.set(study.id, { ...rest, needs_review: true });
+    }
+    quarantined.push({
+      stage: "screen",
+      class: outcome.class,
+      message: outcome.message,
+      prompt_hash: outcome.prompt_hash,
+      record_ids: batch.map((s) => s.id),
+    });
+    return;
+  }
+
+  const decided = new Set<string>();
+  for (const decision of outcome.decisions) {
+    if (typeof decision.reason !== "string" || decision.reason.length > 120) continue; // schema already
+    // enforces this on a full success; defensive on a salvaged partial which bypasses zod.
+    const current = byId.get(decision.id);
+    if (current === undefined) continue; // decision for an id outside this batch/run: ignore
+    decided.add(decision.id);
+    const screen: ScreenDecision = { include: decision.include, reason: decision.reason };
+    byId.set(decision.id, { ...current, screen });
+  }
+
+  // Any study in the batch the model did not return a decision for (a salvaged partial response
+  // dropped a truncated trailing record) goes to needs_review rather than being silently left
+  // with no screen decision and no flag.
+  for (const study of batch) {
+    if (decided.has(study.id)) continue;
+    const current = byId.get(study.id);
+    if (current === undefined) continue;
+    if (current.screen !== undefined) continue;
+    byId.set(study.id, { ...current, needs_review: true });
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "version": "v1",
+  "profile": "biologics",
+  "structure_status": "ratified",
+  "definition_status": "ratified",
+  "notes": "Structure (which rows and columns exist) is ratified — ADR-007, ADR-008. The definition and boundary WORDING below is builder-drafted and awaiting the design partner's red-line; see 00-product/taxonomy-v1-review-sheet.md. Definitions are injected verbatim into classification prompts, so wording changes behavior with no code change (ADR-004).",
+  "profile_applies_to": {
+    "modality": [
+      "biologic",
+      "biosimilar"
+    ],
+    "comment": "Taxonomy files are profiles (ADR-012). Rows whose applies_to excludes the drug under study are SUPPRESSED from the matrix, never drawn as empty — an inapplicable row rendered empty is a full row of false gaps by category error. A small-molecule profile is a separate authoring task requiring domain review."
+  },
+  "outcomes": [
+    {
+      "code": "EFF",
+      "label": "Clinical effectiveness",
+      "definition": "Did the drug work? Disease-activity, response, remission, relapse, or clinical-endpoint results, whether from a trial or from real-world use.",
+      "examples": [
+        "clinical remission rates after switching",
+        "endoscopic response",
+        "steroid-free remission"
+      ],
+      "boundary": "If the endpoint is reported by the patient rather than measured by a clinician, it belongs to PRO, not here. Tag both when a study measures both.",
+      "applies_to": "all"
+    },
+    {
+      "code": "PER",
+      "label": "Persistence and adherence",
+      "definition": "How long patients stay on therapy and how consistently they take it: persistence (time to discontinuation), adherence and compliance (medication possession ratio, proportion of days covered), and treatment duration.",
+      "examples": [
+        "12-month persistence after a non-medical switch",
+        "proportion of days covered"
+      ],
+      "boundary": "Stopping the drug entirely is PER. Stopping AND returning to the originator is SWB. A study reporting discontinuation without saying what happened next is PER only.",
+      "applies_to": "all"
+    },
+    {
+      "code": "SWB",
+      "label": "Switch-back and discontinuation after switching",
+      "definition": "Patients switched to an alternative product who then revert to the originator, or discontinue specifically in the context of a switch. The switching event is what distinguishes this row.",
+      "examples": [
+        "reversion rate after mandated non-medical switch",
+        "predictors of switch-back",
+        "nocebo-attributed discontinuation after switching"
+      ],
+      "boundary": "Requires a switch. Discontinuation in a treatment-naive or non-switching population is PER. Tag both when a study reports overall persistence and switch-back separately.",
+      "applies_to": {
+        "has_substitutable_alternative": true,
+        "comment": "Meaningful wherever substitution occurs — biosimilar switching here, generic substitution in a small-molecule profile."
+      },
+      "kept_separate_from": "PER",
+      "rationale": "ADR-007: switching back to the originator is a different clinical event from stopping therapy, and non-medical switching is the core question the demo case exists to answer."
+    },
+    {
+      "code": "SAF",
+      "label": "Safety (excluding immunogenicity)",
+      "definition": "Adverse events, serious adverse events, infections, malignancy, injection-site and infusion reactions, mortality, and other harms — EXCEPT anything antibody-mediated.",
+      "examples": [
+        "serious infection rates after switching",
+        "injection-site reaction frequency"
+      ],
+      "boundary": "Immunogenicity endpoints go to IMM, never here, even when a paper presents them inside its safety section. Tag both when a study reports adverse events and anti-drug antibodies. OPEN: infusion and injection reactions are placed here provisionally — pending review of whether antibody-mediated reactions belong to IMM.",
+      "applies_to": "all",
+      "mutually_exclusive_with": "IMM"
+    },
+    {
+      "code": "IMM",
+      "label": "Immunogenicity",
+      "definition": "Anti-drug antibody formation, neutralizing antibodies, antibody titers, and their consequences for drug levels or response. Includes trough concentrations and therapeutic drug monitoring where framed as an immunogenicity question.",
+      "examples": [
+        "anti-drug antibody incidence after switching",
+        "neutralizing antibody rates",
+        "drug levels before and after switch"
+      ],
+      "boundary": "Pharmacokinetics without an antibody or drug-level framing is not IMM. OPEN: v1 has no pharmacokinetics row and that may be a gap in the taxonomy itself.",
+      "applies_to": {
+        "modality": [
+          "biologic",
+          "biosimilar"
+        ],
+        "comment": "Meaningless for a small molecule. Suppressed, not rendered empty, when it does not apply (ADR-012)."
+      },
+      "mutually_exclusive_with": "SAF",
+      "rationale": "ADR-007: split out of SAF because it is the biosimilar-specific concern and hides inside a general safety row behind well-studied adverse-event literature."
+    },
+    {
+      "code": "HCRU",
+      "label": "Healthcare resource utilization",
+      "definition": "Counts of healthcare use: hospitalizations, emergency visits, outpatient and infusion-center visits, imaging, procedures, surgery.",
+      "examples": [
+        "disease-related hospitalizations after switching",
+        "infusion-center utilization"
+      ],
+      "boundary": "Counts of use are HCRU; those counts priced in currency are COST. Tag both when a study reports both.",
+      "applies_to": "all"
+    },
+    {
+      "code": "COST",
+      "label": "Costs",
+      "definition": "Money: drug acquisition cost, total cost of care, out-of-pocket spend, cost offsets, budget impact.",
+      "examples": [
+        "per-member-per-month impact of biosimilar adoption",
+        "annual total cost of care"
+      ],
+      "boundary": "An economic MODEL producing a cost estimate is COST for the row and ECON for the column. An observed claims-based cost analysis is COST + CLM. Both are cost evidence; only one is claims evidence — the distinction that makes a payer gap visible (ADR-010).",
+      "applies_to": "all"
+    },
+    {
+      "code": "PRO",
+      "label": "Patient-reported outcomes and quality of life",
+      "definition": "Anything reported by the patient: validated instruments (IBDQ, SF-36, EQ-5D, work-productivity measures), symptom scores, treatment satisfaction, patient preference.",
+      "examples": [
+        "quality of life before and after switching",
+        "treatment-satisfaction scores"
+      ],
+      "boundary": "The reporter decides, not the topic. Clinician-assessed disease activity is EFF even when it concerns symptoms. Secondary and exploratory patient-reported endpoints still count — missing these when secondary is a known failure mode (FM-4).",
+      "applies_to": "all"
+    }
+  ],
+  "designs": [
+    {
+      "code": "RCT",
+      "label": "Randomized controlled trial",
+      "definition": "Prospective study with randomized allocation. Includes randomized switch designs and open-label extensions of randomized trials.",
+      "boundary": "Non-randomized prospective interventional studies are COH.",
+      "primary_evidence": true
+    },
+    {
+      "code": "COH",
+      "label": "Cohort / electronic health record / registry",
+      "definition": "Observational follow-up of a defined group over time, drawn from clinical records, a registry, or prospective observational enrollment. Includes single-arm real-world switch cohorts.",
+      "boundary": "The DATA SOURCE decides, not the design. Clinical detail — lab values, endoscopy, disease-activity scores — means COH. Billing and dispensing records without clinical detail mean CLM. A registry with clinical variables is COH however large. OPEN: studies linking claims to clinical data are provisionally CLM; pending review.",
+      "primary_evidence": true
+    },
+    {
+      "code": "CLM",
+      "label": "Claims / administrative database",
+      "definition": "Analyses of administrative claims or dispensing data: commercial or Medicare/Medicaid claims, pharmacy benefit data, and equivalent administrative sources.",
+      "primary_evidence": true,
+      "payer_relevant": true,
+      "special_status": "An outcome row with an empty CLM cell is flagged a payer gap, however much trial or cohort evidence sits beside it (ADR-010). For a managed-care reader, claims evidence is the decision-relevant evidence. This asymmetry is a deliberate domain bet, not a modeling inconsistency."
+    },
+    {
+      "code": "XS",
+      "label": "Cross-sectional / survey",
+      "definition": "A single point in time with no longitudinal follow-up: surveys of patients, prescribers or payers; point-prevalence analyses; discrete-choice experiments.",
+      "boundary": "Qualitative interview and focus-group studies are OUT OF SCOPE in v1 (ADR-007) — they land nowhere and are dropped at screening. If they prove necessary during labeling, that is taxonomy v2.",
+      "primary_evidence": true
+    },
+    {
+      "code": "SLR",
+      "label": "Systematic review / meta-analysis",
+      "definition": "Systematic reviews, meta-analyses, and pooled analyses of previously published studies.",
+      "primary_evidence": false,
+      "suppresses_gap": false,
+      "special_status": "Never suppresses a gap flag elsewhere in its row (ADR-007). A review does not make the primary evidence exist."
+    },
+    {
+      "code": "ECON",
+      "label": "Economic model",
+      "definition": "Cost-effectiveness, cost-utility, budget-impact and simulation models producing estimates rather than observations.",
+      "primary_evidence": false,
+      "suppresses_gap": false,
+      "special_status": "Never suppresses a gap flag (ADR-010). A model is not an observation."
+    }
+  ],
+  "facets": {
+    "comment": "Recorded per study, not rows or columns. Drive per-cell coverage badges (ADR-009, ADR-013). Three facets is the readability ceiling for a cell.",
+    "population": {
+      "values": [
+        "adult",
+        "pediatric",
+        "mixed",
+        "unclear"
+      ]
+    },
+    "geography": {
+      "values": [
+        "US",
+        "non-US",
+        "multinational",
+        "unclear"
+      ]
+    },
+    "indication": {
+      "type": "string",
+      "denominator_source": "FDA labeling (DailyMed / Purple Book), never the model — a hallucinated denominator corrupts every coverage badge"
+    },
+    "extraction_rule": "These describe the STUDY POPULATION, never the authors' institution. A paper from a US university analyzing a Danish registry is non-US evidence. 'unclear' is always preferred over a guess."
+  },
+  "gap_rules": {
+    "primary_evidence_columns": [
+      "RCT",
+      "COH",
+      "CLM",
+      "XS"
+    ],
+    "non_suppressing_columns": [
+      "SLR",
+      "ECON"
+    ],
+    "cell_gap": "A primary-evidence cell with zero studies is a gap. Evidence in SLR or ECON never prevents it.",
+    "partial_coverage": "A cell whose studies cover only some population / geography / indication values renders as a third state between evidence and gap — never rounded to 'filled' (ADR-009).",
+    "payer_gap": "An outcome row whose CLM cell is empty is additionally labeled gap_type='payer' (ADR-010). Named as such in synthesis narratives; renders as an ordinary gap.",
+    "suppressed_rows": "Rows whose applies_to excludes the drug under study are removed from the matrix entirely, never drawn as empty cells (ADR-012)."
+  },
+  "ratified_note": "Structure and definition wording both approved by the design partner. The four items previously listed as open were accepted as drafted and are now decisions, retained below as provenance — they were flagged uncertain when written, so a future reader should know they were accepted rather than analyzed.",
+  "accepted_as_drafted": [
+    "Infusion and injection reactions — SAF, or IMM when antibody-mediated? Currently SAF.",
+    "Pharmacokinetics without an antibody framing — does v1 need a home for it? Currently none.",
+    "Studies linking claims to clinical data — COH or CLM? Currently CLM.",
+    "Any study from her own work that resists classification under these definitions."
+  ]
+}

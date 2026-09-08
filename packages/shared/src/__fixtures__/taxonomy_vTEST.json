@@ -1,0 +1,75 @@
+{
+  "version": "vTEST",
+  "profile": "small-molecule-test-profile",
+  "notes": "Agnosticism fixture (ADR-004). Deliberately unlike v1: 5 rows not 8, 4 columns not 6, codes renamed, and only TWO primary-evidence columns. Nothing in the loader or the matrix may recognise a v1 code. Also carries no payer_relevant column, so payer_gap_rows must come back empty under this profile.",
+  "outcomes": [
+    {
+      "code": "WORKS",
+      "label": "Does it work",
+      "definition": "Effectiveness endpoints of any kind.",
+      "applies_to": "all"
+    },
+    {
+      "code": "STICKS",
+      "label": "Do patients stay on it",
+      "definition": "Persistence, adherence and treatment duration.",
+      "applies_to": "all"
+    },
+    {
+      "code": "ANTIBODY",
+      "label": "Antibody response",
+      "definition": "Anti-drug antibody formation and its consequences. Meaningless for a small molecule.",
+      "applies_to": {
+        "modality": ["biologic", "biosimilar"],
+        "comment": "Suppressed, not drawn empty, for a small molecule (ADR-012)."
+      }
+    },
+    {
+      "code": "MONEY",
+      "label": "Money",
+      "definition": "Acquisition cost, total cost of care, out-of-pocket spend.",
+      "applies_to": "all"
+    },
+    {
+      "code": "REVERTS",
+      "label": "Reverting after substitution",
+      "definition": "Patients switched to an alternative product who revert to the original.",
+      "applies_to": {
+        "has_substitutable_alternative": true,
+        "comment": "Applies wherever substitution occurs, including generic substitution."
+      }
+    }
+  ],
+  "designs": [
+    {
+      "code": "TRIAL",
+      "label": "Randomised trial",
+      "definition": "Prospective randomised allocation.",
+      "primary_evidence": true
+    },
+    {
+      "code": "OBS",
+      "label": "Observational",
+      "definition": "Any observational follow-up, from records, registries or administrative data.",
+      "primary_evidence": true
+    },
+    {
+      "code": "REVIEW",
+      "label": "Evidence synthesis",
+      "definition": "Systematic reviews, meta-analyses and pooled analyses.",
+      "primary_evidence": false,
+      "suppresses_gap": false
+    },
+    {
+      "code": "MODEL",
+      "label": "Model",
+      "definition": "Simulation and economic models producing estimates rather than observations.",
+      "primary_evidence": false,
+      "suppresses_gap": false
+    }
+  ],
+  "gap_rules": {
+    "primary_evidence_columns": ["TRIAL", "OBS"],
+    "non_suppressing_columns": ["REVIEW", "MODEL"]
+  }
+}

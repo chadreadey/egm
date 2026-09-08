@@ -1,0 +1,16 @@
+{
+  "version": "test-tiny-v1",
+  "profile": "test",
+  "outcomes": [
+    { "code": "OUT1", "label": "Outcome One", "definition": "test outcome one", "applies_to": "all" },
+    { "code": "OUT2", "label": "Outcome Two", "definition": "test outcome two", "applies_to": "all" }
+  ],
+  "designs": [
+    { "code": "DESIGN_A", "label": "Design A", "definition": "test design a", "primary_evidence": true },
+    { "code": "DESIGN_B", "label": "Design B", "definition": "test design b", "primary_evidence": false }
+  ],
+  "gap_rules": {
+    "primary_evidence_columns": ["DESIGN_A"],
+    "non_suppressing_columns": []
+  }
+}

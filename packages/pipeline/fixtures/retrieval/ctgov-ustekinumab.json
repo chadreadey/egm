@@ -1,0 +1,29 @@
+{
+  "totalCount": 2,
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT05000001",
+          "briefTitle": "Ustekinumab in Pediatric Psoriatic Arthritis (Open-Label Extension)"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": { "date": "2023-05-15" }
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT05000002",
+          "officialTitle": "A Study of Ustekinumab Biosimilar ABP 654 in Adults With Psoriatic Arthritis"
+        },
+        "statusModule": {
+          "overallStatus": "COMPLETED",
+          "startDateStruct": { "date": "2020" }
+        }
+      }
+    }
+  ]
+}

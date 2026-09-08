@@ -1,0 +1,27 @@
+{
+  "studies": [
+    { "id": "A1", "pmid": "1001", "title": "Drug X in disease Y: RCT", "year": 2020, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+    { "id": "A2", "pmid": "1001", "title": "Drug X in disease Y: randomized controlled trial", "year": 2020, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+
+    { "id": "B1", "pmid": "2001", "doi": "10.1000/abc", "title": "Safety of Drug X", "year": 2019, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+    { "id": "B2", "doi": "10.1000/ABC", "title": "Safety of Drug X", "year": 2019, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+
+    { "id": "C1", "nct_id": "NCT12345", "title": "Study of Drug X in adults", "year": 2021, "source": "clinicaltrials.gov", "source_tier": "trials_registry", "needs_review": false },
+    { "id": "C2", "nct_id": "NCT12345", "title": "Study of Drug X in adults (protocol v2)", "year": 2021, "source": "clinicaltrials.gov", "source_tier": "trials_registry", "needs_review": false },
+
+    { "id": "D1", "title": "Efficacy of Drug X for Disease Z", "year": 2018, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+    { "id": "D2", "title": "Efficacy of Drug X for Disease Z.", "year": 2018, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+
+    { "id": "E1", "pmid": "3001", "title": "Long-term outcomes of Drug X therapy in psoriatic arthritis", "year": 2022, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+    { "id": "E2", "title": "Long term outcomes of Drug X therapy in psoriatic arthritis", "year": 2022, "source": "congress-abstract", "source_tier": "grey", "needs_review": false },
+
+    { "id": "F1", "pmid": "4001", "doi": "10.2000/xyz", "title": "Comparative effectiveness study of Drug X", "year": 2017, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+    { "id": "F2", "title": "Comparative effectiveness study of Drug X", "year": 2017, "source": "pubmed", "source_tier": "indexed", "needs_review": false },
+
+    { "id": "H1", "nct_id": "NCT77777", "title": "Drug X extension study", "year": 2016, "source": "clinicaltrials.gov", "source_tier": "trials_registry", "needs_review": false },
+    { "id": "H2", "nct_id": "NCT77777", "title": "Drug X extension study amendment", "year": 2016, "source": "clinicaltrials.gov", "source_tier": "trials_registry", "needs_review": false },
+
+    { "id": "G1", "nct_id": "NCT99999", "title": "Unrelated ongoing trial of Drug Q", "year": 2023, "source": "clinicaltrials.gov", "source_tier": "trials_registry", "needs_review": false },
+    { "id": "G2", "pmid": "5001", "title": "Unrelated study of Drug Q in disease W", "year": 2015, "source": "pubmed", "source_tier": "indexed", "needs_review": false }
+  ]
+}

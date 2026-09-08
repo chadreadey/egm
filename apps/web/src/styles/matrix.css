@@ -1,0 +1,120 @@
+/**
+ * Tokens the Tailwind utility classes can't express directly: the amber diagonal
+ * gap-hatch, the dashed partial-coverage edge, the not-scoreable dot, and the
+ * pipeline pulse. Mirrors the token names from docs/01-architecture/frontend.md
+ * (porcelain / ink / teal / amber / amber-bg / line) as CSS custom properties so
+ * this file stays the single place non-Tailwind visuals are declared.
+ *
+ * NOTE: the M0 HTML prototype referenced as the design source (egm-matrix.html)
+ * was not present on disk in this unit's environment, so the exact `:root`
+ * variable names/values below are reconstructed from frontend.md + the ADRs
+ * rather than transcribed. See this unit's final report for the discrepancy.
+ */
+
+:root {
+  --egm-porcelain: #f6f8f6;
+  --egm-ink: #16262e;
+  --egm-teal: #0e7c7b;
+  --egm-amber: #b96d00;
+  --egm-amber-bg: #fff7ea;
+  --egm-line: #dce4e0;
+}
+
+:root[data-theme="dark"] {
+  --egm-porcelain: #10181b;
+  --egm-ink: #eef4f2;
+  --egm-teal: #4fd2cf;
+  --egm-amber: #ffb454;
+  --egm-amber-bg: #2a2013;
+  --egm-line: #2b3a3d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --egm-porcelain: #10181b;
+    --egm-ink: #eef4f2;
+    --egm-teal: #4fd2cf;
+    --egm-amber: #ffb454;
+    --egm-amber-bg: #2a2013;
+    --egm-line: #2b3a3d;
+  }
+}
+
+/* ---- Matrix cells --------------------------------------------------- */
+
+.egm-cell {
+  position: relative;
+  border: 1px solid var(--egm-line);
+  box-sizing: border-box;
+}
+
+/* Evidence: teal alpha scaled by count bucket. */
+.egm-cell--evidence-1 { background-color: color-mix(in srgb, var(--egm-teal) 12%, transparent); }
+.egm-cell--evidence-2-3 { background-color: color-mix(in srgb, var(--egm-teal) 28%, transparent); }
+.egm-cell--evidence-4-7 { background-color: color-mix(in srgb, var(--egm-teal) 48%, transparent); }
+.egm-cell--evidence-8\+ { background-color: color-mix(in srgb, var(--egm-teal) 70%, transparent); }
+
+/* Partial: evidence fill (bucketed the same way) plus a dashed amber edge on the
+   right/bottom only, so the cell reads closer to evidence than to gap. */
+.egm-cell--partial {
+  border-right: 2px dashed var(--egm-amber);
+  border-bottom: 2px dashed var(--egm-amber);
+}
+
+/* Gap: loud amber diagonal hatch over the amber background — the loudest element
+   on screen (ADR-001). Never invert this relationship with evidence cells. */
+.egm-cell--gap {
+  background-color: var(--egm-amber-bg);
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--egm-amber) 55%, transparent) 0,
+    color-mix(in srgb, var(--egm-amber) 55%, transparent) 2px,
+    transparent 2px,
+    transparent 9px
+  );
+}
+
+/* Not scoreable: transparent, dashed border, centered dot. Not a gap, not evidence. */
+.egm-cell--not-scoreable {
+  background-color: transparent;
+  border-style: dashed;
+  border-color: var(--egm-line);
+  cursor: default;
+}
+
+.egm-cell--not-scoreable__dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  background-color: var(--egm-line);
+}
+
+.egm-cell:focus-visible {
+  outline: 2px solid var(--egm-ink);
+  outline-offset: -2px;
+}
+
+/* ---- Legibility check (EGM-29 acceptance: greyscale + CVD sanity check) --- */
+
+body.egm-legibility-check .egm-legibility-scope {
+  filter: grayscale(1);
+}
+
+/* ---- Pipeline pulse --------------------------------------------------- */
+
+@keyframes egm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.egm-step--active .egm-step__dot {
+  animation: egm-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egm-step--active .egm-step__dot {
+    animation: none;
+  }
+}

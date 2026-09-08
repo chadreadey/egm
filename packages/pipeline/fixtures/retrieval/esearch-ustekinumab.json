@@ -1,0 +1,16 @@
+{
+  "header": { "type": "esearch", "version": "0.3" },
+  "esearchresult": {
+    "count": "23",
+    "retmax": "3",
+    "retstart": "0",
+    "idlist": ["30000001", "30000002", "30000003"],
+    "translationset": [
+      {
+        "from": "ustekinumab",
+        "to": "\"ustekinumab\"[Supplementary Concept] OR \"ustekinumab\"[All Fields]"
+      }
+    ],
+    "querytranslation": "\"ustekinumab\"[Supplementary Concept] AND (\"psoriatic arthritis\"[MeSH Terms])"
+  }
+}

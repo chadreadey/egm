@@ -1,0 +1,3132 @@
+{
+  "source": "pharmacist-curated brand/generic list, names only",
+  "extracted": "2026-09-08",
+  "entries": [
+    {
+      "brand": "Purixan",
+      "generic": "6-mercaptopurine",
+      "base": "6-mercaptopurine",
+      "suffix": null
+    },
+    {
+      "brand": "Epzicom",
+      "generic": "abacavir sulfate/lamivudine",
+      "base": "abacavir sulfate/lamivudine",
+      "suffix": null
+    },
+    {
+      "brand": "Triumeq",
+      "generic": "abacavir/dolutegravir/lamivudine",
+      "base": "abacavir/dolutegravir/lamivudine",
+      "suffix": null
+    },
+    {
+      "brand": "Trizivir",
+      "generic": "abacavir/lamivudine/zidovudine",
+      "base": "abacavir/lamivudine/zidovudine",
+      "suffix": null
+    },
+    {
+      "brand": "Tymlos",
+      "generic": "abaloparatide",
+      "base": "abaloparatide",
+      "suffix": null
+    },
+    {
+      "brand": "Orencia",
+      "generic": "abatacept",
+      "base": "abatacept",
+      "suffix": null
+    },
+    {
+      "brand": "Verzenio",
+      "generic": "abemaciclib",
+      "base": "abemaciclib",
+      "suffix": null
+    },
+    {
+      "brand": "Zytiga",
+      "generic": "abiraterone acetate",
+      "base": "abiraterone acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Yonsa",
+      "generic": "abiraterone acetate, submicronized",
+      "base": "abiraterone acetate, submicronized",
+      "suffix": null
+    },
+    {
+      "brand": "Cibinqo",
+      "generic": "abrocitinib",
+      "base": "abrocitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Calquence",
+      "generic": "acalabrutinib",
+      "base": "acalabrutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Attruby",
+      "generic": "acoramidis",
+      "base": "acoramidis",
+      "suffix": null
+    },
+    {
+      "brand": "Krazati",
+      "generic": "adagrasib",
+      "base": "adagrasib",
+      "suffix": null
+    },
+    {
+      "brand": "Abrilada",
+      "generic": "adalimumab-afzb",
+      "base": "adalimumab",
+      "suffix": "afzb"
+    },
+    {
+      "brand": "Amjevita",
+      "generic": "adalimumab-atto",
+      "base": "adalimumab",
+      "suffix": "atto"
+    },
+    {
+      "brand": "Cyltezo",
+      "generic": "adalimumab-adbm",
+      "base": "adalimumab",
+      "suffix": "adbm"
+    },
+    {
+      "brand": "Hadlima",
+      "generic": "adalimumab-bwwd",
+      "base": "adalimumab",
+      "suffix": "bwwd"
+    },
+    {
+      "brand": "Hulio",
+      "generic": "adalimumab-fkjp",
+      "base": "adalimumab",
+      "suffix": "fkjp"
+    },
+    {
+      "brand": "Humira",
+      "generic": "adalimumab",
+      "base": "adalimumab",
+      "suffix": null
+    },
+    {
+      "brand": "Hyrimoz",
+      "generic": "adalimumab-adaz",
+      "base": "adalimumab",
+      "suffix": "adaz"
+    },
+    {
+      "brand": "Idacio",
+      "generic": "adalimumab-aacf",
+      "base": "adalimumab",
+      "suffix": "aacf"
+    },
+    {
+      "brand": "Simlandi",
+      "generic": "adalimumab-ryvk",
+      "base": "adalimumab",
+      "suffix": "ryvk"
+    },
+    {
+      "brand": "Yuflyma",
+      "generic": "adalimumab-aaty",
+      "base": "adalimumab",
+      "suffix": "aaty"
+    },
+    {
+      "brand": "Yusimry",
+      "generic": "adalimumab-aqvh",
+      "base": "adalimumab",
+      "suffix": "aqvh"
+    },
+    {
+      "brand": "Hepsera",
+      "generic": "adefovir dipivoxil",
+      "base": "adefovir dipivoxil",
+      "suffix": null
+    },
+    {
+      "brand": "Gilotrif",
+      "generic": "afatinib dimaleate",
+      "base": "afatinib dimaleate",
+      "suffix": null
+    },
+    {
+      "brand": "Alecensa",
+      "generic": "alecitinib hcl",
+      "base": "alecitinib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Praluent",
+      "generic": "alirocumab",
+      "base": "alirocumab",
+      "suffix": null
+    },
+    {
+      "brand": "Piqray",
+      "generic": "alpelisib",
+      "base": "alpelisib",
+      "suffix": null
+    },
+    {
+      "brand": "Vijoice",
+      "generic": "alpelisib",
+      "base": "alpelisib",
+      "suffix": null
+    },
+    {
+      "brand": "Zemaira",
+      "generic": "alpha1-proteinase inhibitor",
+      "base": "alpha1-proteinase inhibitor",
+      "suffix": null
+    },
+    {
+      "brand": "Letairis",
+      "generic": "ambrisentan",
+      "base": "ambrisentan",
+      "suffix": null
+    },
+    {
+      "brand": "Arikayce",
+      "generic": "amikacin liposome",
+      "base": "amikacin liposome",
+      "suffix": null
+    },
+    {
+      "brand": "Agrylin",
+      "generic": "anagrelide hcl",
+      "base": "anagrelide hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Kineret",
+      "generic": "anakinra",
+      "base": "anakinra",
+      "suffix": null
+    },
+    {
+      "brand": "Arimidex",
+      "generic": "anastrozole",
+      "base": "anastrozole",
+      "suffix": null
+    },
+    {
+      "brand": "Saphnelo",
+      "generic": "anifrolumab-fnia",
+      "base": "anifrolumab",
+      "suffix": "fnia"
+    },
+    {
+      "brand": "Erleada",
+      "generic": "apalutamide",
+      "base": "apalutamide",
+      "suffix": null
+    },
+    {
+      "brand": "Kynmobi",
+      "generic": "apomorphine",
+      "base": "apomorphine",
+      "suffix": null
+    },
+    {
+      "brand": "Otezla",
+      "generic": "apremilast",
+      "base": "apremilast",
+      "suffix": null
+    },
+    {
+      "brand": "Abilify Asimtufii",
+      "generic": "aripiprazole",
+      "base": "aripiprazole",
+      "suffix": null
+    },
+    {
+      "brand": "Abilify Maintena",
+      "generic": "aripiprazole",
+      "base": "aripiprazole",
+      "suffix": null
+    },
+    {
+      "brand": "Aristada",
+      "generic": "aripiprazole lauroxil",
+      "base": "aripiprazole lauroxil",
+      "suffix": null
+    },
+    {
+      "brand": "Scemblix",
+      "generic": "asciminib hcl",
+      "base": "asciminib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Strensiq",
+      "generic": "asfotase alfa",
+      "base": "asfotase alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Reyataz",
+      "generic": "atazanavir sulfate",
+      "base": "atazanavir sulfate",
+      "suffix": null
+    },
+    {
+      "brand": "Evotaz",
+      "generic": "atazanavir/cobicistat",
+      "base": "atazanavir/cobicistat",
+      "suffix": null
+    },
+    {
+      "brand": "Qulipta",
+      "generic": "atogepant",
+      "base": "atogepant",
+      "suffix": null
+    },
+    {
+      "brand": "Tavneos",
+      "generic": "avacopan",
+      "base": "avacopan",
+      "suffix": null
+    },
+    {
+      "brand": "Ayvakit",
+      "generic": "avapritinib",
+      "base": "avapritinib",
+      "suffix": null
+    },
+    {
+      "brand": "Doptelet",
+      "generic": "avatrombopag maleate",
+      "base": "avatrombopag maleate",
+      "suffix": null
+    },
+    {
+      "brand": "Bavencio",
+      "generic": "avelumab",
+      "base": "avelumab",
+      "suffix": null
+    },
+    {
+      "brand": "Avmapki Fakzynja",
+      "generic": "avutometinib/defactinib",
+      "base": "avutometinib/defactinib",
+      "suffix": null
+    },
+    {
+      "brand": "Inlyta",
+      "generic": "axitinib",
+      "base": "axitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Onureg",
+      "generic": "azacitidine",
+      "base": "azacitidine",
+      "suffix": null
+    },
+    {
+      "brand": "Olumiant",
+      "generic": "baricitinib",
+      "base": "baricitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Benlysta",
+      "generic": "belimumab",
+      "base": "belimumab",
+      "suffix": null
+    },
+    {
+      "brand": "Rezurock",
+      "generic": "belumosudil mesylate",
+      "base": "belumosudil mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Welireg",
+      "generic": "belzutifan",
+      "base": "belzutifan",
+      "suffix": null
+    },
+    {
+      "brand": "Fasenra",
+      "generic": "benralizumab",
+      "base": "benralizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Cystadane",
+      "generic": "betaine anhydrous",
+      "base": "betaine anhydrous",
+      "suffix": null
+    },
+    {
+      "brand": "Targretin",
+      "generic": "bexarotene",
+      "base": "bexarotene",
+      "suffix": null
+    },
+    {
+      "brand": "Biktarvy",
+      "generic": "bictegravir/emtricitabine/tenofovir",
+      "base": "bictegravir/emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Durysta",
+      "generic": "bimatoprost",
+      "base": "bimatoprost",
+      "suffix": null
+    },
+    {
+      "brand": "Bimzelx",
+      "generic": "bimekizumab-bkzx",
+      "base": "bimekizumab",
+      "suffix": "bkzx"
+    },
+    {
+      "brand": "Mektovi",
+      "generic": "binimetinib",
+      "base": "binimetinib",
+      "suffix": null
+    },
+    {
+      "brand": "Bosulif",
+      "generic": "bosutinib",
+      "base": "bosutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Brinsupri",
+      "generic": "brensocatib",
+      "base": "brensocatib",
+      "suffix": null
+    },
+    {
+      "brand": "Adcetris",
+      "generic": "brentuximab vedotin",
+      "base": "brentuximab vedotin",
+      "suffix": null
+    },
+    {
+      "brand": "Alunbrig",
+      "generic": "brigatinib",
+      "base": "brigatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Siliq",
+      "generic": "brodalumab",
+      "base": "brodalumab",
+      "suffix": null
+    },
+    {
+      "brand": "Brixadi",
+      "generic": "buprenorphine",
+      "base": "buprenorphine",
+      "suffix": null
+    },
+    {
+      "brand": "Sublocade",
+      "generic": "buprenorphine",
+      "base": "buprenorphine",
+      "suffix": null
+    },
+    {
+      "brand": "Berinert",
+      "generic": "c-1 esterase inhibitor",
+      "base": "c-1 esterase inhibitor",
+      "suffix": null
+    },
+    {
+      "brand": "Ruconest",
+      "generic": "c1 inhibitor (recombinant)",
+      "base": "c1 inhibitor (recombinant)",
+      "suffix": null
+    },
+    {
+      "brand": "Apretude",
+      "generic": "cabotegravir",
+      "base": "cabotegravir",
+      "suffix": null
+    },
+    {
+      "brand": "Cabenuva",
+      "generic": "cabotegravir/rilpivirine",
+      "base": "cabotegravir/rilpivirine",
+      "suffix": null
+    },
+    {
+      "brand": "Cabometyx",
+      "generic": "cabozantinib s-malate",
+      "base": "cabozantinib s-malate",
+      "suffix": null
+    },
+    {
+      "brand": "Cometriq",
+      "generic": "cabozantinib s-malate",
+      "base": "cabozantinib s-malate",
+      "suffix": null
+    },
+    {
+      "brand": "Ilaris",
+      "generic": "canakinumab",
+      "base": "canakinumab",
+      "suffix": null
+    },
+    {
+      "brand": "Epidiolex",
+      "generic": "cannabidiol",
+      "base": "cannabidiol",
+      "suffix": null
+    },
+    {
+      "brand": "Ycanth",
+      "generic": "cantharidin",
+      "base": "cantharidin",
+      "suffix": null
+    },
+    {
+      "brand": "Qutenza",
+      "generic": "capaicin",
+      "base": "capaicin",
+      "suffix": null
+    },
+    {
+      "brand": "Xeloda",
+      "generic": "capecitabine",
+      "base": "capecitabine",
+      "suffix": null
+    },
+    {
+      "brand": "Truqap",
+      "generic": "capivasertib",
+      "base": "capivasertib",
+      "suffix": null
+    },
+    {
+      "brand": "Cablivi",
+      "generic": "caplacizumab-yhdp",
+      "base": "caplacizumab",
+      "suffix": "yhdp"
+    },
+    {
+      "brand": "Tabrecta",
+      "generic": "capmatinib hcl",
+      "base": "capmatinib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Rytary",
+      "generic": "carbidopa/levodopa",
+      "base": "carbidopa/levodopa",
+      "suffix": null
+    },
+    {
+      "brand": "Carbaglu",
+      "generic": "carglumic acid",
+      "base": "carglumic acid",
+      "suffix": null
+    },
+    {
+      "brand": "Amondys",
+      "generic": "casimersen",
+      "base": "casimersen",
+      "suffix": null
+    },
+    {
+      "brand": "Libtayo",
+      "generic": "cemiplimabr-rwlc",
+      "base": "cemiplimabr",
+      "suffix": "rwlc"
+    },
+    {
+      "brand": "Zykadia",
+      "generic": "ceritinib",
+      "base": "ceritinib",
+      "suffix": null
+    },
+    {
+      "brand": "Cimzia",
+      "generic": "certolizumab pegol",
+      "base": "certolizumab pegol",
+      "suffix": null
+    },
+    {
+      "brand": "Cetrotide",
+      "generic": "cetrorelix acetate",
+      "base": "cetrorelix acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Leukeran",
+      "generic": "chlorambucil",
+      "base": "chlorambucil",
+      "suffix": null
+    },
+    {
+      "brand": "Mavenclad",
+      "generic": "cladribine",
+      "base": "cladribine",
+      "suffix": null
+    },
+    {
+      "brand": "Tybost",
+      "generic": "cobicistat",
+      "base": "cobicistat",
+      "suffix": null
+    },
+    {
+      "brand": "Cotellic",
+      "generic": "cobimetinib fumurate",
+      "base": "cobimetinib fumurate",
+      "suffix": null
+    },
+    {
+      "brand": "Colistin",
+      "generic": "colistimethate",
+      "base": "colistimethate",
+      "suffix": null
+    },
+    {
+      "brand": "Cortrophin Gel",
+      "generic": "corticotropin",
+      "base": "corticotropin",
+      "suffix": null
+    },
+    {
+      "brand": "Adakveo",
+      "generic": "crizanlizumab-tmca",
+      "base": "crizanlizumab",
+      "suffix": "tmca"
+    },
+    {
+      "brand": "Xalkori",
+      "generic": "crizotinib",
+      "base": "crizotinib",
+      "suffix": null
+    },
+    {
+      "brand": "Cytoxan",
+      "generic": "cyclophosphamide",
+      "base": "cyclophosphamide",
+      "suffix": null
+    },
+    {
+      "brand": "Neoral",
+      "generic": "cyclosporine",
+      "base": "cyclosporine",
+      "suffix": null
+    },
+    {
+      "brand": "Cystagon",
+      "generic": "cysteamine bitartrate",
+      "base": "cysteamine bitartrate",
+      "suffix": null
+    },
+    {
+      "brand": "Tafinlar",
+      "generic": "dabrafenib mesylate",
+      "base": "dabrafenib mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Vizimpro",
+      "generic": "dacomitinib",
+      "base": "dacomitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Ampyra",
+      "generic": "dalfampridine",
+      "base": "dalfampridine",
+      "suffix": null
+    },
+    {
+      "brand": "Aranesp",
+      "generic": "darbepoetin alfa",
+      "base": "darbepoetin alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Nubeqa",
+      "generic": "darolutamide",
+      "base": "darolutamide",
+      "suffix": null
+    },
+    {
+      "brand": "Prezista",
+      "generic": "darunavir ethanolate",
+      "base": "darunavir ethanolate",
+      "suffix": null
+    },
+    {
+      "brand": "Prezcobix",
+      "generic": "darunavir/cobicistat",
+      "base": "darunavir/cobicistat",
+      "suffix": null
+    },
+    {
+      "brand": "Symtuza",
+      "generic": "darunavir/cobicistat/emtricitabine/tenofovir",
+      "base": "darunavir/cobicistat/emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Sprycel",
+      "generic": "dasatinib",
+      "base": "dasatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Inqovi",
+      "generic": "decitabine/cedazurine",
+      "base": "decitabine/cedazurine",
+      "suffix": null
+    },
+    {
+      "brand": "Jadenu",
+      "generic": "deferasirox",
+      "base": "deferasirox",
+      "suffix": null
+    },
+    {
+      "brand": "Ferriprox",
+      "generic": "deferiprone",
+      "base": "deferiprone",
+      "suffix": null
+    },
+    {
+      "brand": "Exjade",
+      "generic": "defersairox",
+      "base": "defersairox",
+      "suffix": null
+    },
+    {
+      "brand": "Emflaza",
+      "generic": "deflazacort",
+      "base": "deflazacort",
+      "suffix": null
+    },
+    {
+      "brand": "Firmagon",
+      "generic": "degarelix acetate",
+      "base": "degarelix acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Bildyos",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Bosaya",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Conexxence",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Enoby",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Jubbonti",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Ospomyv",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Osvyrti",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Prolia",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Stoboclo",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Wyost",
+      "generic": "denosumab-bbdz",
+      "base": "denosumab",
+      "suffix": "bbdz"
+    },
+    {
+      "brand": "Xgeva",
+      "generic": "denosumab",
+      "base": "denosumab",
+      "suffix": null
+    },
+    {
+      "brand": "Sotyktu",
+      "generic": "deucravacitinib",
+      "base": "deucravacitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Austedo",
+      "generic": "deutetrabenazine",
+      "base": "deutetrabenazine",
+      "suffix": null
+    },
+    {
+      "brand": "Solesta",
+      "generic": "dextranomer and hyaluronate",
+      "base": "dextranomer and hyaluronate",
+      "suffix": null
+    },
+    {
+      "brand": "Tecfidera",
+      "generic": "dimethyl fumurate",
+      "base": "dimethyl fumurate",
+      "suffix": null
+    },
+    {
+      "brand": "Vumerity",
+      "generic": "diroximel fumarate",
+      "base": "diroximel fumarate",
+      "suffix": null
+    },
+    {
+      "brand": "Tivicay",
+      "generic": "dolutegravir",
+      "base": "dolutegravir",
+      "suffix": null
+    },
+    {
+      "brand": "Dovato",
+      "generic": "dolutegravir/lamivudine",
+      "base": "dolutegravir/lamivudine",
+      "suffix": null
+    },
+    {
+      "brand": "Juluca",
+      "generic": "dolutegravir/rilpivirine",
+      "base": "dolutegravir/rilpivirine",
+      "suffix": null
+    },
+    {
+      "brand": "Delstrigo",
+      "generic": "doravine/lamivudine/tenofovir",
+      "base": "doravine/lamivudine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Pifeltro",
+      "generic": "doravirine",
+      "base": "doravirine",
+      "suffix": null
+    },
+    {
+      "brand": "Pulmozyme",
+      "generic": "dornase alfa",
+      "base": "dornase alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Northera",
+      "generic": "droxidopa",
+      "base": "droxidopa",
+      "suffix": null
+    },
+    {
+      "brand": "Dupixent",
+      "generic": "dupilbumab",
+      "base": "dupilbumab",
+      "suffix": null
+    },
+    {
+      "brand": "Imfinzi",
+      "generic": "durvalumab",
+      "base": "durvalumab",
+      "suffix": null
+    },
+    {
+      "brand": "Copiktra",
+      "generic": "duvelisib",
+      "base": "duvelisib",
+      "suffix": null
+    },
+    {
+      "brand": "Kalbitor",
+      "generic": "ecallantide",
+      "base": "ecallantide",
+      "suffix": null
+    },
+    {
+      "brand": "Soliris",
+      "generic": "eculizumab",
+      "base": "eculizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Radicava ORS",
+      "generic": "edavarone",
+      "base": "edavarone",
+      "suffix": null
+    },
+    {
+      "brand": "Sustiva",
+      "generic": "efavirenz",
+      "base": "efavirenz",
+      "suffix": null
+    },
+    {
+      "brand": "Atripla",
+      "generic": "efavirenz/emtricitabine/tenofovir",
+      "base": "efavirenz/emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Vyvgart",
+      "generic": "efgartigimod alfa-fcab",
+      "base": "efgartigimod alfa",
+      "suffix": "fcab"
+    },
+    {
+      "brand": "Vyvgart Hytrulo",
+      "generic": "efgartigimod alfa and hyaluronidase-qvfc",
+      "base": "efgartigimod alfa and hyaluronidase",
+      "suffix": "qvfc"
+    },
+    {
+      "brand": "Orserdu",
+      "generic": "elacestrant hcl",
+      "base": "elacestrant hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Iqirvo",
+      "generic": "elafibranor",
+      "base": "elafibranor",
+      "suffix": null
+    },
+    {
+      "brand": "Zepatier",
+      "generic": "elbasvir/grazoprevir",
+      "base": "elbasvir/grazoprevir",
+      "suffix": null
+    },
+    {
+      "brand": "Trikafta",
+      "generic": "elexacaftor/ivacaftor/tezecaftor",
+      "base": "elexacaftor/ivacaftor/tezecaftor",
+      "suffix": null
+    },
+    {
+      "brand": "Cerdelga",
+      "generic": "eliglustat tartrate",
+      "base": "eliglustat tartrate",
+      "suffix": null
+    },
+    {
+      "brand": "Vimizim",
+      "generic": "elosulfase alfa",
+      "base": "elosulfase alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Promacta",
+      "generic": "eltombopag olamine",
+      "base": "eltombopag olamine",
+      "suffix": null
+    },
+    {
+      "brand": "Alvaiz",
+      "generic": "eltrombopag",
+      "base": "eltrombopag",
+      "suffix": null
+    },
+    {
+      "brand": "Genvoya",
+      "generic": "elvitegravir/cobicistat/emtricitabine/tenofovir",
+      "base": "elvitegravir/cobicistat/emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Stribild",
+      "generic": "elvitegravir/cobicistat/emtricitabine/tenofovir",
+      "base": "elvitegravir/cobicistat/emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Hemlibra",
+      "generic": "emicizumab-kxwh",
+      "base": "emicizumab",
+      "suffix": "kxwh"
+    },
+    {
+      "brand": "Complera",
+      "generic": "emtricitabine/rilpivirine/tenofovir",
+      "base": "emtricitabine/rilpivirine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Odefsey",
+      "generic": "emtricitabine/rilpivirine/tenofovir",
+      "base": "emtricitabine/rilpivirine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Descovy",
+      "generic": "emtricitabine/tenofovir",
+      "base": "emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Truvada",
+      "generic": "emtricitabine/tenofovir",
+      "base": "emtricitabine/tenofovir",
+      "suffix": null
+    },
+    {
+      "brand": "Idhifa",
+      "generic": "enasidenib mesylate",
+      "base": "enasidenib mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Braftovi",
+      "generic": "encorafenib",
+      "base": "encorafenib",
+      "suffix": null
+    },
+    {
+      "brand": "Baraclude",
+      "generic": "entecavir",
+      "base": "entecavir",
+      "suffix": null
+    },
+    {
+      "brand": "Rozlytrek",
+      "generic": "entrectinib",
+      "base": "entrectinib",
+      "suffix": null
+    },
+    {
+      "brand": "Xtandi",
+      "generic": "enzalutamide",
+      "base": "enzalutamide",
+      "suffix": null
+    },
+    {
+      "brand": "Epkinly",
+      "generic": "epcoritamab-bysp",
+      "base": "epcoritamab",
+      "suffix": "bysp"
+    },
+    {
+      "brand": "Epogen",
+      "generic": "epoetin alfa",
+      "base": "epoetin alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Procrit",
+      "generic": "epoetin alfa",
+      "base": "epoetin alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Retacrit",
+      "generic": "epoetin alfa - epbx",
+      "base": "epoetin alfa",
+      "suffix": "epbx"
+    },
+    {
+      "brand": "Flolan",
+      "generic": "epoprostenol",
+      "base": "epoprostenol",
+      "suffix": null
+    },
+    {
+      "brand": "Veletri",
+      "generic": "epoprostenol",
+      "base": "epoprostenol",
+      "suffix": null
+    },
+    {
+      "brand": "Vyepti",
+      "generic": "eptinezumab",
+      "base": "eptinezumab",
+      "suffix": null
+    },
+    {
+      "brand": "Vyepti",
+      "generic": "eptinzumab-jjmr",
+      "base": "eptinzumab",
+      "suffix": "jjmr"
+    },
+    {
+      "brand": "Balversa",
+      "generic": "erdafitinib",
+      "base": "erdafitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Aimovig",
+      "generic": "erenumab",
+      "base": "erenumab",
+      "suffix": null
+    },
+    {
+      "brand": "Tarceva",
+      "generic": "erlotinib hcl",
+      "base": "erlotinib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Enbrel",
+      "generic": "etanercept",
+      "base": "etanercept",
+      "suffix": null
+    },
+    {
+      "brand": "Parsabiv",
+      "generic": "etelcalcetid",
+      "base": "etelcalcetid",
+      "suffix": null
+    },
+    {
+      "brand": "Parsabiv",
+      "generic": "etelcalcetide hcl",
+      "base": "etelcalcetide hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Vepeside",
+      "generic": "etoposide",
+      "base": "etoposide",
+      "suffix": null
+    },
+    {
+      "brand": "Velsipity",
+      "generic": "etrasimod arginine",
+      "base": "etrasimod arginine",
+      "suffix": null
+    },
+    {
+      "brand": "Intelence",
+      "generic": "etravirine",
+      "base": "etravirine",
+      "suffix": null
+    },
+    {
+      "brand": "Afinitor",
+      "generic": "everolimus",
+      "base": "everolimus",
+      "suffix": null
+    },
+    {
+      "brand": "Zortress",
+      "generic": "everolimus",
+      "base": "everolimus",
+      "suffix": null
+    },
+    {
+      "brand": "Repatha",
+      "generic": "evolovumab",
+      "base": "evolovumab",
+      "suffix": null
+    },
+    {
+      "brand": "Aromasin",
+      "generic": "exemestane",
+      "base": "exemestane",
+      "suffix": null
+    },
+    {
+      "brand": "Enhertu",
+      "generic": "fam-trastuzumab deruxtecan-nxki",
+      "base": "fam-trastuzumab deruxtecan",
+      "suffix": "nxki"
+    },
+    {
+      "brand": "Vowst",
+      "generic": "fecal microbiota",
+      "base": "fecal microbiota",
+      "suffix": null
+    },
+    {
+      "brand": "Inrebic",
+      "generic": "fedratinib dihydrochloride",
+      "base": "fedratinib dihydrochloride",
+      "suffix": null
+    },
+    {
+      "brand": "Riastap",
+      "generic": "fibrinogen concentrate (human)",
+      "base": "fibrinogen concentrate (human)",
+      "suffix": null
+    },
+    {
+      "brand": "Neupogen",
+      "generic": "filgrastim",
+      "base": "filgrastim",
+      "suffix": null
+    },
+    {
+      "brand": "Nivestym",
+      "generic": "filgrastim-aafi",
+      "base": "filgrastim",
+      "suffix": "aafi"
+    },
+    {
+      "brand": "Releuko",
+      "generic": "filgrastim-ayow",
+      "base": "filgrastim",
+      "suffix": "ayow"
+    },
+    {
+      "brand": "Zarxio",
+      "generic": "filgrastim-sndz",
+      "base": "filgrastim",
+      "suffix": "sndz"
+    },
+    {
+      "brand": "Gilenya",
+      "generic": "fingolimod",
+      "base": "fingolimod",
+      "suffix": null
+    },
+    {
+      "brand": "Fluphenazine",
+      "generic": "fluphenazine decanoate",
+      "base": "fluphenazine decanoate",
+      "suffix": null
+    },
+    {
+      "brand": "Gonal-f",
+      "generic": "follitriptin alfa",
+      "base": "follitriptin alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Gonal-f",
+      "generic": "follitropin alfa",
+      "base": "follitropin alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Follistim AQ",
+      "generic": "follitropin beta",
+      "base": "follitropin beta",
+      "suffix": null
+    },
+    {
+      "brand": "Lexiva",
+      "generic": "fosamprenavir calcium",
+      "base": "fosamprenavir calcium",
+      "suffix": null
+    },
+    {
+      "brand": "Tavalisse",
+      "generic": "fostamatinib disodium",
+      "base": "fostamatinib disodium",
+      "suffix": null
+    },
+    {
+      "brand": "Rukobia",
+      "generic": "fostemsavir",
+      "base": "fostemsavir",
+      "suffix": null
+    },
+    {
+      "brand": "Ajovy",
+      "generic": "fremanezumab",
+      "base": "fremanezumab",
+      "suffix": null
+    },
+    {
+      "brand": "Fruzaqla",
+      "generic": "fruquitinib",
+      "base": "fruquitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Faslodex",
+      "generic": "fulvestrant",
+      "base": "fulvestrant",
+      "suffix": null
+    },
+    {
+      "brand": "Furoscix",
+      "generic": "furosemide",
+      "base": "furosemide",
+      "suffix": null
+    },
+    {
+      "brand": "Lytgobi",
+      "generic": "futibatinib",
+      "base": "futibatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Naglazyme",
+      "generic": "galsulfase",
+      "base": "galsulfase",
+      "suffix": null
+    },
+    {
+      "brand": "Ganirelix",
+      "generic": "ganirelix acetate",
+      "base": "ganirelix acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Iressa",
+      "generic": "gefitinib",
+      "base": "gefitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Mylotarg",
+      "generic": "gemtuzumab ozogamicin",
+      "base": "gemtuzumab ozogamicin",
+      "suffix": null
+    },
+    {
+      "brand": "Xospata",
+      "generic": "gilteritinib fumarate",
+      "base": "gilteritinib fumarate",
+      "suffix": null
+    },
+    {
+      "brand": "Givlaari",
+      "generic": "givosiran sodium",
+      "base": "givosiran sodium",
+      "suffix": null
+    },
+    {
+      "brand": "Emgality",
+      "generic": "glacanezumab",
+      "base": "glacanezumab",
+      "suffix": null
+    },
+    {
+      "brand": "Daurismo",
+      "generic": "glasdegib maleate",
+      "base": "glasdegib maleate",
+      "suffix": null
+    },
+    {
+      "brand": "Copaxone",
+      "generic": "glatiramer acetate",
+      "base": "glatiramer acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Glatopa",
+      "generic": "glatiramer acetate",
+      "base": "glatiramer acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Mavyret",
+      "generic": "glecaprevir/pibrentasvir",
+      "base": "glecaprevir/pibrentasvir",
+      "suffix": null
+    },
+    {
+      "brand": "Ravicti",
+      "generic": "glycerol phenylbutyrate",
+      "base": "glycerol phenylbutyrate",
+      "suffix": null
+    },
+    {
+      "brand": "Simponi",
+      "generic": "golimumab",
+      "base": "golimumab",
+      "suffix": null
+    },
+    {
+      "brand": "Tremfya",
+      "generic": "guselkumab",
+      "base": "guselkumab",
+      "suffix": null
+    },
+    {
+      "brand": "Haldol Decanoate",
+      "generic": "haloperidol decanoate",
+      "base": "haloperidol decanoate",
+      "suffix": null
+    },
+    {
+      "brand": "Odactra",
+      "generic": "house dust mite allergen extract",
+      "base": "house dust mite allergen extract",
+      "suffix": null
+    },
+    {
+      "brand": "Pregnyl",
+      "generic": "human chorionic gonadotropin",
+      "base": "human chorionic gonadotropin",
+      "suffix": null
+    },
+    {
+      "brand": "Kedrab",
+      "generic": "human rabies immunoglobulin",
+      "base": "human rabies immunoglobulin",
+      "suffix": null
+    },
+    {
+      "brand": "Euflexxa",
+      "generic": "hyaluronic acid",
+      "base": "hyaluronic acid",
+      "suffix": null
+    },
+    {
+      "brand": "Monovisc",
+      "generic": "hyaluronic acid",
+      "base": "hyaluronic acid",
+      "suffix": null
+    },
+    {
+      "brand": "Supartz FX",
+      "generic": "hyaluronic acid",
+      "base": "hyaluronic acid",
+      "suffix": null
+    },
+    {
+      "brand": "Hydroxyurea",
+      "generic": "hydroxyurea",
+      "base": "hydroxyurea",
+      "suffix": null
+    },
+    {
+      "brand": "Siklos",
+      "generic": "hydroxyurea",
+      "base": "hydroxyurea",
+      "suffix": null
+    },
+    {
+      "brand": "Xromi",
+      "generic": "hydroxyurea",
+      "base": "hydroxyurea",
+      "suffix": null
+    },
+    {
+      "brand": "Imbruvica",
+      "generic": "ibrutinib",
+      "base": "ibrutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Firazyr",
+      "generic": "icatibant",
+      "base": "icatibant",
+      "suffix": null
+    },
+    {
+      "brand": "Sajazir",
+      "generic": "icatibant",
+      "base": "icatibant",
+      "suffix": null
+    },
+    {
+      "brand": "Sajazir",
+      "generic": "icatibant acetate",
+      "base": "icatibant acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Zydelig",
+      "generic": "idelalisib",
+      "base": "idelalisib",
+      "suffix": null
+    },
+    {
+      "brand": "Imkeldi",
+      "generic": "imatinib",
+      "base": "imatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Gleevec",
+      "generic": "imatinib mesylate",
+      "base": "imatinib mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Primaxin",
+      "generic": "imipenem/cilastin",
+      "base": "imipenem/cilastin",
+      "suffix": null
+    },
+    {
+      "brand": "Inluriyo",
+      "generic": "imlunestrant",
+      "base": "imlunestrant",
+      "suffix": null
+    },
+    {
+      "brand": "Hyqvia",
+      "generic": "immune globin",
+      "base": "immune globin",
+      "suffix": null
+    },
+    {
+      "brand": "Hizentra",
+      "generic": "immune globulin",
+      "base": "immune globulin",
+      "suffix": null
+    },
+    {
+      "brand": "Hyqvia",
+      "generic": "immune globulin",
+      "base": "immune globulin",
+      "suffix": null
+    },
+    {
+      "brand": "Xembify",
+      "generic": "immune globulin-klhw",
+      "base": "immune globulin",
+      "suffix": "klhw"
+    },
+    {
+      "brand": "Itovebi",
+      "generic": "inavolisib",
+      "base": "inavolisib",
+      "suffix": null
+    },
+    {
+      "brand": "Leqvio",
+      "generic": "inclisiran",
+      "base": "inclisiran",
+      "suffix": null
+    },
+    {
+      "brand": "Xeomin",
+      "generic": "incobotulinumtoxina",
+      "base": "incobotulinumtoxina",
+      "suffix": null
+    },
+    {
+      "brand": "Truseltiq",
+      "generic": "infigratinib phosphate",
+      "base": "infigratinib phosphate",
+      "suffix": null
+    },
+    {
+      "brand": "Zymfentra",
+      "generic": "infliximab-dyyb",
+      "base": "infliximab",
+      "suffix": "dyyb"
+    },
+    {
+      "brand": "Besponsa",
+      "generic": "inotuzumab ozogamicin",
+      "base": "inotuzumab ozogamicin",
+      "suffix": null
+    },
+    {
+      "brand": "Intron A",
+      "generic": "interferon alfa 2-b",
+      "base": "interferon alfa 2-b",
+      "suffix": null
+    },
+    {
+      "brand": "Avonex",
+      "generic": "interferon beta-1a",
+      "base": "interferon beta-1a",
+      "suffix": null
+    },
+    {
+      "brand": "Rebif",
+      "generic": "interferon beta-1a albumin",
+      "base": "interferon beta-1a albumin",
+      "suffix": null
+    },
+    {
+      "brand": "Betaseron",
+      "generic": "interferon beta-1b",
+      "base": "interferon beta-1b",
+      "suffix": null
+    },
+    {
+      "brand": "Extavia",
+      "generic": "interferon beta-1b",
+      "base": "interferon beta-1b",
+      "suffix": null
+    },
+    {
+      "brand": "Campostar",
+      "generic": "irinotecan hcl",
+      "base": "irinotecan hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Sarclisa",
+      "generic": "isatuximab-irfc",
+      "base": "isatuximab",
+      "suffix": "irfc"
+    },
+    {
+      "brand": "Cresemba",
+      "generic": "isavuconazonium sulfate",
+      "base": "isavuconazonium sulfate",
+      "suffix": null
+    },
+    {
+      "brand": "Nourianz",
+      "generic": "istradefylline",
+      "base": "istradefylline",
+      "suffix": null
+    },
+    {
+      "brand": "Sporanox",
+      "generic": "itraconazole",
+      "base": "itraconazole",
+      "suffix": null
+    },
+    {
+      "brand": "Tolsura",
+      "generic": "itraconazole",
+      "base": "itraconazole",
+      "suffix": null
+    },
+    {
+      "brand": "Kalydeco",
+      "generic": "ivacaftor",
+      "base": "ivacaftor",
+      "suffix": null
+    },
+    {
+      "brand": "Tibsovo",
+      "generic": "ivosidenib",
+      "base": "ivosidenib",
+      "suffix": null
+    },
+    {
+      "brand": "Ninlaro",
+      "generic": "ixazomib citrate",
+      "base": "ixazomib citrate",
+      "suffix": null
+    },
+    {
+      "brand": "Taltz",
+      "generic": "ixekizumab",
+      "base": "ixekizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Endari",
+      "generic": "l-glutamate",
+      "base": "l-glutamate",
+      "suffix": null
+    },
+    {
+      "brand": "Epivir HBV",
+      "generic": "lamivudine",
+      "base": "lamivudine",
+      "suffix": null
+    },
+    {
+      "brand": "Combivir",
+      "generic": "lamivudine/zidovudine",
+      "base": "lamivudine/zidovudine",
+      "suffix": null
+    },
+    {
+      "brand": "Takzhyro",
+      "generic": "lanadelumab-flyo",
+      "base": "lanadelumab",
+      "suffix": "flyo"
+    },
+    {
+      "brand": "Somatuline",
+      "generic": "lanreotide acetate",
+      "base": "lanreotide acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Tykerb",
+      "generic": "lapatinib ditosylate",
+      "base": "lapatinib ditosylate",
+      "suffix": null
+    },
+    {
+      "brand": "Vitrakvi",
+      "generic": "larotrectinib sulfate",
+      "base": "larotrectinib sulfate",
+      "suffix": null
+    },
+    {
+      "brand": "Lazcluze",
+      "generic": "lazertinib",
+      "base": "lazertinib",
+      "suffix": null
+    },
+    {
+      "brand": "Ebglyss",
+      "generic": "lebrikizumab",
+      "base": "lebrikizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Harvoni",
+      "generic": "ledipasvir/sofosbuvir",
+      "base": "ledipasvir/sofosbuvir",
+      "suffix": null
+    },
+    {
+      "brand": "Xenleta",
+      "generic": "lefamulin acetate",
+      "base": "lefamulin acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Sunlenca",
+      "generic": "lenacapavir sodium",
+      "base": "lenacapavir sodium",
+      "suffix": null
+    },
+    {
+      "brand": "Yeztugo",
+      "generic": "lenacapavir sodium",
+      "base": "lenacapavir sodium",
+      "suffix": null
+    },
+    {
+      "brand": "Lenvima",
+      "generic": "lenvatinib mesylate",
+      "base": "lenvatinib mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Prevymis",
+      "generic": "letermovir",
+      "base": "letermovir",
+      "suffix": null
+    },
+    {
+      "brand": "Femara",
+      "generic": "letrozole",
+      "base": "letrozole",
+      "suffix": null
+    },
+    {
+      "brand": "Fensolvi",
+      "generic": "leuprolide",
+      "base": "leuprolide",
+      "suffix": null
+    },
+    {
+      "brand": "Eligard",
+      "generic": "leuprolide acetate",
+      "base": "leuprolide acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Fensolvi",
+      "generic": "leuprolide acetate",
+      "base": "leuprolide acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Lupron",
+      "generic": "leuprolide acetate",
+      "base": "leuprolide acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Inbrija",
+      "generic": "levodopa",
+      "base": "levodopa",
+      "suffix": null
+    },
+    {
+      "brand": "Gleostine",
+      "generic": "lomustine",
+      "base": "lomustine",
+      "suffix": null
+    },
+    {
+      "brand": "Skytrofa",
+      "generic": "lonapegsomatropin-tcgd",
+      "base": "lonapegsomatropin",
+      "suffix": "tcgd"
+    },
+    {
+      "brand": "Skytrofa",
+      "generic": "lonpegsomatropin",
+      "base": "lonpegsomatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Kaletra",
+      "generic": "lopinavir/ritonavir",
+      "base": "lopinavir/ritonavir",
+      "suffix": null
+    },
+    {
+      "brand": "Lorbrena",
+      "generic": "lorlatinib",
+      "base": "lorlatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Orkambi",
+      "generic": "lumacaftor/ivacaftor",
+      "base": "lumacaftor/ivacaftor",
+      "suffix": null
+    },
+    {
+      "brand": "Macrilen",
+      "generic": "macimorelin acetate",
+      "base": "macimorelin acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Bronchitol",
+      "generic": "mannitol",
+      "base": "mannitol",
+      "suffix": null
+    },
+    {
+      "brand": "Selzentry",
+      "generic": "maraviroc",
+      "base": "maraviroc",
+      "suffix": null
+    },
+    {
+      "brand": "Livtencity",
+      "generic": "maribavir",
+      "base": "maribavir",
+      "suffix": null
+    },
+    {
+      "brand": "Camzyos",
+      "generic": "mavacamten",
+      "base": "mavacamten",
+      "suffix": null
+    },
+    {
+      "brand": "Alkeran",
+      "generic": "melphalan",
+      "base": "melphalan",
+      "suffix": null
+    },
+    {
+      "brand": "Menopur",
+      "generic": "menotropins",
+      "base": "menotropins",
+      "suffix": null
+    },
+    {
+      "brand": "Nucala",
+      "generic": "mepolizumab",
+      "base": "mepolizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Mesnex",
+      "generic": "mesna",
+      "base": "mesna",
+      "suffix": null
+    },
+    {
+      "brand": "Otrexup",
+      "generic": "methotrexate",
+      "base": "methotrexate",
+      "suffix": null
+    },
+    {
+      "brand": "Rasuvo",
+      "generic": "methotrexate",
+      "base": "methotrexate",
+      "suffix": null
+    },
+    {
+      "brand": "Reditrex",
+      "generic": "methotrexate",
+      "base": "methotrexate",
+      "suffix": null
+    },
+    {
+      "brand": "Xatmep",
+      "generic": "methotrexate oral susp",
+      "base": "methotrexate oral susp",
+      "suffix": null
+    },
+    {
+      "brand": "Rydapt",
+      "generic": "midostaurin",
+      "base": "midostaurin",
+      "suffix": null
+    },
+    {
+      "brand": "Korlym",
+      "generic": "mifepristone",
+      "base": "mifepristone",
+      "suffix": null
+    },
+    {
+      "brand": "Zavesca",
+      "generic": "miglustat",
+      "base": "miglustat",
+      "suffix": null
+    },
+    {
+      "brand": "Gomekli",
+      "generic": "mirdametinib",
+      "base": "mirdametinib",
+      "suffix": null
+    },
+    {
+      "brand": "Omvoh",
+      "generic": "mirikizumab-mrkz",
+      "base": "mirikizumab",
+      "suffix": "mrkz"
+    },
+    {
+      "brand": "Lysodren",
+      "generic": "mitotane",
+      "base": "mitotane",
+      "suffix": null
+    },
+    {
+      "brand": "Exkivity",
+      "generic": "mobocertinib succinate",
+      "base": "mobocertinib succinate",
+      "suffix": null
+    },
+    {
+      "brand": "Ojjaara",
+      "generic": "momelotinib dihydochloride",
+      "base": "momelotinib dihydochloride",
+      "suffix": null
+    },
+    {
+      "brand": "Cellcept",
+      "generic": "mycophenolate",
+      "base": "mycophenolate",
+      "suffix": null
+    },
+    {
+      "brand": "Myhibbin",
+      "generic": "mycophenolate mofetil",
+      "base": "mycophenolate mofetil",
+      "suffix": null
+    },
+    {
+      "brand": "Myfortic",
+      "generic": "mycophenolic acid",
+      "base": "mycophenolic acid",
+      "suffix": null
+    },
+    {
+      "brand": "Vivitrol",
+      "generic": "naltrexone microspheres",
+      "base": "naltrexone microspheres",
+      "suffix": null
+    },
+    {
+      "brand": "Tysabri",
+      "generic": "natalizumab",
+      "base": "natalizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Nemluvio",
+      "generic": "nemolizumab",
+      "base": "nemolizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Nerlynx",
+      "generic": "neratinib maleate",
+      "base": "neratinib maleate",
+      "suffix": null
+    },
+    {
+      "brand": "Viramune",
+      "generic": "nevirapine",
+      "base": "nevirapine",
+      "suffix": null
+    },
+    {
+      "brand": "Danziten",
+      "generic": "nilotinib",
+      "base": "nilotinib",
+      "suffix": null
+    },
+    {
+      "brand": "Tasigna",
+      "generic": "nilotinib hcl",
+      "base": "nilotinib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Akeega",
+      "generic": "niraparib and abiraterone",
+      "base": "niraparib and abiraterone",
+      "suffix": null
+    },
+    {
+      "brand": "Zejula",
+      "generic": "niraparib tosylate",
+      "base": "niraparib tosylate",
+      "suffix": null
+    },
+    {
+      "brand": "Ogsiveo",
+      "generic": "nirogacestat hydrobromide",
+      "base": "nirogacestat hydrobromide",
+      "suffix": null
+    },
+    {
+      "brand": "Nityr",
+      "generic": "nitisinone",
+      "base": "nitisinone",
+      "suffix": null
+    },
+    {
+      "brand": "Orfadin",
+      "generic": "nitisinone",
+      "base": "nitisinone",
+      "suffix": null
+    },
+    {
+      "brand": "Spinraza",
+      "generic": "nusinersen",
+      "base": "nusinersen",
+      "suffix": null
+    },
+    {
+      "brand": "Ocrevus",
+      "generic": "ocrelizumab",
+      "base": "ocrelizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Sandostatin",
+      "generic": "octreotide acetate",
+      "base": "octreotide acetate",
+      "suffix": null
+    },
+    {
+      "brand": "Kesimpta",
+      "generic": "ofatumumab",
+      "base": "ofatumumab",
+      "suffix": null
+    },
+    {
+      "brand": "Zyprexa Relprevv",
+      "generic": "olanzapine pamoate",
+      "base": "olanzapine pamoate",
+      "suffix": null
+    },
+    {
+      "brand": "Lynparza",
+      "generic": "olaparib",
+      "base": "olaparib",
+      "suffix": null
+    },
+    {
+      "brand": "Rezlidhia",
+      "generic": "olutasidenib",
+      "base": "olutasidenib",
+      "suffix": null
+    },
+    {
+      "brand": "Nuzyra",
+      "generic": "omadacyline",
+      "base": "omadacyline",
+      "suffix": null
+    },
+    {
+      "brand": "Xolair",
+      "generic": "omalizumab",
+      "base": "omalizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Botox",
+      "generic": "onabotulinumtoxin a",
+      "base": "onabotulinumtoxin a",
+      "suffix": null
+    },
+    {
+      "brand": "Tagrisso",
+      "generic": "osimertinib mesylate",
+      "base": "osimertinib mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Zeposia",
+      "generic": "ozanimod",
+      "base": "ozanimod",
+      "suffix": null
+    },
+    {
+      "brand": "Vonjo",
+      "generic": "pacritinib citrate",
+      "base": "pacritinib citrate",
+      "suffix": null
+    },
+    {
+      "brand": "Ibrance",
+      "generic": "palbociclib",
+      "base": "palbociclib",
+      "suffix": null
+    },
+    {
+      "brand": "Invega Hafyera",
+      "generic": "paliperidone palmitate",
+      "base": "paliperidone palmitate",
+      "suffix": null
+    },
+    {
+      "brand": "Invega Sustenna",
+      "generic": "paliperidone palmitate",
+      "base": "paliperidone palmitate",
+      "suffix": null
+    },
+    {
+      "brand": "Invega Trinza",
+      "generic": "paliperidone palmitate",
+      "base": "paliperidone palmitate",
+      "suffix": null
+    },
+    {
+      "brand": "Synagis",
+      "generic": "palivizumab",
+      "base": "palivizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Palsonify",
+      "generic": "paltusotine",
+      "base": "paltusotine",
+      "suffix": null
+    },
+    {
+      "brand": "Creon",
+      "generic": "pancrelipase",
+      "base": "pancrelipase",
+      "suffix": null
+    },
+    {
+      "brand": "Pancreaze",
+      "generic": "pancrelipase",
+      "base": "pancrelipase",
+      "suffix": null
+    },
+    {
+      "brand": "Pertzye",
+      "generic": "pancrelipase",
+      "base": "pancrelipase",
+      "suffix": null
+    },
+    {
+      "brand": "Viokace",
+      "generic": "pancrelipase",
+      "base": "pancrelipase",
+      "suffix": null
+    },
+    {
+      "brand": "Zenpep",
+      "generic": "pancrelipase",
+      "base": "pancrelipase",
+      "suffix": null
+    },
+    {
+      "brand": "Onpattro",
+      "generic": "patisiran sodium, lipid complex",
+      "base": "patisiran sodium, lipid complex",
+      "suffix": null
+    },
+    {
+      "brand": "Votrient",
+      "generic": "pazopanib hcl",
+      "base": "pazopanib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Fulphila",
+      "generic": "pegfilgrastim-jmdb",
+      "base": "pegfilgrastim",
+      "suffix": "jmdb"
+    },
+    {
+      "brand": "Fylnetra",
+      "generic": "pegfilgrastim-pbbk",
+      "base": "pegfilgrastim",
+      "suffix": "pbbk"
+    },
+    {
+      "brand": "Neulasta",
+      "generic": "pegfilgrastim",
+      "base": "pegfilgrastim",
+      "suffix": null
+    },
+    {
+      "brand": "Nyvepria",
+      "generic": "pegfilgrastim-apgf",
+      "base": "pegfilgrastim",
+      "suffix": "apgf"
+    },
+    {
+      "brand": "Stimufend",
+      "generic": "pegfilgrastim-fpgk",
+      "base": "pegfilgrastim",
+      "suffix": "fpgk"
+    },
+    {
+      "brand": "Udenyca",
+      "generic": "pegfilgrastim-cbqv",
+      "base": "pegfilgrastim",
+      "suffix": "cbqv"
+    },
+    {
+      "brand": "Pegasys",
+      "generic": "peginterferon alfa-2a",
+      "base": "peginterferon alfa-2a",
+      "suffix": null
+    },
+    {
+      "brand": "Pegintron",
+      "generic": "peginterferon alfa-2b",
+      "base": "peginterferon alfa-2b",
+      "suffix": null
+    },
+    {
+      "brand": "Plegridy",
+      "generic": "peginterferon beta 1-a",
+      "base": "peginterferon beta 1-a",
+      "suffix": null
+    },
+    {
+      "brand": "Somavert",
+      "generic": "pegvisomant",
+      "base": "pegvisomant",
+      "suffix": null
+    },
+    {
+      "brand": "Pemazyre",
+      "generic": "pemigatinib",
+      "base": "pemigatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Phesgo",
+      "generic": "pertuzumab-trastuzumab-zzxf",
+      "base": "pertuzumab-trastuzumab",
+      "suffix": "zzxf"
+    },
+    {
+      "brand": "Nuplazid",
+      "generic": "pimavenserin",
+      "base": "pimavenserin",
+      "suffix": null
+    },
+    {
+      "brand": "Esbriet",
+      "generic": "pirfenidone",
+      "base": "pirfenidone",
+      "suffix": null
+    },
+    {
+      "brand": "Jaypirca",
+      "generic": "pirtobrutinib",
+      "base": "pirtobrutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Mozobil",
+      "generic": "plerixafor",
+      "base": "plerixafor",
+      "suffix": null
+    },
+    {
+      "brand": "Iclusig",
+      "generic": "ponatinib hcl",
+      "base": "ponatinib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Ponvory",
+      "generic": "ponesimod",
+      "base": "ponesimod",
+      "suffix": null
+    },
+    {
+      "brand": "Noxafil",
+      "generic": "posaconazole",
+      "base": "posaconazole",
+      "suffix": null
+    },
+    {
+      "brand": "Gavreto",
+      "generic": "pralsetinib",
+      "base": "pralsetinib",
+      "suffix": null
+    },
+    {
+      "brand": "Matulane",
+      "generic": "procarbazine hcl",
+      "base": "procarbazine hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Hemangeol",
+      "generic": "propranolol",
+      "base": "propranolol",
+      "suffix": null
+    },
+    {
+      "brand": "Daraprim",
+      "generic": "pyrimethamine",
+      "base": "pyrimethamine",
+      "suffix": null
+    },
+    {
+      "brand": "Vanflyta",
+      "generic": "quizartinib dihydrochloride",
+      "base": "quizartinib dihydrochloride",
+      "suffix": null
+    },
+    {
+      "brand": "Isentress",
+      "generic": "raltegravir potassium",
+      "base": "raltegravir potassium",
+      "suffix": null
+    },
+    {
+      "brand": "Cyramza",
+      "generic": "ramucircumab",
+      "base": "ramucircumab",
+      "suffix": null
+    },
+    {
+      "brand": "Ultomiris",
+      "generic": "ravulizumab-cwvz",
+      "base": "ravulizumab",
+      "suffix": "cwvz"
+    },
+    {
+      "brand": "Ovidrel",
+      "generic": "recombinant human chironic gonadotropin",
+      "base": "recombinant human chironic gonadotropin",
+      "suffix": null
+    },
+    {
+      "brand": "Ovidrel",
+      "generic": "recombinant human chorionic gonadotropin",
+      "base": "recombinant human chorionic gonadotropin",
+      "suffix": null
+    },
+    {
+      "brand": "Stivarga",
+      "generic": "regirafenib",
+      "base": "regirafenib",
+      "suffix": null
+    },
+    {
+      "brand": "Lifyorli",
+      "generic": "relacorilant",
+      "base": "relacorilant",
+      "suffix": null
+    },
+    {
+      "brand": "Orgovyx",
+      "generic": "relugolix",
+      "base": "relugolix",
+      "suffix": null
+    },
+    {
+      "brand": "Rhapsido",
+      "generic": "remibrutinib",
+      "base": "remibrutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Augtyro",
+      "generic": "repotrectinib",
+      "base": "repotrectinib",
+      "suffix": null
+    },
+    {
+      "brand": "Rezdiffra",
+      "generic": "resmetirom",
+      "base": "resmetirom",
+      "suffix": null
+    },
+    {
+      "brand": "Revuforj",
+      "generic": "revumenib",
+      "base": "revumenib",
+      "suffix": null
+    },
+    {
+      "brand": "Kisqali",
+      "generic": "ribociclib succinate",
+      "base": "ribociclib succinate",
+      "suffix": null
+    },
+    {
+      "brand": "Xifaxan",
+      "generic": "rifaximin",
+      "base": "rifaximin",
+      "suffix": null
+    },
+    {
+      "brand": "Edurant",
+      "generic": "rilpivirine",
+      "base": "rilpivirine",
+      "suffix": null
+    },
+    {
+      "brand": "Rilutek",
+      "generic": "riluzole",
+      "base": "riluzole",
+      "suffix": null
+    },
+    {
+      "brand": "Wayrilz",
+      "generic": "rilzabrutinib",
+      "base": "rilzabrutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Nurtec",
+      "generic": "rimegepant",
+      "base": "rimegepant",
+      "suffix": null
+    },
+    {
+      "brand": "Skyrizi",
+      "generic": "risankizumab-rzaa",
+      "base": "risankizumab",
+      "suffix": "rzaa"
+    },
+    {
+      "brand": "Perseris",
+      "generic": "risperidone",
+      "base": "risperidone",
+      "suffix": null
+    },
+    {
+      "brand": "Uzedy",
+      "generic": "risperidone",
+      "base": "risperidone",
+      "suffix": null
+    },
+    {
+      "brand": "Risperdal Consta",
+      "generic": "risperidone microspheres",
+      "base": "risperidone microspheres",
+      "suffix": null
+    },
+    {
+      "brand": "Litfulo",
+      "generic": "ritlecitinib",
+      "base": "ritlecitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Norvir",
+      "generic": "ritonavir",
+      "base": "ritonavir",
+      "suffix": null
+    },
+    {
+      "brand": "Ruxience",
+      "generic": "rituximab-pvvr",
+      "base": "rituximab",
+      "suffix": "pvvr"
+    },
+    {
+      "brand": "Truxima",
+      "generic": "rituximab-abbs",
+      "base": "rituximab",
+      "suffix": "abbs"
+    },
+    {
+      "brand": "Evenity",
+      "generic": "romosozumab-aqqg",
+      "base": "romosozumab",
+      "suffix": "aqqg"
+    },
+    {
+      "brand": "Besremi",
+      "generic": "ropegintergeron alfa-2b-njft",
+      "base": "ropegintergeron alfa-2b",
+      "suffix": "njft"
+    },
+    {
+      "brand": "Neupro",
+      "generic": "rotigotine",
+      "base": "rotigotine",
+      "suffix": null
+    },
+    {
+      "brand": "Rystiggo",
+      "generic": "rozanolixizumab-noli",
+      "base": "rozanolixizumab",
+      "suffix": "noli"
+    },
+    {
+      "brand": "Rubraca",
+      "generic": "rucaparib camsylate",
+      "base": "rucaparib camsylate",
+      "suffix": null
+    },
+    {
+      "brand": "Jakafi",
+      "generic": "ruxolitinib phsophate",
+      "base": "ruxolitinib phsophate",
+      "suffix": null
+    },
+    {
+      "brand": "Trodelvy",
+      "generic": "sacituzumab govitecan-hziy",
+      "base": "sacituzumab govitecan",
+      "suffix": "hziy"
+    },
+    {
+      "brand": "Xadago",
+      "generic": "safinamide mesylate",
+      "base": "safinamide mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Kuvan",
+      "generic": "sapropterin dihydrochloride",
+      "base": "sapropterin dihydrochloride",
+      "suffix": null
+    },
+    {
+      "brand": "Invirase",
+      "generic": "saquinavir mesylate",
+      "base": "saquinavir mesylate",
+      "suffix": null
+    },
+    {
+      "brand": "Leukine",
+      "generic": "sargramostim",
+      "base": "sargramostim",
+      "suffix": null
+    },
+    {
+      "brand": "Kevzara",
+      "generic": "sarilumab",
+      "base": "sarilumab",
+      "suffix": null
+    },
+    {
+      "brand": "Enspryng",
+      "generic": "satralizumab-mwge",
+      "base": "satralizumab",
+      "suffix": "mwge"
+    },
+    {
+      "brand": "Kanuma",
+      "generic": "sebelipase alfa",
+      "base": "sebelipase alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Cosentyx",
+      "generic": "secukinumab",
+      "base": "secukinumab",
+      "suffix": null
+    },
+    {
+      "brand": "Livdelzi",
+      "generic": "seladelpar",
+      "base": "seladelpar",
+      "suffix": null
+    },
+    {
+      "brand": "Xpovio",
+      "generic": "selinexor",
+      "base": "selinexor",
+      "suffix": null
+    },
+    {
+      "brand": "Retevmo",
+      "generic": "selpercatinib",
+      "base": "selpercatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Koselugo",
+      "generic": "selumetinib-vit e tpgs",
+      "base": "selumetinib-vit e tpgs",
+      "suffix": null
+    },
+    {
+      "brand": "Mayzent",
+      "generic": "siponimod",
+      "base": "siponimod",
+      "suffix": null
+    },
+    {
+      "brand": "Rapamune",
+      "generic": "sirolimus",
+      "base": "sirolimus",
+      "suffix": null
+    },
+    {
+      "brand": "Fyarro",
+      "generic": "sirolimus (protein bound)",
+      "base": "sirolimus (protein bound)",
+      "suffix": null
+    },
+    {
+      "brand": "Buphenyl",
+      "generic": "sodium phenylbutyrate",
+      "base": "sodium phenylbutyrate",
+      "suffix": null
+    },
+    {
+      "brand": "Sovaldi",
+      "generic": "sofosbuvir",
+      "base": "sofosbuvir",
+      "suffix": null
+    },
+    {
+      "brand": "Epclusa",
+      "generic": "sofosbuvir/velpatasvir",
+      "base": "sofosbuvir/velpatasvir",
+      "suffix": null
+    },
+    {
+      "brand": "Vosevi",
+      "generic": "sofosbuvir/velpatasvir/voxilaprevir",
+      "base": "sofosbuvir/velpatasvir/voxilaprevir",
+      "suffix": null
+    },
+    {
+      "brand": "Sogroya",
+      "generic": "somapacitan-beco",
+      "base": "somapacitan",
+      "suffix": "beco"
+    },
+    {
+      "brand": "Sogroya",
+      "generic": "somapacitan",
+      "base": "somapacitan",
+      "suffix": null
+    },
+    {
+      "brand": "Ngenla",
+      "generic": "somatrogon-ghla",
+      "base": "somatrogon",
+      "suffix": "ghla"
+    },
+    {
+      "brand": "Genotropin",
+      "generic": "somatropin",
+      "base": "somatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Humatrope",
+      "generic": "somatropin",
+      "base": "somatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Norditropin",
+      "generic": "somatropin",
+      "base": "somatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Nutropin",
+      "generic": "somatropin",
+      "base": "somatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Omnitrope",
+      "generic": "somatropin",
+      "base": "somatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Zomacton",
+      "generic": "somatropin",
+      "base": "somatropin",
+      "suffix": null
+    },
+    {
+      "brand": "Odomzo",
+      "generic": "sonidegib phopshate",
+      "base": "sonidegib phopshate",
+      "suffix": null
+    },
+    {
+      "brand": "Nexavar",
+      "generic": "sorafenib tosylate",
+      "base": "sorafenib tosylate",
+      "suffix": null
+    },
+    {
+      "brand": "Lumakras",
+      "generic": "sotorasib",
+      "base": "sotorasib",
+      "suffix": null
+    },
+    {
+      "brand": "Sutent",
+      "generic": "sunitinib malate",
+      "base": "sunitinib malate",
+      "suffix": null
+    },
+    {
+      "brand": "Envarsus XR",
+      "generic": "tacrolimus",
+      "base": "tacrolimus",
+      "suffix": null
+    },
+    {
+      "brand": "Prograf",
+      "generic": "tacrolimus",
+      "base": "tacrolimus",
+      "suffix": null
+    },
+    {
+      "brand": "Vyndamax",
+      "generic": "tafamidis",
+      "base": "tafamidis",
+      "suffix": null
+    },
+    {
+      "brand": "Monjuvi",
+      "generic": "tafasitamab-cxix",
+      "base": "tafasitamab",
+      "suffix": "cxix"
+    },
+    {
+      "brand": "Talzenna",
+      "generic": "talazoparib tosylate",
+      "base": "talazoparib tosylate",
+      "suffix": null
+    },
+    {
+      "brand": "Ibtrozi",
+      "generic": "taletrecitinib",
+      "base": "taletrecitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Hetlioz",
+      "generic": "tasimelteon",
+      "base": "tasimelteon",
+      "suffix": null
+    },
+    {
+      "brand": "Tazverik",
+      "generic": "tazemetostat hydrobromide",
+      "base": "tazemetostat hydrobromide",
+      "suffix": null
+    },
+    {
+      "brand": "Granix",
+      "generic": "tbo-filgrastim",
+      "base": "tbo-filgrastim",
+      "suffix": null
+    },
+    {
+      "brand": "Sivextro",
+      "generic": "tedizolid",
+      "base": "tedizolid",
+      "suffix": null
+    },
+    {
+      "brand": "Xermelo",
+      "generic": "telotristat etiprate",
+      "base": "telotristat etiprate",
+      "suffix": null
+    },
+    {
+      "brand": "Imjudo",
+      "generic": "temelimumab",
+      "base": "temelimumab",
+      "suffix": null
+    },
+    {
+      "brand": "Temodar",
+      "generic": "temozolomide",
+      "base": "temozolomide",
+      "suffix": null
+    },
+    {
+      "brand": "Vemlidy",
+      "generic": "tenofovir alafenamide",
+      "base": "tenofovir alafenamide",
+      "suffix": null
+    },
+    {
+      "brand": "Viread",
+      "generic": "tenofovir disoproxil fumarate",
+      "base": "tenofovir disoproxil fumarate",
+      "suffix": null
+    },
+    {
+      "brand": "Tepmetko",
+      "generic": "tepotinib hcl",
+      "base": "tepotinib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Tepezza",
+      "generic": "teprotumumab-trbw",
+      "base": "teprotumumab",
+      "suffix": "trbw"
+    },
+    {
+      "brand": "Aubagio",
+      "generic": "teriflunomide",
+      "base": "teriflunomide",
+      "suffix": null
+    },
+    {
+      "brand": "Forteo",
+      "generic": "teriparatide",
+      "base": "teriparatide",
+      "suffix": null
+    },
+    {
+      "brand": "Aveed",
+      "generic": "testosterone undecanoate",
+      "base": "testosterone undecanoate",
+      "suffix": null
+    },
+    {
+      "brand": "Xenazine",
+      "generic": "tetrabenazine",
+      "base": "tetrabenazine",
+      "suffix": null
+    },
+    {
+      "brand": "Symdeko",
+      "generic": "texacaftor/ivacaftor",
+      "base": "texacaftor/ivacaftor",
+      "suffix": null
+    },
+    {
+      "brand": "Tezspire",
+      "generic": "tezepelumab-ekko",
+      "base": "tezepelumab",
+      "suffix": "ekko"
+    },
+    {
+      "brand": "Tabloid",
+      "generic": "thioguanine",
+      "base": "thioguanine",
+      "suffix": null
+    },
+    {
+      "brand": "Thyrogen",
+      "generic": "thyrotropin alfa",
+      "base": "thyrotropin alfa",
+      "suffix": null
+    },
+    {
+      "brand": "Ilumya",
+      "generic": "tildrakizumab-asmn",
+      "base": "tildrakizumab",
+      "suffix": "asmn"
+    },
+    {
+      "brand": "Thiola",
+      "generic": "tiopronin",
+      "base": "tiopronin",
+      "suffix": null
+    },
+    {
+      "brand": "Aptivus",
+      "generic": "tipranavir",
+      "base": "tipranavir",
+      "suffix": null
+    },
+    {
+      "brand": "Fotivda",
+      "generic": "tivozanib hcl",
+      "base": "tivozanib hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Bethkis",
+      "generic": "tobramycin",
+      "base": "tobramycin",
+      "suffix": null
+    },
+    {
+      "brand": "Kitabis",
+      "generic": "tobramycin",
+      "base": "tobramycin",
+      "suffix": null
+    },
+    {
+      "brand": "Tobi",
+      "generic": "tobramycin",
+      "base": "tobramycin",
+      "suffix": null
+    },
+    {
+      "brand": "Actemra",
+      "generic": "tocilizumab",
+      "base": "tocilizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Tyenne",
+      "generic": "tocilizumab",
+      "base": "tocilizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Xeljanz",
+      "generic": "tofacitinib citrate",
+      "base": "tofacitinib citrate",
+      "suffix": null
+    },
+    {
+      "brand": "Samsca",
+      "generic": "tolvaptan",
+      "base": "tolvaptan",
+      "suffix": null
+    },
+    {
+      "brand": "Hycamtin",
+      "generic": "topotecan hcl",
+      "base": "topotecan hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Fareston",
+      "generic": "toremifene citrate",
+      "base": "toremifene citrate",
+      "suffix": null
+    },
+    {
+      "brand": "Loqtorzi",
+      "generic": "toripalimab-tpzi",
+      "base": "toripalimab",
+      "suffix": "tpzi"
+    },
+    {
+      "brand": "Mekinist",
+      "generic": "trametinib dimethyl sulfoxide",
+      "base": "trametinib dimethyl sulfoxide",
+      "suffix": null
+    },
+    {
+      "brand": "Remodulin",
+      "generic": "treprostinil",
+      "base": "treprostinil",
+      "suffix": null
+    },
+    {
+      "brand": "Syprine",
+      "generic": "trientine",
+      "base": "trientine",
+      "suffix": null
+    },
+    {
+      "brand": "Cuvrior",
+      "generic": "trientine tetrahydrochloride",
+      "base": "trientine tetrahydrochloride",
+      "suffix": null
+    },
+    {
+      "brand": "Lonsurf",
+      "generic": "trifluridine/tipiracil hcl",
+      "base": "trifluridine/tipiracil hcl",
+      "suffix": null
+    },
+    {
+      "brand": "Triptodue",
+      "generic": "triptolerin",
+      "base": "triptolerin",
+      "suffix": null
+    },
+    {
+      "brand": "Triptodur",
+      "generic": "triptorelin pamoate",
+      "base": "triptorelin pamoate",
+      "suffix": null
+    },
+    {
+      "brand": "Tukysa",
+      "generic": "tucatinib",
+      "base": "tucatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Briumvi",
+      "generic": "ublituximab-xiiy",
+      "base": "ublituximab",
+      "suffix": "xiiy"
+    },
+    {
+      "brand": "Ubrelvy",
+      "generic": "ubrogepant",
+      "base": "ubrogepant",
+      "suffix": null
+    },
+    {
+      "brand": "Ukoniq",
+      "generic": "umbralisib tosylate",
+      "base": "umbralisib tosylate",
+      "suffix": null
+    },
+    {
+      "brand": "Rinvoq",
+      "generic": "upadacitinib",
+      "base": "upadacitinib",
+      "suffix": null
+    },
+    {
+      "brand": "Pyzchiva",
+      "generic": "ustekinumab-ttwe",
+      "base": "ustekinumab",
+      "suffix": "ttwe"
+    },
+    {
+      "brand": "Stelara",
+      "generic": "ustekinumab",
+      "base": "ustekinumab",
+      "suffix": null
+    },
+    {
+      "brand": "Steqeyma",
+      "generic": "ustekinumab-stba",
+      "base": "ustekinumab",
+      "suffix": "stba"
+    },
+    {
+      "brand": "Yesintek",
+      "generic": "ustekinumab-kfca",
+      "base": "ustekinumab",
+      "suffix": "kfca"
+    },
+    {
+      "brand": "Ingrezza",
+      "generic": "valbenazine tosylate",
+      "base": "valbenazine tosylate",
+      "suffix": null
+    },
+    {
+      "brand": "Valcyte",
+      "generic": "valganciclovir",
+      "base": "valganciclovir",
+      "suffix": null
+    },
+    {
+      "brand": "Alyftrek",
+      "generic": "vanzacaftor/tezacaftor/deutivacaftor",
+      "base": "vanzacaftor/tezacaftor/deutivacaftor",
+      "suffix": null
+    },
+    {
+      "brand": "Entyvio SC",
+      "generic": "vedolizumab",
+      "base": "vedolizumab",
+      "suffix": null
+    },
+    {
+      "brand": "Zelboraf",
+      "generic": "vemurafenib",
+      "base": "vemurafenib",
+      "suffix": null
+    },
+    {
+      "brand": "Venclexta",
+      "generic": "venetoclax",
+      "base": "venetoclax",
+      "suffix": null
+    },
+    {
+      "brand": "Visudyne",
+      "generic": "verteporfin",
+      "base": "verteporfin",
+      "suffix": null
+    },
+    {
+      "brand": "Erivedge",
+      "generic": "vismodegib",
+      "base": "vismodegib",
+      "suffix": null
+    },
+    {
+      "brand": "Lupkynis",
+      "generic": "voclosporin",
+      "base": "voclosporin",
+      "suffix": null
+    },
+    {
+      "brand": "Voranigo",
+      "generic": "vorasidenib",
+      "base": "vorasidenib",
+      "suffix": null
+    },
+    {
+      "brand": "Vfend",
+      "generic": "voriconazole",
+      "base": "voriconazole",
+      "suffix": null
+    },
+    {
+      "brand": "Zolinza",
+      "generic": "vorinostat",
+      "base": "vorinostat",
+      "suffix": null
+    },
+    {
+      "brand": "Amvuttra",
+      "generic": "vutrisiran sodium",
+      "base": "vutrisiran sodium",
+      "suffix": null
+    },
+    {
+      "brand": "Brukinsa",
+      "generic": "zanubrutinib",
+      "base": "zanubrutinib",
+      "suffix": null
+    },
+    {
+      "brand": "Prialt",
+      "generic": "ziconotide acetate",
+      "base": "ziconotide acetate",
+      "suffix": null
+    }
+  ]
+}

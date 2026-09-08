@@ -1,0 +1,290 @@
+// Step 3 — Classify (docs/01-architecture/agent-pipeline.md). Batched design/outcome/population/
+// geography/indication assignment for studies already included at screening, built on the
+// finished reliability layer in ../llm/. The classify prompt injects the full taxonomy block,
+// which is what pushed a live Groq free-tier batch over the provider's per-request token cap
+// (HTTP 413) — on `requestTooLarge` this module splits the batch in half and retries the
+// halves rather than quarantining on first sight (see screen.ts for the same pattern).
+
+import {
+  applicableOutcomes,
+  type Classification,
+  type ErrorClass,
+  type Study,
+  type Taxonomy,
+  type TaxonomySubject,
+} from "@egm/shared";
+import {
+  callStructured,
+  classifyBatchSchema,
+  maxTokensFor,
+  salvageJsonArray,
+  withResultCache,
+  type ClassifyBatch,
+  type ModelClient,
+  type ResultCache,
+} from "../llm/index.js";
+import { loadPrompt } from "./promptLoader.js";
+import { renderTaxonomyBlock } from "./taxonomyBlock.js";
+import { chunk, mapWithConcurrency, splitInHalf } from "./util.js";
+import type { QuarantinedBatch } from "./types.js";
+
+export interface ClassifyStudiesParams {
+  studies: Study[];
+  taxonomy: Taxonomy;
+  /** The run's subject, for taxonomy-row applicability (ADR-012) — same subject used to build
+   * the matrix later. */
+  subject: TaxonomySubject;
+  client: ModelClient;
+  batchSize?: number;
+  concurrency?: number;
+  /** Records with `conf` below this route to needs_review (classification is still retained).
+   * Default 0.6. */
+  confidenceThreshold?: number;
+  cache?: ResultCache;
+}
+
+export interface ClassifyStudiesResult {
+  studies: Study[];
+  quarantined: QuarantinedBatch[];
+  prompt_hash: string;
+  timing_ms: number;
+  /** Total count of retried model calls across every batch — see callStructured.ts. For run
+   * provenance (runPipeline.ts's `timings.model_retries`). */
+  retries: number;
+}
+
+const SYSTEM = "You are the Evidence Gap Mapper classification assistant. Output only JSON matching the requested schema — no prose, no markdown fences.";
+
+const EST_TOKENS_PER_RECORD = 140;
+const MAX_TOKENS_CAP = 4096;
+
+function estTokens(recordCount: number): number {
+  return maxTokensFor({ records: recordCount, estTokensPerRecord: EST_TOKENS_PER_RECORD, cap: MAX_TOKENS_CAP });
+}
+
+function studyPayload(study: Study): { id: string; title: string; abstract: string } {
+  return { id: study.id, title: study.title, abstract: study.abstract ?? "" };
+}
+
+/** Only studies included at screening and not yet classified are sent to the model. */
+function needsClassification(study: Study): boolean {
+  return study.screen?.include === true && study.classification === undefined;
+}
+
+type BatchOutcome =
+  | { kind: "classifications"; classifications: ClassifyBatch["classifications"]; retries: number }
+  | { kind: "quarantine"; class: ErrorClass; message: string; prompt_hash: string; requestTooLarge?: boolean; retries: number };
+
+export async function classifyStudies(params: ClassifyStudiesParams): Promise<ClassifyStudiesResult> {
+  const { studies, taxonomy, subject, client, cache } = params;
+  const batchSize = params.batchSize ?? 12;
+  const concurrency = params.concurrency ?? 4;
+  const confidenceThreshold = params.confidenceThreshold ?? 0.6;
+  const start = Date.now();
+
+  const taxonomyBlock = renderTaxonomyBlock(taxonomy, subject);
+  const template = loadPrompt("classify.v1.md", { taxonomy_block: taxonomyBlock });
+  const schema = classifyBatchSchema(taxonomy);
+  const applicableCodes = new Set(applicableOutcomes(taxonomy, subject).map((o) => o.code));
+
+  const byId = new Map<string, Study>(studies.map((s) => [s.id, { ...s }]));
+  const quarantined: QuarantinedBatch[] = [];
+  const retriesRef = { count: 0 };
+  const toClassify = studies.filter(needsClassification);
+  const batches = chunk(toClassify, batchSize);
+
+  await mapWithConcurrency(batches, concurrency, async (batch) => {
+    await processBatch(batch, {
+      client,
+      schema,
+      template,
+      cache,
+      taxonomy,
+      applicableCodes,
+      confidenceThreshold,
+      byId,
+      quarantined,
+      retriesRef,
+    });
+  });
+
+  return {
+    studies: studies.map((s) => byId.get(s.id) as Study),
+    quarantined,
+    prompt_hash: template.prompt_hash,
+    timing_ms: Date.now() - start,
+    retries: retriesRef.count,
+  };
+}
+
+async function callAndDecide(
+  client: ModelClient,
+  schema: ReturnType<typeof classifyBatchSchema>,
+  user: string,
+  maxTokens: number,
+): Promise<BatchOutcome> {
+  const result = await callStructured({
+    client,
+    schema,
+    system: SYSTEM,
+    user,
+    maxTokens,
+    salvage: (text) => {
+      const items = salvageJsonArray(text, "classifications");
+      return items.length === 0 ? null : ({ classifications: items } as never);
+    },
+  });
+
+  if (!result.ok) {
+    return {
+      kind: "quarantine",
+      class: result.class,
+      message: result.message,
+      prompt_hash: result.prompt_hash,
+      ...(result.requestTooLarge ? { requestTooLarge: true } : {}),
+      retries: result.retries,
+    };
+  }
+  const classifications = result.value.classifications ?? [];
+  return { kind: "classifications", classifications, retries: result.retries };
+}
+
+interface ProcessBatchCtx {
+  client: ModelClient;
+  schema: ReturnType<typeof classifyBatchSchema>;
+  template: ReturnType<typeof loadPrompt>;
+  cache: ResultCache | undefined;
+  taxonomy: Taxonomy;
+  applicableCodes: ReadonlySet<string>;
+  confidenceThreshold: number;
+  byId: Map<string, Study>;
+  quarantined: QuarantinedBatch[];
+  retriesRef: { count: number };
+}
+
+/** Runs one batch through callStructured (via the result cache, when configured) and folds the
+ * outcome back onto `byId`. On `requestTooLarge`, splits the batch in half and recurses instead
+ * of quarantining — down to a single record, which genuinely cannot be split further and is
+ * quarantined with a message naming the record. */
+async function processBatch(batch: Study[], ctx: ProcessBatchCtx): Promise<void> {
+  const { client, schema, template, cache, taxonomy, applicableCodes, confidenceThreshold, byId, quarantined, retriesRef } = ctx;
+  const user = template.text.replace("{{studies}}", JSON.stringify(batch.map(studyPayload)));
+  const maxTokens = estTokens(batch.length);
+
+  const compute = () => callAndDecide(client, schema, user, maxTokens);
+
+  const outcome = cache
+    ? await withResultCache(
+        cache,
+        {
+          study_id: batch.map((s) => s.id).join("|"),
+          prompt_hash: template.prompt_hash,
+          taxonomy_version: taxonomy.version,
+          model_id: client.model,
+        },
+        compute,
+      )
+    : await compute();
+
+  retriesRef.count += outcome.retries;
+
+  if (outcome.kind === "quarantine" && outcome.requestTooLarge) {
+    if (batch.length > 1) {
+      const [left, right] = splitInHalf(batch);
+      await processBatch(left, ctx);
+      await processBatch(right, ctx);
+      return;
+    }
+    applyBatchResult(
+      batch,
+      byId,
+      {
+        kind: "quarantine",
+        class: outcome.class,
+        message: `Study ${batch[0]!.id} could not be classified: its prompt (including the taxonomy block) is too large for a single model call and cannot be split further (${outcome.message}).`,
+        prompt_hash: outcome.prompt_hash,
+        retries: outcome.retries,
+      },
+      quarantined,
+      taxonomy,
+      applicableCodes,
+      confidenceThreshold,
+    );
+    return;
+  }
+
+  applyBatchResult(batch, byId, outcome, quarantined, taxonomy, applicableCodes, confidenceThreshold);
+}
+
+function applyBatchResult(
+  batch: Study[],
+  byId: Map<string, Study>,
+  outcome: BatchOutcome,
+  quarantined: QuarantinedBatch[],
+  taxonomy: Taxonomy,
+  applicableCodes: ReadonlySet<string>,
+  confidenceThreshold: number,
+): void {
+  if (outcome.kind === "quarantine") {
+    for (const study of batch) {
+      const current = byId.get(study.id);
+      if (current === undefined) continue;
+      const { classification: _drop, ...rest } = current;
+      byId.set(study.id, { ...rest, needs_review: true });
+    }
+    quarantined.push({
+      stage: "classify",
+      class: outcome.class,
+      message: outcome.message,
+      prompt_hash: outcome.prompt_hash,
+      record_ids: batch.map((s) => s.id),
+    });
+    return;
+  }
+
+  const decided = new Set<string>();
+  const designCodes = new Set(taxonomy.designs.map((d) => d.code));
+  const outcomeCodes = new Set(taxonomy.outcomes.map((o) => o.code));
+
+  for (const item of outcome.classifications) {
+    const current = byId.get(item.id);
+    if (current === undefined) continue; // record outside this batch/run: ignore
+
+    // A salvaged partial response bypasses zod entirely, so re-check basic shape defensively
+    // before trusting it as a Classification (a full success is already schema-valid).
+    if (typeof item.d !== "string" || !designCodes.has(item.d)) continue;
+    if (!Array.isArray(item.o) || item.o.length === 0 || !item.o.every((o) => outcomeCodes.has(o))) continue;
+    if (item.pop === undefined || item.geo === undefined || typeof item.ind !== "string") continue;
+
+    decided.add(item.id);
+
+    const classification: Classification = {
+      design: item.d,
+      outcomes: item.o,
+      population: item.pop,
+      geography: item.geo,
+      indication: item.ind,
+      ...(item.conf !== undefined ? { confidence: item.conf } : {}),
+    };
+
+    const inapplicable = item.o.some((code) => !applicableCodes.has(code));
+    const lowConfidence = item.conf !== undefined && item.conf < confidenceThreshold;
+
+    byId.set(item.id, {
+      ...current,
+      classification,
+      needs_review: current.needs_review === true || inapplicable || lowConfidence,
+    });
+  }
+
+  // Any study in the batch the model did not return a classification for (salvage dropped a
+  // truncated trailing record, or its shape failed the defensive re-check above) goes to
+  // needs_review with no classification, rather than being silently left unclassified.
+  for (const study of batch) {
+    if (decided.has(study.id)) continue;
+    const current = byId.get(study.id);
+    if (current === undefined) continue;
+    if (current.classification !== undefined) continue;
+    byId.set(study.id, { ...current, needs_review: true });
+  }
+}
