@@ -222,3 +222,14 @@ and 413 splits the batch — quarantine is reserved for output that failed valid
 run is slow (~100–120k tokens paced at 8k/min ≈ 13–15 min) but completes; provenance now records
 `model_retries` and the throughput a run used, so a slow run is explainable after the fact.
 
+## ADR-020 · Benchmark on frontier models; cheap models only for smoke tests
+**Context:** The first hosted runs used `gpt-4.1-mini` to keep testing cheap. **Decision (builder):**
+default profiles are Claude Sonnet 5 (`claude`), Claude Opus 5 (`claude-opus`) and GPT-5 (`openai`);
+anything smaller is a smoke-test tool, not a benchmark. **Rationale:** the eval's headline numbers
+(retrieval recall, gap precision) are only meaningful against the model class the product would
+ship with; a cheap-model result is neither a floor nor a ceiling for that. Model strings stay
+env-overridable per profile and are pinned into `MapRun.model_id`. **Also recorded from the first
+hosted run:** the image shipped without `prompts/` (excluded by `.dockerignore`), and the queue's
+crash path updated the DB without emitting an SSE event — the user saw a progress bar that never
+moved. Both fixed; the server now refuses to boot without its runtime files.
+

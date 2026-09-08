@@ -33,7 +33,7 @@ import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // apps/api/src/deps.ts -> repo root taxonomy/taxonomy_v1.json
-const DEFAULT_TAXONOMY_PATH = path.resolve(here, "../../../taxonomy/taxonomy_v1.json");
+export const DEFAULT_TAXONOMY_PATH = path.resolve(here, "../../../taxonomy/taxonomy_v1.json");
 
 export const DEFAULT_MODEL = "claude-sonnet-4-5-20250929";
 

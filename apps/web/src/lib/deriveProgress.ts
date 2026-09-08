@@ -14,11 +14,13 @@
  */
 import type { PipelineEvent, PipelineStepName } from "../api/client";
 
+/** Per-stage steps only — "pipeline" is the whole-run terminal event and has no bar segment. */
+type StageStep = Exclude<PipelineStepName, "pipeline">;
 /** Pipeline stage order, per packages/pipeline/src/orchestrator/runPipeline.ts. */
-const STEP_ORDER: PipelineStepName[] = ["retrieve", "screen", "classify", "matrix", "synthesize", "research_agenda"];
+const STEP_ORDER: StageStep[] = ["retrieve", "screen", "classify", "matrix", "synthesize", "research_agenda"];
 
 /** Sums to 100. */
-const STEP_WEIGHTS: Record<PipelineStepName, number> = {
+const STEP_WEIGHTS: Record<StageStep, number> = {
   retrieve: 5,
   screen: 40,
   classify: 40,
@@ -27,7 +29,7 @@ const STEP_WEIGHTS: Record<PipelineStepName, number> = {
   research_agenda: 3,
 };
 
-const STEP_VERB: Record<PipelineStepName, string> = {
+const STEP_VERB: Record<StageStep, string> = {
   retrieve: "Retrieving",
   screen: "Screening",
   classify: "Classifying",
@@ -36,7 +38,7 @@ const STEP_VERB: Record<PipelineStepName, string> = {
   research_agenda: "Mining the research agenda",
 };
 
-const STEP_NOUN: Record<PipelineStepName, string> = {
+const STEP_NOUN: Record<StageStep, string> = {
   retrieve: "queries",
   screen: "abstracts",
   classify: "studies",
@@ -47,11 +49,11 @@ const STEP_NOUN: Record<PipelineStepName, string> = {
 
 /** Steps whose stage completes in a single tick (no batching — see runPipeline.ts) don't get a
  * "0 of 1" / "1 of 1" count appended; the verb alone says enough. */
-const SINGLE_TICK_STEPS = new Set<PipelineStepName>(["matrix", "synthesize", "research_agenda"]);
+const SINGLE_TICK_STEPS = new Set<StageStep>(["matrix", "synthesize", "research_agenda"]);
 
 export type StageState = "queued" | "active" | "done" | "failed";
 
-function stageStateFor(events: readonly PipelineEvent[], step: PipelineStepName): StageState {
+function stageStateFor(events: readonly PipelineEvent[], step: StageStep): StageState {
   let seenStarted = false;
   for (const e of events) {
     if (e.step !== step) continue;
@@ -63,7 +65,7 @@ function stageStateFor(events: readonly PipelineEvent[], step: PipelineStepName)
 }
 
 /** The most recent `{done, total}` reported for `step` via a "progress" event, if any. */
-function latestProgress(events: readonly PipelineEvent[], step: PipelineStepName): { done: number; total: number } | undefined {
+function latestProgress(events: readonly PipelineEvent[], step: StageStep): { done: number; total: number } | undefined {
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i];
     if (e === undefined || e.step !== step || e.status !== "progress") continue;
@@ -74,7 +76,7 @@ function latestProgress(events: readonly PipelineEvent[], step: PipelineStepName
   return undefined;
 }
 
-function stepFraction(events: readonly PipelineEvent[], step: PipelineStepName): number {
+function stepFraction(events: readonly PipelineEvent[], step: StageStep): number {
   const state = stageStateFor(events, step);
   if (state === "done") return 1;
   if (state === "failed" || state === "queued") return 0;
@@ -93,7 +95,7 @@ export interface DerivedProgress {
   stageDone?: number;
   stageTotal?: number;
   /** Which pipeline step `stageLabel`/`stageDone`/`stageTotal` describe. */
-  currentStep: PipelineStepName;
+  currentStep: StageStep;
 }
 
 export function deriveProgress(events: readonly PipelineEvent[]): DerivedProgress {

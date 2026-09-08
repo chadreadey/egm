@@ -188,3 +188,28 @@ describe("createQueue — progress persistence", () => {
     }
   });
 });
+
+describe("crash path", () => {
+  it("emits a terminal failed event when runPipeline throws, so SSE clients do not wait forever", async () => {
+    const runs = new Map<string, MapRun>();
+    const store = {
+      insertRun: (id: string, input: MapRunInput, createdAt: string) => {
+        runs.set(id, { id, created_at: createdAt, input, taxonomy_version: "", model_id: "", prompt_hashes: {}, queries: [],
+          candidates_count: 0, included_count: 0, studies: [], gaps: [], research_agenda: [], status: "queued", timings: {} });
+      },
+      updateRun: (run: MapRun) => { runs.set(run.id, run); },
+      getRun: (id: string) => runs.get(id),
+      listRuns: () => [],
+    };
+    const boom: RunPipelineFn = async () => { throw new Error("ENOENT: prompts/screen.v1.md"); };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const queue = createQueue(store as any, boom);
+    const seen: PipelineEvent[] = [];
+    store.insertRun("r1", { subjects: ["x"] }, new Date().toISOString());
+    queue.subscribe("r1", (e) => seen.push(e));
+    queue.enqueue("r1", { subjects: ["x"] }, "claude");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(seen.some((e) => e.step === "pipeline" && e.status === "failed" && /ENOENT/.test(e.message ?? ""))).toBe(true);
+    expect(runs.get("r1")?.status).toBe("failed");
+  });
+});

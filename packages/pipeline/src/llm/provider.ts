@@ -34,6 +34,7 @@ export interface ProviderEnv {
   GROQ_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   EGM_ANTHROPIC_MODEL?: string;
+  EGM_ANTHROPIC_OPUS_MODEL?: string;
   OPENAI_API_KEY?: string;
   EGM_OPENAI_MODEL?: string;
   EGM_MODEL?: string;
@@ -112,19 +113,28 @@ const KIMI_GROQ: ProfileDefinition = {
 
 const CLAUDE: ProfileDefinition = {
   id: "claude",
-  label: "Claude",
+  label: "Claude Sonnet 5",
   kind: "anthropic",
-  resolveModel: (env) => env.EGM_ANTHROPIC_MODEL ?? "claude-sonnet-4-5-20250929",
+  resolveModel: (env) => env.EGM_ANTHROPIC_MODEL ?? "claude-sonnet-5",
+  keyEnvVar: "ANTHROPIC_API_KEY",
+  throughput: { batch_size: 12, concurrency: 4 },
+};
+
+const CLAUDE_OPUS: ProfileDefinition = {
+  id: "claude-opus",
+  label: "Claude Opus 5",
+  kind: "anthropic",
+  resolveModel: (env) => env.EGM_ANTHROPIC_OPUS_MODEL ?? "claude-opus-5",
   keyEnvVar: "ANTHROPIC_API_KEY",
   throughput: { batch_size: 12, concurrency: 4 },
 };
 
 const OPENAI: ProfileDefinition = {
   id: "openai",
-  label: "OpenAI",
+  label: "OpenAI GPT-5",
   kind: "openai-compatible",
   baseURL: "https://api.openai.com/v1",
-  resolveModel: (env) => env.EGM_OPENAI_MODEL ?? "gpt-4.1-mini",
+  resolveModel: (env) => env.EGM_OPENAI_MODEL ?? "gpt-5",
   keyEnvVar: "OPENAI_API_KEY",
   throughput: { batch_size: 12, concurrency: 4 },
 };
@@ -141,7 +151,7 @@ const CUSTOM: ProfileDefinition = {
 
 /** Fixed, well-known profiles. `custom` is filtered out of `listProfiles`/lookup unless
  * `EGM_MODEL_BASE_URL` is set — see `knownProfiles`. */
-const ALL_PROFILES: ProfileDefinition[] = [KIMI_GROQ, CLAUDE, OPENAI, CUSTOM];
+const ALL_PROFILES: ProfileDefinition[] = [KIMI_GROQ, CLAUDE, CLAUDE_OPUS, OPENAI, CUSTOM];
 
 /** Profiles considered "known" for this env: `custom` only appears once EGM_MODEL_BASE_URL is
  * configured (it has no identity of its own — base URL, model, key are all generic env vars —

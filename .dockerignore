@@ -11,7 +11,7 @@ data
 docs
 *.md
 !README.md
-prompts
+!prompts/*.md
 .DS_Store
 **/*.log
 .vscode

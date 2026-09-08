@@ -7,10 +7,12 @@
 import type { PipelineEvent, PipelineStepName } from "../api/client";
 import type { PipelineStep, StepState } from "../components/PipelineTracker";
 
+/** Per-stage steps only — "pipeline" is the whole-run terminal event and has no bar segment. */
+type StageStep = Exclude<PipelineStepName, "pipeline">;
 /** Pipeline stage order per packages/pipeline/src/orchestrator/runPipeline.ts. */
-const STEP_ORDER: PipelineStepName[] = ["retrieve", "screen", "classify", "matrix", "synthesize", "research_agenda"];
+const STEP_ORDER: StageStep[] = ["retrieve", "screen", "classify", "matrix", "synthesize", "research_agenda"];
 
-const STEP_LABEL: Record<PipelineStepName, string> = {
+const STEP_LABEL: Record<StageStep, string> = {
   retrieve: "Retrieve",
   screen: "Screen",
   classify: "Classify",

@@ -55,6 +55,7 @@ COPY apps/api apps/api
 COPY packages/shared packages/shared
 COPY packages/pipeline packages/pipeline
 COPY taxonomy taxonomy
+COPY prompts prompts
 COPY --from=build /repo/apps/web/dist apps/web/dist
 COPY --from=build /repo/apps/web/package.json apps/web/package.json
 

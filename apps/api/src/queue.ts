@@ -144,6 +144,9 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
           // Belt-and-suspenders: runPipeline is documented to never throw, but a queue must
           // never lose a job silently if it somehow does.
           const message = err instanceof Error ? err.message : String(err);
+          // Subscribers must learn about this — a DB-only failure leaves the UI's progress bar
+          // waiting forever (observed on the first hosted run).
+          emit(job.id, { step: "pipeline", status: "failed", counts: {}, message });
           const existing = store.getRun(job.id);
           const failed: MapRun = existing
             ? { ...existing, status: "failed", error: { class: "unknown", message } }

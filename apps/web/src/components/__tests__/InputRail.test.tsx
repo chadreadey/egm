@@ -14,8 +14,8 @@ const PROVIDERS_BODY = {
   default: "groq",
   profiles: [
     { id: "groq", label: "Groq (open-weight)", model: "openai/gpt-oss-120b", available: true },
-    { id: "claude", label: "Claude", model: "claude-sonnet-4-5-20250929", available: false, missing: "ANTHROPIC_API_KEY" },
-    { id: "openai", label: "OpenAI", model: "gpt-4.1-mini", available: false, missing: "OPENAI_API_KEY" },
+    { id: "claude", label: "Claude", model: "claude-sonnet-5", available: false, missing: "ANTHROPIC_API_KEY" },
+    { id: "openai", label: "OpenAI", model: "gpt-5", available: false, missing: "OPENAI_API_KEY" },
   ],
 };
 
@@ -48,8 +48,8 @@ describe("InputRail — Model select", () => {
     const OPENAI_DEFAULT_BODY = {
       default: "openai",
       profiles: [
-        { id: "claude", label: "Claude", model: "claude-sonnet-4-5-20250929", available: false, missing: "ANTHROPIC_API_KEY" },
-        { id: "openai", label: "OpenAI", model: "gpt-4.1-mini", available: true },
+        { id: "claude", label: "Claude", model: "claude-sonnet-5", available: false, missing: "ANTHROPIC_API_KEY" },
+        { id: "openai", label: "OpenAI", model: "gpt-5", available: true },
       ],
     };
     vi.stubGlobal(

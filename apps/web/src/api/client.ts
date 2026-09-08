@@ -13,7 +13,8 @@
 import type { ErrorClass, MapRun, MapRunInput } from "@egm/shared";
 
 /** Mirrors `PipelineStepName` in packages/pipeline/src/orchestrator/runPipeline.ts. */
-export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "synthesize" | "research_agenda";
+export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "synthesize" | "research_agenda"
+  | "pipeline";
 
 /** Mirrors `PipelineEvent` in packages/pipeline/src/orchestrator/runPipeline.ts — the exact
  * JSON payload written by apps/api/src/server.ts as `event: step\ndata: <this>\n\n`. */

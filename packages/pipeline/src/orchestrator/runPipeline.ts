@@ -35,9 +35,12 @@ import type { QuarantinedBatch } from "../stages/types.js";
 import pipelinePkg from "../../package.json" with { type: "json" };
 export const PIPELINE_VERSION: string = `${pipelinePkg.version}`;
 
-export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "synthesize" | "research_agenda";
+export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "synthesize" | "research_agenda"
+  | "pipeline" /* whole-run terminal event, e.g. an orchestrator crash */;
 
 export interface PipelineEvent {
+  /** Present on a whole-run "failed" event. */
+  message?: string;
   step: PipelineStepName;
   /** "progress" is an interim event — zero or more per step, always between its "started" and
    * "done"/"failed" — carrying `counts: { done, total }` so a stale "running" state can be

@@ -15,7 +15,8 @@ import type { MapRunInput } from "@egm/shared";
 import { runPipeline, type PipelineEvent, type RunPipelineDeps } from "@egm/pipeline";
 import { createStore, type Store } from "./db.js";
 import { createQueue, type RunPipelineFn } from "./queue.js";
-import { createRunPipelineDeps, hasAnthropicKey as hasAnthropicKeyDefault } from "./deps.js";
+import { PROMPTS_DIR } from "@egm/pipeline";
+import { createRunPipelineDeps, DEFAULT_TAXONOMY_PATH, hasAnthropicKey as hasAnthropicKeyDefault } from "./deps.js";
 import { defaultProfileId, listProfiles, missingProviderEnvVar, type ProviderEnv } from "@egm/pipeline";
 
 const CONTEXT_MAX = 200;
@@ -114,10 +115,36 @@ export interface BuildAppOptions {
    * (the M1 default) leaves the app open, per docs/03-engineering/security-privacy.md. */
   basicAuthUser?: string;
   basicAuthPass?: string;
+  /** Tests build the app from a checkout where these always exist; deployments must not skip it. */
+  skipRuntimeFilesCheck?: boolean;
+}
+
+
+/** The prompt files and taxonomy the pipeline reads at run time. Missing = misbuilt artifact. */
+export function assertRuntimeFiles(): void {
+  const required = [
+    path.join(PROMPTS_DIR, "screen.v1.md"),
+    path.join(PROMPTS_DIR, "classify.v1.md"),
+    path.join(PROMPTS_DIR, "synthesize.v1.md"),
+    path.join(PROMPTS_DIR, "research-agenda.v1.md"),
+    DEFAULT_TAXONOMY_PATH,
+  ];
+  const missing = required.filter((f) => !existsSync(f));
+  if (missing.length > 0) {
+    throw new Error(
+      `Runtime files missing from this build: ${missing.join(", ")}. ` +
+        "The image must include prompts/ and taxonomy/ (check Dockerfile COPY and .dockerignore).",
+    );
+  }
 }
 
 export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
+
+  // Fail at boot, not on the first run, if the files every stage reads are missing from the
+  // deployed artifact. First deploy shipped without prompts/ (excluded by .dockerignore) and
+  // the first user-facing symptom was a progress bar that never moved.
+  if (!opts.skipRuntimeFilesCheck) assertRuntimeFiles();
 
   const store = opts.store ?? createStore();
   const idGen = opts.idGen ?? randomUUID;

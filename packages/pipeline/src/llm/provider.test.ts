@@ -24,7 +24,7 @@ describe("providerLabelFor", () => {
 describe("listProfiles", () => {
   it("lists claude, openai (never groq, never custom) when no env is set — all unavailable", () => {
     const profiles = listProfiles({});
-    expect(profiles.map((p) => p.id)).toEqual(["claude", "openai"]);
+    expect(profiles.map((p) => p.id)).toEqual(["claude", "claude-opus", "openai"]);
     for (const p of profiles) {
       expect(p.available).toBe(false);
       expect(typeof p.missing).toBe("string");
@@ -34,7 +34,7 @@ describe("listProfiles", () => {
   it("includes groq only when EGM_ENABLE_GROQ=1 is set (its free tier is far too slow for a default)", () => {
     expect(listProfiles({ GROQ_API_KEY: "k" }).some((p) => p.id === "groq")).toBe(false);
     const withGroq = listProfiles({ GROQ_API_KEY: "k", EGM_ENABLE_GROQ: "1" });
-    expect(withGroq.map((p) => p.id)).toEqual(["groq", "claude", "openai"]);
+    expect(withGroq.map((p) => p.id)).toEqual(["groq", "claude", "claude-opus", "openai"]);
   });
 
   it("marks a profile available once its key env var is set, without ever including the key value", () => {
@@ -126,7 +126,7 @@ describe("createProfileClient", () => {
 
   it("claude: anthropic client, bare model_id, default model when EGM_ANTHROPIC_MODEL unset", () => {
     const { model_id } = createProfileClient({ ANTHROPIC_API_KEY: "sk-ant-fake" }, "claude");
-    expect(model_id).toBe("claude-sonnet-4-5-20250929");
+    expect(model_id).toBe("claude-sonnet-5");
   });
 
   it("claude: honors EGM_ANTHROPIC_MODEL", () => {
@@ -139,7 +139,7 @@ describe("createProfileClient", () => {
 
   it("openai: openai-compatible client, model_id prefixed with the profile id, default model", () => {
     const { model_id } = createProfileClient({ OPENAI_API_KEY: "sk-fake" }, "openai");
-    expect(model_id).toBe("openai/gpt-4.1-mini");
+    expect(model_id).toBe("openai/gpt-5");
   });
 
   it("openai: honors EGM_OPENAI_MODEL", () => {
@@ -260,12 +260,12 @@ describe("createProviderClient (compatibility wrapper)", () => {
   it("defaults to openai when nothing is set", () => {
     expect(() => createProviderClient({})).toThrow(/OPENAI_API_KEY/);
     const { model_id } = createProviderClient({ OPENAI_API_KEY: "fake" });
-    expect(model_id).toBe("openai/gpt-4.1-mini");
+    expect(model_id).toBe("openai/gpt-5");
   });
 
   it("resolves the legacy EGM_PROVIDER=anthropic alias to the claude profile", () => {
     const { model_id } = createProviderClient({ EGM_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "sk-ant-fake" });
-    expect(model_id).toBe("claude-sonnet-4-5-20250929");
+    expect(model_id).toBe("claude-sonnet-5");
   });
 
   it("applies defaultAnthropicModel only on the claude profile when EGM_ANTHROPIC_MODEL is unset", () => {
