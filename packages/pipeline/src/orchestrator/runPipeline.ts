@@ -243,6 +243,14 @@ export async function runPipeline(
   quarantinedBatches.push(...screenResult.quarantined);
   run.prompt_hashes.screen = screenResult.prompt_hash;
   const includedAfterScreen = screenResult.studies.filter((s) => s.screen?.include === true).length;
+  const screenedAny = screenResult.studies.some((s) => s.screen !== undefined);
+  if (!screenedAny && screenResult.quarantined.length > 0) {
+    // Nothing was screened at all — every batch failed the same way (no credits, bad key,
+    // endpoint down). Continuing would "classify" nothing and "synthesize" gaps from an empty
+    // matrix, reporting a misleading "partial". Fail plainly with the provider's own reason.
+    const first = screenResult.quarantined[0]!;
+    return fail("screen", first.class, `Screening could not run: ${first.message}`);
+  }
   onEvent({
     step: "screen",
     status: "done",

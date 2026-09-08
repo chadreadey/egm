@@ -145,6 +145,15 @@ export function createOpenAICompatClient(config: OpenAICompatClientConfig): Anth
           const retryAfterHeader = res.headers.get("retry-after");
           const retryAfterSecs = retryAfterHeader !== null ? Number(retryAfterHeader) : NaN;
           const retryAfterMs = Number.isFinite(retryAfterSecs) && retryAfterSecs >= 0 ? retryAfterSecs * 1000 : undefined;
+          if (status === 429 && /insufficient_quota|no credits|billing|quota/i.test(bodyText)) {
+            // OpenAI reports an empty balance as a 429 too. That is not a rate limit — no amount
+            // of waiting fixes it — so it must not be retried (first hosted run: 32 pointless
+            // retries before quarantine). Class "config": the account needs credits.
+            throw new ProviderApiError(`Provider account has no credits or quota (429): ${bodyText}`, {
+              status,
+              class: "config",
+            });
+          }
           if (status === 429) {
             throw new ProviderApiError(`OpenAI-compatible endpoint rate limited the request (429): ${bodyText}`, {
               status,

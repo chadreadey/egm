@@ -272,3 +272,15 @@ describe("createOpenAICompatClient — error mapping", () => {
     expect(result.ok).toBe(true);
   });
 });
+
+describe("quota exhaustion is not a rate limit", () => {
+  it("maps an insufficient_quota 429 to class config so it is never retried", async () => {
+    const { createOpenAICompatClient } = await import("./openaiCompat");
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ error: { message: "You have no credits remaining. Add credits to continue.", type: "insufficient_quota", code: "insufficient_quota" } }), { status: 429 })) as unknown as typeof fetch;
+    const client = createOpenAICompatClient({ baseURL: "https://example.test/v1", apiKey: "k", fetch: fetchImpl });
+    await expect(client.messages.create({ model: "m", max_tokens: 10, messages: [{ role: "user", content: "hi" }] } as never))
+      .rejects.toMatchObject({ class: "config", status: 429 });
+  });
+});
+
