@@ -91,11 +91,15 @@ describe("runPipeline", () => {
 
     const input: MapRunInput = { subjects: ["ustekinumab"] };
     const events: string[] = [];
+    const progressEvents: Array<{ step: string; counts: Record<string, number> | undefined }> = [];
 
     const run = await runPipeline(
       input,
       { http, cache, modelClient, taxonomy, fixture, pubmedConfig, now: () => Date.parse("2026-09-07T12:00:00.000Z"), idGen: () => "run_1" },
-      (e) => events.push(`${e.step}:${e.status}`),
+      (e) => {
+        events.push(`${e.step}:${e.status}`);
+        if (e.status === "progress") progressEvents.push({ step: e.step, counts: e.counts });
+      },
     );
 
     expect(run.id).toBe("run_1");
@@ -120,6 +124,21 @@ describe("runPipeline", () => {
     expect(events).toContain("retrieve:done");
     expect(events).toContain("synthesize:done");
     expect(events[events.length - 1]).toBe("research_agenda:done");
+
+    // Every batched/queried step reports at least one progress tick, each with a well-formed
+    // {done, total} pair, and the screen/classify steps land on 5/5 (all 5 studies in one batch).
+    for (const step of ["retrieve", "screen", "classify", "synthesize", "research_agenda"]) {
+      const stepProgress = progressEvents.filter((p) => p.step === step);
+      expect(stepProgress.length).toBeGreaterThan(0);
+      for (const p of stepProgress) {
+        expect(p.counts?.total).toBeGreaterThan(0);
+        expect(p.counts?.done ?? 0).toBeLessThanOrEqual(p.counts?.total ?? 0);
+      }
+    }
+    const screenProgress = progressEvents.filter((p) => p.step === "screen");
+    expect(screenProgress[screenProgress.length - 1]!.counts).toEqual({ done: 5, total: 5 });
+    const classifyProgress = progressEvents.filter((p) => p.step === "classify");
+    expect(classifyProgress[classifyProgress.length - 1]!.counts).toEqual({ done: 5, total: 5 });
   });
 
   it("marks the run failed with error.class circuit_open on a forced NCBI breaker trip, with no guessed cause in the message", async () => {

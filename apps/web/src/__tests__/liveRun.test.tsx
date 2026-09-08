@@ -200,4 +200,45 @@ describe("live run wiring", () => {
     });
     expect(screen.getByRole("link", { name: /needs-review/i })).toBeInTheDocument();
   });
+
+  it("reopening an in-progress run from the library resubscribes to its SSE stream and shows the progress bar (reload survival)", async () => {
+    const inProgressRun = makeRun({ id: "r1", status: "screening", created_at: "2026-09-07T00:00:00.000Z" });
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      if (url === "/api/runs" && method === "GET") {
+        return jsonResponse(200, [
+          { id: "r1", created_at: inProgressRun.created_at, status: "screening", subjects: ["drugX"] },
+        ]);
+      }
+      if (url === "/api/runs/r1" && method === "GET") return jsonResponse(200, inProgressRun);
+      throw new Error(`unhandled fetch: ${method} ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+
+    // The library shows the still-running run as "in progress", not its raw internal status.
+    const openButton = await screen.findByRole("button", { name: /in progress/i });
+    expect(screen.queryByRole("button", { name: /screening/i })).not.toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(openButton);
+
+    // Reopening resubscribes to the run's own event stream (the queue replays history) rather
+    // than treating it as finished.
+    await waitFor(() => expect(FakeEventSource.instances.length).toBeGreaterThan(0));
+    const es = FakeEventSource.latest();
+    expect(es.url).toBe("/api/runs/r1/events");
+
+    es.emit("step", { step: "retrieve", status: "done", counts: { candidates: 4, queries: 4 } });
+    es.emit("step", { step: "screen", status: "started" });
+    es.emit("step", { step: "screen", status: "progress", counts: { done: 6, total: 12 } });
+
+    await waitFor(() => {
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "25");
+      expect(screen.getByText(/screening 6 of 12 abstracts/i)).toBeInTheDocument();
+    });
+  });
 });

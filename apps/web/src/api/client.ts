@@ -19,7 +19,11 @@ export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "
  * JSON payload written by apps/api/src/server.ts as `event: step\ndata: <this>\n\n`. */
 export interface PipelineEvent {
   step: PipelineStepName;
-  status: "started" | "done" | "failed";
+  /** "progress" is an interim event — zero or more per step, always between its "started" and
+   * "done"/"failed" — carrying `counts: { done, total }` so a stale "running" state can be
+   * rendered as an actual progress bar (see lib/deriveProgress.ts / components/RunProgress.tsx)
+   * rather than a spinner. */
+  status: "started" | "done" | "failed" | "progress";
   counts?: Record<string, number>;
   ms?: number;
 }

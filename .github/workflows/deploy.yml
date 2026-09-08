@@ -1,0 +1,38 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+
+jobs:
+  # Duplicates ci.yml's checks (rather than a `workflow_run`/`needs` cross-workflow dependency)
+  # so this workflow is self-contained and its "check" job status is what `deploy` gates on
+  # directly — no race with ci.yml's own run, and no separate GitHub Actions polling needed.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4   # version comes from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    # Deploy via the Railway CLI from this Actions job — deliberately NOT Railway's own
+    # GitHub-push integration. Railway's native integration deploys on every push to `main`
+    # regardless of CI status; wiring both would give us two independent deploy triggers (a
+    # race, and a way for a red build to ship). The CLI-from-Actions approach makes `check`
+    # above the single gate: nothing deploys unless it passed first.
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+      - name: Deploy to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: ${{ secrets.RAILWAY_SERVICE }}
+        run: railway up --service "$RAILWAY_SERVICE" --detach

@@ -43,6 +43,12 @@ export interface ProviderEnv {
   EGM_BATCH_SIZE?: string;
   /** Overrides every profile's default `throughput.concurrency`. */
   EGM_CONCURRENCY?: string;
+  /** Set to "1" to list the `groq` profile in `listProfiles`/`createProfileClient` at all.
+   * Unset (the default) hides it: Groq's free tier is 8,000 tokens/minute, which stretches a
+   * normal-sized run to roughly 15 minutes and was reported as far too slow for real use — see
+   * the KIMI_GROQ profile below. The profile itself is untouched and still fully implemented;
+   * re-enable it for cost experiments by setting this. */
+  EGM_ENABLE_GROQ?: string;
 }
 
 /** Per-profile pacing hints a run should use for batched LLM stages (screen.ts / classify.ts /
@@ -96,8 +102,11 @@ const KIMI_GROQ: ProfileDefinition = {
   // Override with EGM_GROQ_MODEL; check https://api.groq.com/openai/v1/models for what is live.
   resolveModel: (env) => env.EGM_GROQ_MODEL || "openai/gpt-oss-120b",
   keyEnvVar: "GROQ_API_KEY",
-  // Groq's free tier: 8,000 tokens/minute. Small batches, no concurrency (a second in-flight
-  // batch just draws a 429 the first one would have avoided), and pace to the TPM budget.
+  // Groq's free tier: 8,000 tokens/minute, which a live run showed stretches to roughly 15
+  // minutes end to end — far too slow for real use, hence gated out of the default profile list
+  // (see EGM_ENABLE_GROQ). Small batches, no concurrency (a second in-flight batch just draws a
+  // 429 the first one would have avoided), and pace to the TPM budget. Re-enable for cost
+  // experiments where the slowdown is the point.
   throughput: { batch_size: 4, concurrency: 1, tokens_per_minute: 8000 },
 };
 
@@ -136,9 +145,14 @@ const ALL_PROFILES: ProfileDefinition[] = [KIMI_GROQ, CLAUDE, OPENAI, CUSTOM];
 
 /** Profiles considered "known" for this env: `custom` only appears once EGM_MODEL_BASE_URL is
  * configured (it has no identity of its own — base URL, model, key are all generic env vars —
- * until that's set). */
+ * until that's set); `groq` only appears once EGM_ENABLE_GROQ=1 is set (see ProviderEnv —
+ * hidden by default because its free tier is far too slow for real use). */
 function knownProfiles(env: ProviderEnv): ProfileDefinition[] {
-  return ALL_PROFILES.filter((p) => p.id !== "custom" || Boolean(env.EGM_MODEL_BASE_URL));
+  return ALL_PROFILES.filter((p) => {
+    if (p.id === "custom") return Boolean(env.EGM_MODEL_BASE_URL);
+    if (p.id === "groq") return env.EGM_ENABLE_GROQ === "1";
+    return true;
+  });
 }
 
 function findProfile(env: ProviderEnv, id: string): ProfileDefinition | undefined {
@@ -209,7 +223,9 @@ const LEGACY_ALIAS: Record<string, string> = {
 };
 
 /** Resolves the default profile id: EGM_DEFAULT_PROVIDER if set and known; else the legacy
- * EGM_PROVIDER alias if set and known; else "groq". */
+ * EGM_PROVIDER alias if set and known; else "openai" — Groq's free tier proved far too slow for
+ * a default (see EGM_ENABLE_GROQ / KIMI_GROQ's throughput comment), so OpenAI is the fallback a
+ * run gets with no provider configured at all. */
 export function defaultProfileId(env: ProviderEnv): string {
   const explicit = env.EGM_DEFAULT_PROVIDER;
   if (explicit && findProfile(env, explicit)) return explicit;
@@ -220,7 +236,7 @@ export function defaultProfileId(env: ProviderEnv): string {
     if (findProfile(env, aliased)) return aliased;
   }
 
-  return "groq";
+  return "openai";
 }
 
 /** Name of the first env var missing for the given profile id, or null if fully configured.

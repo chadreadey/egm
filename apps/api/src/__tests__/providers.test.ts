@@ -49,12 +49,12 @@ describe("GET /api/providers", () => {
 
   it("returns { default, profiles } with booleans only — never a key value", async () => {
     const store = createStore(join(dir, "egm.db"));
-    app = buildApp({ store, providerEnv: { GROQ_API_KEY: "gsk_super_secret" } });
+    app = buildApp({ store, providerEnv: { EGM_ENABLE_GROQ: "1", GROQ_API_KEY: "gsk_super_secret" } });
 
     const res = await app.inject({ method: "GET", url: "/api/providers" });
     expect(res.statusCode).toBe(200);
     const body = res.json() as { default: string; profiles: Array<{ id: string; available: boolean }> };
-    expect(body.default).toBe("groq");
+    expect(body.default).toBe("openai");
     expect(body.profiles.some((p) => p.id === "groq" && p.available)).toBe(true);
     expect(res.body).not.toContain("gsk_super_secret");
   });
@@ -84,7 +84,7 @@ describe("POST /api/runs — provider selection", () => {
 
   it("400s on an unknown provider id, naming the valid ids", async () => {
     const store = createStore(join(dir, "egm.db"));
-    app = buildApp({ store, providerEnv: { GROQ_API_KEY: "k" }, hasAnthropicKey: () => true });
+    app = buildApp({ store, providerEnv: { EGM_ENABLE_GROQ: "1", GROQ_API_KEY: "k" }, hasAnthropicKey: () => true });
 
     const res = await app.inject({
       method: "POST",
@@ -102,7 +102,7 @@ describe("POST /api/runs — provider selection", () => {
   it("503s naming the exact missing env var when a known provider is unavailable", async () => {
     const store = createStore(join(dir, "egm.db"));
     // kimi-groq available (irrelevant to this request), claude is not.
-    app = buildApp({ store, providerEnv: { GROQ_API_KEY: "k" }, hasAnthropicKey: () => true });
+    app = buildApp({ store, providerEnv: { EGM_ENABLE_GROQ: "1", GROQ_API_KEY: "k" }, hasAnthropicKey: () => true });
 
     const res = await app.inject({
       method: "POST",
@@ -122,7 +122,7 @@ describe("POST /api/runs — provider selection", () => {
     app = buildApp({
       store,
       runPipelineFn,
-      providerEnv: { GROQ_API_KEY: "k", ANTHROPIC_API_KEY: "k2" },
+      providerEnv: { EGM_ENABLE_GROQ: "1", GROQ_API_KEY: "k", ANTHROPIC_API_KEY: "k2" },
       hasAnthropicKey: () => true,
       idGen: () => "run_provider_1",
     });
@@ -153,7 +153,7 @@ describe("POST /api/runs — provider selection", () => {
     app = buildApp({
       store,
       runPipelineFn,
-      providerEnv: { GROQ_API_KEY: "k", ANTHROPIC_API_KEY: "k2" },
+      providerEnv: { EGM_ENABLE_GROQ: "1", GROQ_API_KEY: "k", ANTHROPIC_API_KEY: "k2" },
       hasAnthropicKey: () => true,
       idGen: () => `run_${seenProfiles.length}`,
     });

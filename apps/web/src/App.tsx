@@ -5,6 +5,7 @@ import { Matrix, type SelectedCell } from "./components/Matrix";
 import { Legend } from "./components/Legend";
 import { CellDrawer } from "./components/CellDrawer";
 import { PipelineTracker } from "./components/PipelineTracker";
+import { RunProgress } from "./components/RunProgress";
 import { ProvenancePanel } from "./components/ProvenancePanel";
 import { GapCards } from "./components/GapCards";
 import { LegibilityToggle } from "./components/LegibilityToggle";
@@ -46,7 +47,7 @@ export function App() {
   const [selected, setSelected] = useState<SelectedCell | null>(null);
   const [selectedCell, setSelectedCell] = useState<MatrixCell | null>(null);
   const [library, setLibrary] = useState<MapRun[]>([]);
-  const { state, run, events, error, submit, open } = useRun();
+  const { state, run, events, error, percent, stageLabel, stageDone, stageTotal, elapsedMs, submit, open } = useRun();
 
   useEffect(() => {
     let cancelled = false;
@@ -123,6 +124,17 @@ export function App() {
 
       <section aria-label="Pipeline">
         <PipelineTracker steps={trackerSteps} />
+        {isRunning && (
+          <div className="mt-3">
+            <RunProgress
+              percent={percent}
+              stageLabel={stageLabel}
+              elapsedMs={elapsedMs}
+              {...(stageDone !== undefined ? { stageDone } : {})}
+              {...(stageTotal !== undefined ? { stageTotal } : {})}
+            />
+          </div>
+        )}
       </section>
 
       <section aria-label="Legend">

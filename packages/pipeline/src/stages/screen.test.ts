@@ -144,4 +144,87 @@ describe("screenStudies", () => {
     expect(result.quarantined[0]!.message).toMatch(/too large.*cannot be split further/i);
     expect(result.studies[0]!.needs_review).toBe(true);
   });
+
+  describe("onProgress", () => {
+    it("emits one progress event per batch, ending at total/total (20 records, batch size 4 -> 5 events)", async () => {
+      const twenty = studies20;
+      const responses = Array.from({ length: 5 }, (_, i) =>
+        ({ text: JSON.stringify({ decisions: twenty.slice(i * 4, i * 4 + 4).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) }),
+      );
+      const fake = createFakeAnthropicClient(responses);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const progress: Array<{ done: number; total: number }> = [];
+      const result = await screenStudies({
+        studies: twenty,
+        synonyms: ["ustekinumab"],
+        taxonomy: taxonomyV1,
+        client,
+        batchSize: 4,
+        concurrency: 1,
+        onProgress: (p) => progress.push(p),
+      });
+
+      expect(result.quarantined).toHaveLength(0);
+      expect(progress).toHaveLength(5);
+      expect(progress.every((p) => p.total === 20)).toBe(true);
+      expect(progress.map((p) => p.done)).toEqual([4, 8, 12, 16, 20]);
+      expect(progress[progress.length - 1]).toEqual({ done: 20, total: 20 });
+    });
+
+    it("still reaches total when a batch is split by a requestTooLarge (413) retry", async () => {
+      const four = studies20.slice(0, 4);
+      const tooLarge = () => new ProviderApiError("too large", { class: "request_too_large" });
+      const fake = createFakeAnthropicClient([
+        { error: tooLarge() },
+        { text: JSON.stringify({ decisions: four.slice(0, 2).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) },
+        { text: JSON.stringify({ decisions: four.slice(2).map((s) => ({ id: s.id, include: false, reason: "no" })) }) },
+      ]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const progress: Array<{ done: number; total: number }> = [];
+      const result = await screenStudies({
+        studies: four,
+        synonyms: ["ustekinumab"],
+        taxonomy: taxonomyV1,
+        client,
+        batchSize: 4,
+        concurrency: 1,
+        onProgress: (p) => progress.push(p),
+      });
+
+      expect(result.quarantined).toHaveLength(0);
+      // Only the two terminal (split) leaves report — never the original batch of 4 — but done
+      // still climbs smoothly to the true total.
+      expect(progress).toHaveLength(2);
+      expect(progress.every((p) => p.total === 4)).toBe(true);
+      expect(progress[progress.length - 1]).toEqual({ done: 4, total: 4 });
+    });
+
+    it("still advances done for a quarantined batch", async () => {
+      const six = studies20.slice(0, 6);
+      const fake = createFakeAnthropicClient([
+        { text: "not json at all" },
+        { text: "still not json" },
+        { text: JSON.stringify({ decisions: six.slice(3).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) },
+      ]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const progress: Array<{ done: number; total: number }> = [];
+      const result = await screenStudies({
+        studies: six,
+        synonyms: ["ustekinumab"],
+        taxonomy: taxonomyV1,
+        client,
+        batchSize: 3,
+        concurrency: 1,
+        onProgress: (p) => progress.push(p),
+      });
+
+      expect(result.quarantined).toHaveLength(1);
+      expect(progress).toHaveLength(2);
+      expect(progress[0]).toEqual({ done: 3, total: 6 });
+      expect(progress[1]).toEqual({ done: 6, total: 6 });
+    });
+  });
 });

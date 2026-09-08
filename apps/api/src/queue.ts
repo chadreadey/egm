@@ -28,10 +28,25 @@ export interface Queue {
   eventsSoFar(runId: string): PipelineEvent[];
 }
 
+/** How often (ms) a run's progress is allowed to hit the DB — a batch-level progress event can
+ * fire many times a second (a fast/small batch, high concurrency), and writing on every one
+ * would be a write storm for a bar the user glances at, not a log. Trailing-edge throttle: the
+ * first tick after a quiet period writes immediately, later ticks within the window are dropped
+ * except the most recent, which is flushed once the window elapses — so the persisted value is
+ * always "the last progress seen", never more than ~500ms stale. */
+const PROGRESS_THROTTLE_MS = 500;
+
+interface ProgressThrottleState {
+  lastWriteAt: number;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  pending: { step: string; done: number; total: number } | undefined;
+}
+
 export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
   const jobs: Job[] = [];
   const listeners = new Map<string, Set<(event: PipelineEvent) => void>>();
   const history = new Map<string, PipelineEvent[]>();
+  const progressThrottle = new Map<string, ProgressThrottleState>();
   let draining = false;
 
   // Persist the coarse stage so GET /api/runs/:id reflects an in-flight run — without this a
@@ -40,6 +55,57 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
     retrieve: "retrieving", screen: "screening", classify: "classifying", matrix: "classifying",
     synthesize: "synthesizing", research_agenda: "synthesizing",
   };
+
+  // `MapRun.timings` is a plain `Record<string, number>` (@egm/shared/types.ts, out of scope for
+  // this change) — progress is folded into it as `progress_<step>_done` / `progress_<step>_total`
+  // rather than adding new MapRun fields, the same trick runPipeline.ts already uses for
+  // `timings.model_retries` / `timings.throughput_*`.
+  function writeProgress(runId: string, step: string, done: number, total: number): void {
+    const existing = store.getRun(runId);
+    if (!existing) return;
+    const timings = { ...existing.timings, [`progress_${step}_done`]: done, [`progress_${step}_total`]: total };
+    store.updateRun({ ...existing, timings });
+  }
+
+  function scheduleProgressWrite(runId: string, step: string, done: number, total: number): void {
+    const now = Date.now();
+    let state = progressThrottle.get(runId);
+    if (!state) {
+      state = { lastWriteAt: 0, timer: undefined, pending: undefined };
+      progressThrottle.set(runId, state);
+    }
+
+    if (now - state.lastWriteAt >= PROGRESS_THROTTLE_MS) {
+      if (state.timer) clearTimeout(state.timer);
+      state.timer = undefined;
+      state.pending = undefined;
+      state.lastWriteAt = now;
+      writeProgress(runId, step, done, total);
+      return;
+    }
+
+    // Within the throttle window: remember this value (overwriting any earlier one still
+    // pending) and, if nothing is scheduled yet, schedule the trailing flush.
+    state.pending = { step, done, total };
+    if (state.timer === undefined) {
+      const delay = PROGRESS_THROTTLE_MS - (now - state.lastWriteAt);
+      state.timer = setTimeout(() => {
+        const s = progressThrottle.get(runId);
+        if (!s || !s.pending) return;
+        const { step: pStep, done: pDone, total: pTotal } = s.pending;
+        s.timer = undefined;
+        s.pending = undefined;
+        s.lastWriteAt = Date.now();
+        writeProgress(runId, pStep, pDone, pTotal);
+      }, delay);
+    }
+  }
+
+  function clearProgressThrottle(runId: string): void {
+    const state = progressThrottle.get(runId);
+    if (state?.timer) clearTimeout(state.timer);
+    progressThrottle.delete(runId);
+  }
 
   function emit(runId: string, event: PipelineEvent): void {
     const list = history.get(runId) ?? [];
@@ -50,6 +116,12 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
       if (status !== undefined) {
         const existing = store.getRun(runId);
         if (existing && existing.status !== status) store.updateRun({ ...existing, status });
+      }
+    }
+    if (event.status === "progress" && event.counts) {
+      const { done, total } = event.counts;
+      if (typeof done === "number" && typeof total === "number") {
+        scheduleProgressWrite(runId, event.step, done, total);
       }
     }
     for (const listener of listeners.get(runId) ?? []) listener(event);
@@ -93,6 +165,11 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
                 error: { class: "unknown", message },
               };
           store.updateRun(failed);
+        } finally {
+          // Drop any pending trailing-flush timer for this run now that its final status is
+          // persisted — a late timer firing afterward would just re-merge a stale progress_*
+          // value into the finished run's timings for no benefit.
+          clearProgressThrottle(job.id);
         }
       }
     } finally {

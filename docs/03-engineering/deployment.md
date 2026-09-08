@@ -1,0 +1,91 @@
+# Deployment
+
+## Topology
+
+One Railway service, one Docker image, one process. The Fastify API (`apps/api`) serves:
+
+- `/api/*` and `/health` — its own routes (unchanged by this doc).
+- everything else (any non-`/api` `GET`) — the built web app from `apps/web/dist`, with an SPA
+  fallback to `index.html` for client-side routes (e.g. `/runs/abc123`).
+
+No Vercel, no second service. `docs/03-engineering/tech-stack.md` calls for "Railway single
+instance"; this is the simplest thing that satisfies it for M1. SQLite (`apps/api/src/db.ts`)
+lives on a Railway **volume** mounted at `/data`, so the database (and, if configured, the
+retrieval cache) survive redeploys and restarts — Railway's own filesystem is ephemeral outside
+a volume.
+
+Production runs the API straight from TypeScript source via `node --import tsx`
+(`apps/api/package.json` `start` script) rather than a compiled bundle. The workspace packages
+(`@egm/shared`, `@egm/pipeline`) are TS-source packages (`main: ./src/index.ts`, no build step),
+so this is the simplest robust way to run them in production without introducing a bundler.
+**Tradeoff:** slightly slower cold start (tsx transpiles on import) and `tsx`/`typescript`
+(devDependencies) must ship in the runtime image. Revisit with `tsup`/`esbuild` into a single
+file if cold-start latency or image size become a real problem — not needed at M1's scale.
+
+## Environment variables
+
+Set these on the Railway service (Project → Variables). Never commit real values — see
+`.env.example` for the authoritative list with inline comments.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `PORT` | set by Railway | API listen port; the app reads it, do not override. |
+| `EGM_DB_PATH` | recommended | SQLite file path. Set to `/data/egm.db` (the volume mount) in production; defaults to `./data/egm.db` (ephemeral) otherwise. |
+| `EGM_CACHE_DIR` | optional | Retrieval-cache directory (`apps/pipeline`'s `createCache`). Set to `/data/cache` to persist it across restarts; defaults to `data/cache` relative to the process cwd (ephemeral) otherwise. |
+| `EGM_WEB_DIST` | optional | Overrides where the API looks for the built web app. Default `../web/dist` resolved from the api package root — matches the Dockerfile layout; only needed for a nonstandard build output location. |
+| `EGM_BASIC_AUTH_USER` / `EGM_BASIC_AUTH_PASS` | optional | Whole-app HTTP basic auth (M1 single-user; `/health` stays open for the healthcheck). Unset = open app, per `docs/03-engineering/security-privacy.md`. Set both to enable. |
+| `NCBI_TOOL` / `NCBI_EMAIL` / `NCBI_API_KEY` | recommended | PubMed/NCBI etiquette (tool name + contact email in requests) and higher rate limits. |
+| `GROQ_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | at least one | Model provider keys — one per profile you want available. |
+| `EGM_DEFAULT_PROVIDER` | optional | Which profile (`groq` \| `claude` \| `openai` \| `custom`) `POST /api/runs` uses when the caller doesn't name one. |
+| `EGM_ANTHROPIC_MODEL` / `EGM_OPENAI_MODEL` / `EGM_GROQ_MODEL` | optional | Per-profile model overrides. |
+| `EGM_MODEL_BASE_URL` / `EGM_MODEL` / `EGM_MODEL_API_KEY` | optional | Generic OpenAI-compatible endpoint (profile `custom`) — OpenRouter, Google AI Studio, etc. |
+
+Keys are read from `process.env` only, never from a committed file — production does **not**
+depend on a `.env` file (`apps/api/package.json` `start` no longer uses `--env-file`; Railway
+injects variables directly). `.env` / `node --env-file` stays a `pnpm dev`-only convenience.
+
+## CI → deploy gate
+
+`.github/workflows/ci.yml` runs on every push and PR (typecheck/lint/test) and is the
+pass/fail signal shown on commits and PRs — untouched by this change.
+
+`.github/workflows/deploy.yml` runs on push to `main`: it repeats the same checks in a `check`
+job, then a `deploy` job (`needs: check`) runs `railway up` via the Railway CLI, gated on
+`RAILWAY_TOKEN` and `RAILWAY_SERVICE` (GitHub Actions secrets).
+
+We deploy with the Railway CLI from Actions rather than Railway's built-in GitHub integration
+on purpose: Railway's own integration deploys on every push to `main` regardless of CI status,
+which would give two independent deploy triggers — a race, and a way for a red build to ship
+anyway. Driving `railway up` from the Actions job that already ran the checks makes `check` the
+single, unambiguous gate. Do not also enable Railway's GitHub auto-deploy for this service.
+
+## Rollback
+
+```bash
+railway redeploy   # redeploys the previous successful deployment for the linked service
+```
+
+Or, from the Railway dashboard: Deployments tab → pick an earlier deployment → **Redeploy**.
+Because SQLite lives on the volume, rolling back the app image does not touch existing run data
+(schema changes are additive so far; a destructive migration would need its own plan).
+
+## One-time human setup (not done by this change)
+
+1. Create a Railway project and a service for this repo, build source = Dockerfile (`railway.json`
+   at repo root already points at it).
+2. Add a volume to the service, mounted at `/data`.
+3. Set the environment variables above on the service (at minimum: one model provider key,
+   `EGM_DB_PATH=/data/egm.db`; `EGM_CACHE_DIR=/data/cache` if you want the retrieval cache to
+   persist too).
+4. Create a Railway API token (Account Settings → Tokens, or a project-scoped token) and note
+   the service name; add them to the GitHub repo as Actions secrets `RAILWAY_TOKEN` and
+   `RAILWAY_SERVICE`.
+5. Do **not** enable Railway's GitHub push integration for this service — `deploy.yml` is the
+   only deploy path (see "CI → deploy gate" above).
+
+## What's explicitly NOT here yet
+
+Per `docs/04-roadmap/milestones.md`, M1 is single-user with SQLite and no auth beyond optional
+basic auth. **Supabase/Postgres, share links, and real user auth (magic link) arrive at M3**
+("Shareable App") alongside the map library, re-run diff, and exports — none of that exists in
+this deploy. Don't design against a database migration or a multi-tenant auth model until M3.

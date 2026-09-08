@@ -1,4 +1,5 @@
 import type { MapRun, RunStatus } from "@egm/shared";
+import { isRunInProgressStatus } from "../hooks/useRun";
 
 /** What `GET /api/runs` actually returns — a summary, not a full MapRun. A full MapRun also satisfies it. */
 export interface RunSummary {
@@ -19,6 +20,13 @@ function subjectsOf(r: RunSummary | MapRun): string[] {
   return (r as RunSummary).subjects ?? [];
 }
 
+/** A stale "queued"/"screening"/etc. label reads as broken chrome once a run is reopened after
+ * a reload — reopening it resubscribes to its live event stream (see useRun.ts's `open`), so
+ * the library labels it "in progress" up front rather than naming the coarse internal status. */
+function statusLabel(status: RunStatus): string {
+  return isRunInProgressStatus(status) ? "in progress" : status;
+}
+
 /** Tiny list of previous runs (`GET /api/runs`) so one can be reopened without re-running. */
 export function RunLibrary({ runs, onOpen }: RunLibraryProps) {
   if (runs.length === 0) return null;
@@ -34,7 +42,7 @@ export function RunLibrary({ runs, onOpen }: RunLibraryProps) {
               onClick={() => onOpen(r.id)}
               className="underline hover:text-ink"
             >
-              {subjectsOf(r).join(", ")} — {r.status} ({new Date(r.created_at).toLocaleString()})
+              {subjectsOf(r).join(", ")} — {statusLabel(r.status)} ({new Date(r.created_at).toLocaleString()})
             </button>
           </li>
         ))}

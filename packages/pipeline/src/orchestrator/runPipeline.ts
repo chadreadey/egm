@@ -39,7 +39,10 @@ export type PipelineStepName = "retrieve" | "screen" | "classify" | "matrix" | "
 
 export interface PipelineEvent {
   step: PipelineStepName;
-  status: "started" | "done" | "failed";
+  /** "progress" is an interim event — zero or more per step, always between its "started" and
+   * "done"/"failed" — carrying `counts: { done, total }` so a stale "running" state can be
+   * rendered as an actual progress bar rather than a spinner (see apps/web's RunProgress). */
+  status: "started" | "done" | "failed" | "progress";
   counts?: Record<string, number>;
   ms?: number;
 }
@@ -207,6 +210,13 @@ export async function runPipeline(
     timings.retrieve = now() - retrieveStart;
     run.queries = executed;
     run.candidates_count = candidates.length;
+    // `retrieve()` runs its queries internally (retrieval/index.ts, out of scope for this
+    // change) and returns only the finished list — there is no per-query hook to forward. Report
+    // one progress tick per executed query anyway so the bar has real, query-accurate totals by
+    // the time "done" fires, instead of jumping straight from "started" to 100%.
+    for (let i = 0; i < executed.length; i++) {
+      onEvent({ step: "retrieve", status: "progress", counts: { done: i + 1, total: executed.length } });
+    }
     onEvent({ step: "retrieve", status: "done", counts: { candidates: candidates.length, queries: executed.length }, ms: timings.retrieve });
   } catch (err) {
     const errorClass: ErrorClass = isRetrievalError(err) ? err.class : "unknown";
@@ -224,6 +234,7 @@ export async function runPipeline(
     client: deps.modelClient,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
     ...(deps.throughput ? { batchSize: deps.throughput.batch_size, concurrency: deps.throughput.concurrency } : {}),
+    onProgress: ({ done, total }) => onEvent({ step: "screen", status: "progress", counts: { done, total } }),
   });
   timings.screen = now() - screenStart;
   quarantinedBatches.push(...screenResult.quarantined);
@@ -246,6 +257,7 @@ export async function runPipeline(
     client: deps.modelClient,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
     ...(deps.throughput ? { batchSize: deps.throughput.batch_size, concurrency: deps.throughput.concurrency } : {}),
+    onProgress: ({ done, total }) => onEvent({ step: "classify", status: "progress", counts: { done, total } }),
   });
   timings.classify = now() - classifyStart;
   quarantinedBatches.push(...classifyResult.quarantined);
@@ -282,6 +294,10 @@ export async function runPipeline(
   if (synthesizeResult.quarantined) quarantinedBatches.push(synthesizeResult.quarantined);
   run.prompt_hashes.synthesize = synthesizeResult.prompt_hash;
   run.gaps = synthesizeResult.gaps;
+  // synthesize.ts is one call, not a batched loop (out of scope for this change) — report a
+  // single done/1-of-1 progress tick rather than nothing, so the bar has a number for this step
+  // too instead of sitting on the stale started-but-no-progress state.
+  onEvent({ step: "synthesize", status: "progress", counts: { done: 1, total: 1 } });
   onEvent({
     step: "synthesize",
     status: "done",
@@ -302,6 +318,9 @@ export async function runPipeline(
   quarantinedBatches.push(...agendaResult.quarantined);
   run.prompt_hashes.research_agenda = agendaResult.prompt_hash;
   run.research_agenda = agendaResult.items;
+  // researchAgenda.ts mines studies concurrently but is out of scope for this change (only
+  // screen.ts/classify.ts/util.ts got a per-batch onProgress hook) — report one completion tick.
+  onEvent({ step: "research_agenda", status: "progress", counts: { done: 1, total: 1 } });
   onEvent({
     step: "research_agenda",
     status: "done",

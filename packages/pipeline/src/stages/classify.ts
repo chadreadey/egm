@@ -41,6 +41,11 @@ export interface ClassifyStudiesParams {
    * Default 0.6. */
   confidenceThreshold?: number;
   cache?: ResultCache;
+  /** Called after EVERY batch completes — success, salvage, split-retry leaf, or quarantine —
+   * with `done` (records processed so far, not batches) and `total` (the count of studies sent
+   * for classification, i.e. `toClassify.length`). A split batch (413 -> halves) only reports at
+   * its terminal leaves, so `done` still advances smoothly up to `total`. */
+  onProgress?: (p: { done: number; total: number }) => void;
 }
 
 export interface ClassifyStudiesResult {
@@ -90,7 +95,9 @@ export async function classifyStudies(params: ClassifyStudiesParams): Promise<Cl
   const byId = new Map<string, Study>(studies.map((s) => [s.id, { ...s }]));
   const quarantined: QuarantinedBatch[] = [];
   const retriesRef = { count: 0 };
+  const doneRef = { count: 0 };
   const toClassify = studies.filter(needsClassification);
+  const total = toClassify.length;
   const batches = chunk(toClassify, batchSize);
 
   await mapWithConcurrency(batches, concurrency, async (batch) => {
@@ -105,6 +112,9 @@ export async function classifyStudies(params: ClassifyStudiesParams): Promise<Cl
       byId,
       quarantined,
       retriesRef,
+      doneRef,
+      total,
+      ...(params.onProgress ? { onProgress: params.onProgress } : {}),
     });
   });
 
@@ -160,6 +170,16 @@ interface ProcessBatchCtx {
   byId: Map<string, Study>;
   quarantined: QuarantinedBatch[];
   retriesRef: { count: number };
+  doneRef: { count: number };
+  total: number;
+  onProgress?: (p: { done: number; total: number }) => void;
+}
+
+/** Advances `ctx.doneRef` by `n` records and reports it via `onProgress`, if set. Called once per
+ * terminal (non-split) batch outcome — see processBatch. */
+function advance(ctx: ProcessBatchCtx, n: number): void {
+  ctx.doneRef.count += n;
+  ctx.onProgress?.({ done: ctx.doneRef.count, total: ctx.total });
 }
 
 /** Runs one batch through callStructured (via the result cache, when configured) and folds the
@@ -210,10 +230,12 @@ async function processBatch(batch: Study[], ctx: ProcessBatchCtx): Promise<void>
       applicableCodes,
       confidenceThreshold,
     );
+    advance(ctx, batch.length);
     return;
   }
 
   applyBatchResult(batch, byId, outcome, quarantined, taxonomy, applicableCodes, confidenceThreshold);
+  advance(ctx, batch.length);
 }
 
 function applyBatchResult(

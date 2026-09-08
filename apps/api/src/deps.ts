@@ -63,7 +63,9 @@ export function createRunPipelineDeps(taxonomy: Taxonomy = loadDefaultTaxonomy()
   const id = profileId ?? defaultProfileId(process.env);
   const { client, model, model_id, throughput } = createProfileClient(process.env, id);
   const http = createHttp();
-  const cache = createCache();
+  // EGM_CACHE_DIR overrides the retrieval cache location (default data/cache/, relative to cwd)
+  // — set to a path under the Railway volume (e.g. /data/cache) so the cache survives restarts.
+  const cache = createCache(process.env.EGM_CACHE_DIR ? { dir: process.env.EGM_CACHE_DIR } : {});
   const baseModelClient = createModelClient({ anthropic: client, model });
   // Pace the model layer itself to the profile's tokens-per-minute budget when it has one
   // (Groq's free tier does; claude/openai/custom don't) — see callStructured.ts's

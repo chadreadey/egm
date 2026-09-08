@@ -4,7 +4,12 @@
 // /api/runs accepts `drug` as sugar for `subjects:[drug]` for backward-compatible callers).
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { randomUUID } from "node:crypto";
+import fastifyStatic from "@fastify/static";
+import fastifyBasicAuth from "@fastify/basic-auth";
+import { randomUUID, timingSafeEqual } from "node:crypto";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import type { MapRunInput } from "@egm/shared";
 import { runPipeline, type PipelineEvent, type RunPipelineDeps } from "@egm/pipeline";
@@ -14,6 +19,23 @@ import { createRunPipelineDeps, hasAnthropicKey as hasAnthropicKeyDefault } from
 import { defaultProfileId, listProfiles, missingProviderEnvVar, type ProviderEnv } from "@egm/pipeline";
 
 const CONTEXT_MAX = 200;
+
+// apps/api/src -> apps/api (the api package root); EGM_WEB_DIST is resolved relative to it.
+const API_PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Constant-time string compare that also works for unequal lengths (crypto.timingSafeEqual
+ * throws on those) — used for basic-auth credential checks so failures don't leak length via
+ * timing. */
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) {
+    // Still do a same-cost compare against a same-length buffer to avoid a fast reject.
+    timingSafeEqual(bufA, bufA);
+    return false;
+  }
+  return timingSafeEqual(bufA, bufB);
+}
 
 const bodySchema = z
   .object({
@@ -80,6 +102,18 @@ export interface BuildAppOptions {
    * The default-profile check (no `provider` in the request body) still goes through
    * `hasAnthropicKey` above for backward compatibility with existing test seams. */
   providerEnv?: ProviderEnv;
+  /** Directory of the built web app to serve at `/`, with an SPA fallback to `index.html` for
+   * any non-`/api` GET that doesn't match a static file. Defaults to `EGM_WEB_DIST` (resolved
+   * against the api package root) or `../web/dist` when unset. Static serving is skipped
+   * entirely when the resolved directory doesn't exist (e.g. local `pnpm dev`, or api-only
+   * tests) — `/api/*` and `/health` are unaffected either way. Tests pass a fixture dir here. */
+  webDist?: string;
+  /** HTTP basic-auth credentials required on every route except `/health`. Both
+   * `EGM_BASIC_AUTH_USER` and `EGM_BASIC_AUTH_PASS` (read from `providerEnv`-independent
+   * `process.env` by default, or these overrides in tests) must be set to enable it — unset
+   * (the M1 default) leaves the app open, per docs/03-engineering/security-privacy.md. */
+  basicAuthUser?: string;
+  basicAuthPass?: string;
 }
 
 export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
@@ -123,6 +157,31 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
   const queue = createQueue(store, runPipelineFn);
 
   void app.register(cors, { origin: true });
+
+  // Optional whole-app basic auth (M1 single-user; security-privacy.md). `/health` stays open
+  // so Railway's healthcheck never needs credentials. Never log `authPass` — it's only ever
+  // compared, never written to app.log or a response.
+  const authUser = opts.basicAuthUser ?? process.env.EGM_BASIC_AUTH_USER;
+  const authPass = opts.basicAuthPass ?? process.env.EGM_BASIC_AUTH_PASS;
+  if (authUser && authPass) {
+    void app.register(fastifyBasicAuth, {
+      validate: async (username, password, _req, _reply, done) => {
+        if (!safeEqual(username, authUser) || !safeEqual(password, authPass)) {
+          done(new Error("unauthorized"));
+          return;
+        }
+        done();
+      },
+      authenticate: { realm: "Evidence Gap Mapper" },
+    });
+    app.addHook("onRequest", (request, reply, done) => {
+      if (request.url === "/health") {
+        done();
+        return;
+      }
+      app.basicAuth(request, reply, done);
+    });
+  }
 
   app.get("/health", async () => ({ ok: true }));
 
@@ -256,6 +315,21 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
     const row = store.insertFeedback(id, feedbackInput, createdAt);
     return reply.code(201).send(row);
   });
+
+  // Static web app + SPA fallback. Skipped entirely when the dist dir doesn't exist (local
+  // `pnpm dev`, or api-only tests never pass a fixture) — `/api/*` and `/health` are registered
+  // above regardless and always win, since @fastify/static's wildcard route only catches
+  // requests no earlier route matched.
+  const webDistDir = opts.webDist ?? path.resolve(API_PACKAGE_ROOT, process.env.EGM_WEB_DIST ?? "../web/dist");
+  if (existsSync(webDistDir)) {
+    void app.register(fastifyStatic, { root: webDistDir });
+    app.setNotFoundHandler((request, reply) => {
+      if (request.method !== "GET" || request.url.startsWith("/api")) {
+        return reply.code(404).send({ error: { message: "not found" } });
+      }
+      return reply.sendFile("index.html", webDistDir);
+    });
+  }
 
   return app;
 }

@@ -35,7 +35,10 @@ export function deriveTrackerSteps(events: readonly PipelineEvent[]): PipelineSt
     let state: StepState = "queued";
     if (last?.status === "done") state = "done";
     else if (last?.status === "failed") state = "failed";
-    else if (last?.status === "started") state = "active";
+    // A "progress" event (see @egm/pipeline's PipelineEvent) is always sandwiched between a
+    // step's "started" and "done"/"failed" — treat it the same as "started" so a step mid-batch
+    // still reads (and pulses) as active, not queued.
+    else if (last?.status === "started" || last?.status === "progress") state = "active";
 
     const doneEvent = [...stepEvents].reverse().find((e) => e.status === "done");
     const count = countFor(doneEvent ?? last);

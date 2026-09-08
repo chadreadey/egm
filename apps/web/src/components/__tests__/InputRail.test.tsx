@@ -44,6 +44,25 @@ describe("InputRail — Model select", () => {
     expect(screen.getByText(/recorded in the run's provenance/i)).toBeInTheDocument();
   });
 
+  it("preselects whatever GET /api/providers reports as default (openai, per the current server default)", async () => {
+    const OPENAI_DEFAULT_BODY = {
+      default: "openai",
+      profiles: [
+        { id: "claude", label: "Claude", model: "claude-sonnet-4-5-20250929", available: false, missing: "ANTHROPIC_API_KEY" },
+        { id: "openai", label: "OpenAI", model: "gpt-4.1-mini", available: true },
+      ],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(200, OPENAI_DEFAULT_BODY)),
+    );
+
+    render(<InputRail onSubmit={() => {}} disabled={false} />);
+
+    const select = (await screen.findByLabelText(/model/i)) as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe("openai"));
+  });
+
   it("submits with the selected provider id", async () => {
     vi.stubGlobal(
       "fetch",

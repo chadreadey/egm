@@ -22,17 +22,23 @@ describe("providerLabelFor", () => {
 });
 
 describe("listProfiles", () => {
-  it("lists kimi-groq, claude, openai (never custom) when no env is set — all unavailable", () => {
+  it("lists claude, openai (never groq, never custom) when no env is set — all unavailable", () => {
     const profiles = listProfiles({});
-    expect(profiles.map((p) => p.id)).toEqual(["groq", "claude", "openai"]);
+    expect(profiles.map((p) => p.id)).toEqual(["claude", "openai"]);
     for (const p of profiles) {
       expect(p.available).toBe(false);
       expect(typeof p.missing).toBe("string");
     }
   });
 
+  it("includes groq only when EGM_ENABLE_GROQ=1 is set (its free tier is far too slow for a default)", () => {
+    expect(listProfiles({ GROQ_API_KEY: "k" }).some((p) => p.id === "groq")).toBe(false);
+    const withGroq = listProfiles({ GROQ_API_KEY: "k", EGM_ENABLE_GROQ: "1" });
+    expect(withGroq.map((p) => p.id)).toEqual(["groq", "claude", "openai"]);
+  });
+
   it("marks a profile available once its key env var is set, without ever including the key value", () => {
-    const env: ProviderEnv = { GROQ_API_KEY: "gsk_super_secret_value" };
+    const env: ProviderEnv = { GROQ_API_KEY: "gsk_super_secret_value", EGM_ENABLE_GROQ: "1" };
     const profiles = listProfiles(env);
     const kimi = profiles.find((p) => p.id === "groq");
     expect(kimi?.available).toBe(true);
@@ -44,7 +50,11 @@ describe("listProfiles", () => {
   });
 
   it("reports each profile's resolved model and default model overrides", () => {
-    const profiles = listProfiles({ EGM_ANTHROPIC_MODEL: "claude-opus-4-1", EGM_OPENAI_MODEL: "gpt-4.1" });
+    const profiles = listProfiles({
+      EGM_ANTHROPIC_MODEL: "claude-opus-4-1",
+      EGM_OPENAI_MODEL: "gpt-4.1",
+      EGM_ENABLE_GROQ: "1",
+    });
     expect(profiles.find((p) => p.id === "groq")?.model).toBe("openai/gpt-oss-120b");
     expect(profiles.find((p) => p.id === "claude")?.model).toBe("claude-opus-4-1");
     expect(profiles.find((p) => p.id === "openai")?.model).toBe("gpt-4.1");
@@ -62,8 +72,8 @@ describe("listProfiles", () => {
 });
 
 describe("defaultProfileId", () => {
-  it("defaults to kimi-groq when nothing is set", () => {
-    expect(defaultProfileId({})).toBe("groq");
+  it("defaults to openai when nothing is set (groq's free tier was far too slow)", () => {
+    expect(defaultProfileId({})).toBe("openai");
   });
 
   it("honors EGM_DEFAULT_PROVIDER when it names a known profile", () => {
@@ -71,10 +81,15 @@ describe("defaultProfileId", () => {
     expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "openai" })).toBe("openai");
   });
 
-  it("falls back to kimi-groq when EGM_DEFAULT_PROVIDER names an unknown or unavailable-shaped profile", () => {
-    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "made-up" })).toBe("groq");
+  it("does not honor EGM_DEFAULT_PROVIDER=groq unless EGM_ENABLE_GROQ=1 is also set", () => {
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "groq" })).toBe("openai");
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "groq", EGM_ENABLE_GROQ: "1" })).toBe("groq");
+  });
+
+  it("falls back to openai when EGM_DEFAULT_PROVIDER names an unknown or unavailable-shaped profile", () => {
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "made-up" })).toBe("openai");
     // "custom" is unknown without EGM_MODEL_BASE_URL set.
-    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "custom" })).toBe("groq");
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "custom" })).toBe("openai");
   });
 
   it("honors EGM_DEFAULT_PROVIDER=custom once EGM_MODEL_BASE_URL is set", () => {
@@ -88,16 +103,25 @@ describe("defaultProfileId", () => {
     ).toBe("custom");
   });
 
+  it("the legacy EGM_PROVIDER=kimi-groq alias also needs EGM_ENABLE_GROQ=1 to resolve", () => {
+    expect(defaultProfileId({ EGM_PROVIDER: "kimi-groq" })).toBe("openai");
+    expect(defaultProfileId({ EGM_PROVIDER: "kimi-groq", EGM_ENABLE_GROQ: "1" })).toBe("groq");
+  });
+
   it("EGM_DEFAULT_PROVIDER takes priority over the legacy EGM_PROVIDER alias", () => {
     expect(defaultProfileId({ EGM_PROVIDER: "anthropic", EGM_DEFAULT_PROVIDER: "openai" })).toBe("openai");
   });
 });
 
 describe("createProfileClient", () => {
-  it("kimi-groq: openai-compatible client, model_id prefixed with the profile id", () => {
-    const { client, model_id } = createProfileClient({ GROQ_API_KEY: "fake" }, "groq");
+  it("kimi-groq: openai-compatible client, model_id prefixed with the profile id (requires EGM_ENABLE_GROQ=1)", () => {
+    const { client, model_id } = createProfileClient({ GROQ_API_KEY: "fake", EGM_ENABLE_GROQ: "1" }, "groq");
     expect(model_id).toBe("groq/openai/gpt-oss-120b");
     expect(typeof client.messages.create).toBe("function");
+  });
+
+  it("throws for 'groq' when EGM_ENABLE_GROQ is unset (unknown profile in this env)", () => {
+    expect(() => createProfileClient({ GROQ_API_KEY: "fake" }, "groq")).toThrow(/groq/);
   });
 
   it("claude: anthropic client, bare model_id, default model when EGM_ANTHROPIC_MODEL unset", () => {
@@ -132,20 +156,27 @@ describe("createProfileClient", () => {
   });
 
   it("throws naming the missing key env var for each profile", () => {
-    expect(() => createProfileClient({}, "groq")).toThrow(/GROQ_API_KEY/);
+    expect(() => createProfileClient({ EGM_ENABLE_GROQ: "1" }, "groq")).toThrow(/GROQ_API_KEY/);
     expect(() => createProfileClient({}, "claude")).toThrow(/ANTHROPIC_API_KEY/);
     expect(() => createProfileClient({}, "openai")).toThrow(/OPENAI_API_KEY/);
   });
 
-  it("throws naming unknown profile ids, listing the valid ones", () => {
+  it("throws naming unknown profile ids, listing the valid ones known in this env", () => {
     expect(() => createProfileClient({}, "made-up")).toThrow(/made-up/);
     try {
       createProfileClient({}, "made-up");
       expect.unreachable();
     } catch (err) {
-      expect((err as Error).message).toContain("groq");
+      // groq is not "known" without EGM_ENABLE_GROQ=1, so it's not offered as a valid id here.
+      expect((err as Error).message).not.toContain("groq");
       expect((err as Error).message).toContain("claude");
       expect((err as Error).message).toContain("openai");
+    }
+    try {
+      createProfileClient({ EGM_ENABLE_GROQ: "1" }, "made-up");
+      expect.unreachable();
+    } catch (err) {
+      expect((err as Error).message).toContain("groq");
     }
   });
 
@@ -156,7 +187,7 @@ describe("createProfileClient", () => {
 
 describe("createProfileClient — throughput", () => {
   it("groq: batch_size 4, concurrency 1, tokens_per_minute 8000", () => {
-    const { throughput } = createProfileClient({ GROQ_API_KEY: "fake" }, "groq");
+    const { throughput } = createProfileClient({ GROQ_API_KEY: "fake", EGM_ENABLE_GROQ: "1" }, "groq");
     expect(throughput).toEqual({ batch_size: 4, concurrency: 1, tokens_per_minute: 8000 });
   });
 
@@ -181,7 +212,7 @@ describe("createProfileClient — throughput", () => {
 
   it("EGM_BATCH_SIZE / EGM_CONCURRENCY override any profile's defaults, tokens_per_minute untouched", () => {
     const { throughput } = createProfileClient(
-      { GROQ_API_KEY: "fake", EGM_BATCH_SIZE: "9", EGM_CONCURRENCY: "3" },
+      { GROQ_API_KEY: "fake", EGM_ENABLE_GROQ: "1", EGM_BATCH_SIZE: "9", EGM_CONCURRENCY: "3" },
       "groq",
     );
     expect(throughput).toEqual({ batch_size: 9, concurrency: 3, tokens_per_minute: 8000 });
@@ -197,14 +228,20 @@ describe("createProfileClient — throughput", () => {
 });
 
 describe("missingProviderEnvVar", () => {
-  it("names the key env var missing for the default profile (kimi-groq) when nothing is set", () => {
-    expect(missingProviderEnvVar({})).toBe("GROQ_API_KEY");
-    expect(missingProviderEnvVar({ GROQ_API_KEY: "k" })).toBeNull();
+  it("names the key env var missing for the default profile (openai) when nothing is set", () => {
+    expect(missingProviderEnvVar({})).toBe("OPENAI_API_KEY");
+    expect(missingProviderEnvVar({ OPENAI_API_KEY: "k" })).toBeNull();
   });
 
   it("checks the requested profile id, not just the default", () => {
     expect(missingProviderEnvVar({}, "claude")).toBe("ANTHROPIC_API_KEY");
     expect(missingProviderEnvVar({ ANTHROPIC_API_KEY: "k" }, "claude")).toBeNull();
+  });
+
+  it("checks groq only when EGM_ENABLE_GROQ=1 is set; otherwise it's an unknown profile (null)", () => {
+    expect(missingProviderEnvVar({}, "groq")).toBeNull();
+    expect(missingProviderEnvVar({ EGM_ENABLE_GROQ: "1" }, "groq")).toBe("GROQ_API_KEY");
+    expect(missingProviderEnvVar({ EGM_ENABLE_GROQ: "1", GROQ_API_KEY: "k" }, "groq")).toBeNull();
   });
 
   it("checks custom's three vars in order: key, then base URL awareness, then model", () => {
@@ -220,10 +257,10 @@ describe("missingProviderEnvVar", () => {
 });
 
 describe("createProviderClient (compatibility wrapper)", () => {
-  it("defaults to kimi-groq when nothing is set", () => {
-    expect(() => createProviderClient({})).toThrow(/GROQ_API_KEY/);
-    const { model_id } = createProviderClient({ GROQ_API_KEY: "fake" });
-    expect(model_id).toBe("groq/openai/gpt-oss-120b");
+  it("defaults to openai when nothing is set", () => {
+    expect(() => createProviderClient({})).toThrow(/OPENAI_API_KEY/);
+    const { model_id } = createProviderClient({ OPENAI_API_KEY: "fake" });
+    expect(model_id).toBe("openai/gpt-4.1-mini");
   });
 
   it("resolves the legacy EGM_PROVIDER=anthropic alias to the claude profile", () => {
