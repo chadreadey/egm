@@ -60,7 +60,9 @@ COPY --from=build /repo/apps/web/package.json apps/web/package.json
 
 RUN groupadd --system --gid 1001 egm && useradd --system --uid 1001 --gid egm egm \
   && mkdir -p /data /data/cache && chown -R egm:egm /repo /data
-USER egm
+# Ownership of the volume mount is fixed at runtime by the entrypoint, which then drops to `egm`.
+COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
 
 EXPOSE 3001
 ENV PORT=3001
