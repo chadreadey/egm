@@ -129,3 +129,34 @@ describe("optional basic auth", () => {
     expect(res.statusCode).toBe(200);
   });
 });
+
+describe("basic auth does not corrupt large static assets (double-handler regression)", () => {
+  it("serves a 300 KiB asset byte-exact behind basic auth, twice", async () => {
+    const { mkdtemp, writeFile, mkdir, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { createHash } = await import("node:crypto");
+    const dir = await mkdtemp(join(tmpdir(), "egm-dist-"));
+    try {
+      await mkdir(join(dir, "assets"));
+      // Deterministic pseudo-random content well past the 64 KiB stream chunk boundary.
+      let seed = 42; const buf = Buffer.alloc(300 * 1024);
+      for (let i = 0; i < buf.length; i++) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; buf[i] = 32 + (seed % 90); }
+      await writeFile(join(dir, "assets", "big.js"), buf);
+      await writeFile(join(dir, "index.html"), "<!doctype html><script src=/assets/big.js></script>");
+      const app = await buildApp({
+        store: createStore(join(dir, "egm.db")), runPipelineFn: async () => { throw new Error("unused"); },
+        hasAnthropicKey: () => true, webDist: dir, basicAuthUser: "test", basicAuthPass: "test",
+      });
+      const auth = "Basic " + Buffer.from("test:test").toString("base64");
+      const want = createHash("md5").update(buf).digest("hex");
+      for (let n = 0; n < 2; n++) {
+        const res = await app.inject({ method: "GET", url: "/assets/big.js", headers: { authorization: auth } });
+        expect(res.statusCode).toBe(200);
+        expect(res.rawPayload.length).toBe(buf.length);
+        expect(createHash("md5").update(res.rawPayload).digest("hex")).toBe(want);
+      }
+      await app.close();
+    } finally { await rm(dir, { recursive: true, force: true }); }
+  });
+});

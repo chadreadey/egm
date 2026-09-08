@@ -165,12 +165,14 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
   const authPass = opts.basicAuthPass ?? process.env.EGM_BASIC_AUTH_PASS;
   if (authUser && authPass) {
     void app.register(fastifyBasicAuth, {
-      validate: async (username, password, _req, _reply, done) => {
+      // Promise-style ONLY. Declaring this `async` *and* calling `done` makes the plugin
+      // resolve twice, the onRequest hook completes twice, the handler runs twice, and two
+      // file streams interleave into one response — every asset over 64 KiB arrived scrambled
+      // on the first deploy (SyntaxError: Unexpected token 'var', blank page behind the login).
+      validate: async (username, password) => {
         if (!safeEqual(username, authUser) || !safeEqual(password, authPass)) {
-          done(new Error("unauthorized"));
-          return;
+          throw new Error("unauthorized");
         }
-        done();
       },
       authenticate: { realm: "Evidence Gap Mapper" },
     });
