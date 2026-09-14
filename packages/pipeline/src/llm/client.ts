@@ -30,12 +30,25 @@ export interface ModelClientConfig {
   apiKey?: string;
 }
 
+/** How much hidden reasoning an OpenAI reasoning model (gpt-5 family, o-series) may spend on
+ * a call. Anthropic models ignore it (extended thinking is off unless asked for). Carried on
+ * the request params under a symbol key, non-enumerable: JSON.stringify drops it, so the real
+ * Anthropic SDK never serialises it, and only the OpenAI-compatible adapter reads it. */
+export type ReasoningEffort = "minimal" | "low" | "medium" | "high";
+export const REASONING_EFFORT = Symbol.for("egm.reasoningEffort");
+export function reasoningEffortOf(params: object): ReasoningEffort | undefined {
+  return (params as Record<symbol, unknown>)[REASONING_EFFORT] as ReasoningEffort | undefined;
+}
+
 export interface SendParams {
   /** Stable system prefix (e.g. taxonomy block + task instructions). Cached across calls. */
   system: string;
   user: string;
   temperature?: number;
   maxTokens: number;
+  /** Reasoning budget hint for reasoning models. Lookup-style stages (screen, classify) ask
+   * for "minimal"; unset leaves the provider default. */
+  effort?: ReasoningEffort;
 }
 
 export interface ModelClient {
@@ -51,8 +64,8 @@ export function createModelClient(config: ModelClientConfig): ModelClient {
   return {
     model: config.model,
     cacheDir: config.cacheDir,
-    async send({ system, user, temperature = 0, maxTokens }: SendParams): Promise<Anthropic.Message> {
-      return anthropic.messages.create({
+    async send({ system, user, temperature = 0, maxTokens, effort }: SendParams): Promise<Anthropic.Message> {
+      const params: Anthropic.MessageCreateParamsNonStreaming = {
         model: config.model,
         max_tokens: maxTokens,
         temperature,
@@ -64,7 +77,11 @@ export function createModelClient(config: ModelClientConfig): ModelClient {
           },
         ],
         messages: [{ role: "user", content: user }],
-      });
+      };
+      if (effort !== undefined) {
+        Object.defineProperty(params, REASONING_EFFORT, { value: effort, enumerable: false });
+      }
+      return anthropic.messages.create(params);
     },
   };
 }

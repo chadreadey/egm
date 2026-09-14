@@ -19,7 +19,7 @@ import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
 import type { ErrorClass } from "@egm/shared";
-import type { ModelClient, SendParams } from "./client.js";
+import type { ModelClient, ReasoningEffort, SendParams } from "./client.js";
 import { isProviderErrorShape, type InternalErrorClass } from "./providerError.js";
 
 export interface CallStructuredParams<T> {
@@ -31,6 +31,8 @@ export interface CallStructuredParams<T> {
   user: string;
   temperature?: number;
   maxTokens: number;
+  /** Reasoning budget hint passed through to the model client (see client.ts). */
+  effort?: ReasoningEffort;
   /** Last-resort recovery for a max_tokens truncation. Returns a partial value, or null if the
    * text is unsalvageable (in which case the call is reported as a parse_error). */
   salvage?: (text: string) => Partial<T> | null;
@@ -254,10 +256,15 @@ async function attempt<T>(
   user: string,
   temperature: number | undefined,
   maxTokens: number,
+  effort: ReasoningEffort | undefined,
   salvage: ((text: string) => Partial<T> | null) | undefined,
   retry: RetryConfig,
 ): Promise<AttemptOutcome<T>> {
-  const sent = await sendWithRetry(client, { system, user, temperature: temperature ?? 0, maxTokens }, retry);
+  const sent = await sendWithRetry(
+    client,
+    { system, user, temperature: temperature ?? 0, maxTokens, ...(effort !== undefined ? { effort } : {}) },
+    retry,
+  );
 
   if (!sent.ok) {
     return {
@@ -316,7 +323,7 @@ async function attempt<T>(
 }
 
 export async function callStructured<T>(params: CallStructuredParams<T>): Promise<StructuredResult<T>> {
-  const { client, schema, system, user, temperature, maxTokens, salvage } = params;
+  const { client, schema, system, user, temperature, maxTokens, effort, salvage } = params;
   const hash = promptHash(system, user);
   const retry: RetryConfig = {
     maxRetries: params.maxRetries ?? DEFAULT_MAX_RETRIES,
@@ -324,7 +331,7 @@ export async function callStructured<T>(params: CallStructuredParams<T>): Promis
     random: params.random ?? defaultRandom,
   };
 
-  const first = await attempt(client, schema, system, user, temperature, maxTokens, salvage, retry);
+  const first = await attempt(client, schema, system, user, temperature, maxTokens, effort, salvage, retry);
 
   if (first.kind === "success") {
     return { ok: true, value: first.value as T, prompt_hash: hash, raw: first.raw, retries: first.retries };
@@ -355,7 +362,7 @@ export async function callStructured<T>(params: CallStructuredParams<T>): Promis
   // parse_error or validation_error on the first attempt: re-ask exactly once with the
   // validator error appended to the user turn (reliability rule 5).
   const reaskUser = `${user}\n\nYour previous response was invalid (${first.errorMessage}). Return corrected, complete, valid JSON only — no other text.`;
-  const second = await attempt(client, schema, system, reaskUser, temperature, maxTokens, salvage, retry);
+  const second = await attempt(client, schema, system, reaskUser, temperature, maxTokens, effort, salvage, retry);
   const totalRetries = first.retries + second.retries;
 
   if (second.kind === "success") {

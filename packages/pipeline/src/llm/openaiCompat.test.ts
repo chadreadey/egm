@@ -307,7 +307,8 @@ describe("OpenAI parameter compatibility (gpt-5 family, o-series, unfamiliar hos
     await client.send({ system: "s", user: "u", maxTokens: 512 });
     expect(calls).toHaveLength(1);
     const body = JSON.parse(String(calls[0]!.init.body)) as Record<string, unknown>;
-    expect(body.max_completion_tokens).toBe(512);
+    // No effort requested, so the cap carries the medium (provider-default) reasoning allowance.
+    expect(body.max_completion_tokens).toBe(512 + 8192);
     expect(body).not.toHaveProperty("max_tokens");
     expect(body).not.toHaveProperty("temperature");
   });
@@ -365,5 +366,59 @@ describe("OpenAI parameter compatibility (gpt-5 family, o-series, unfamiliar hos
       anthropic.messages.create({ model: "nope", max_tokens: 10, messages: [{ role: "user", content: "hi" }] } as never),
     ).rejects.toMatchObject({ class: "config", status: 400 });
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("reasoning effort and allowance for OpenAI reasoning models", () => {
+  const ok = () => jsonResponse(200, { choices: [{ message: { content: "{}" }, finish_reason: "stop" }] });
+  const openaiClient = (fetchImpl: typeof fetch, model: string) =>
+    createModelClient({ anthropic: createOpenAICompatClient({ baseURL: "https://api.openai.com/v1", apiKey: "k", fetch: fetchImpl }), model });
+  const body = (calls: FakeFetchCall[], i: number) => JSON.parse(String(calls[i]!.init.body)) as Record<string, unknown>;
+
+  it("gpt-5 with effort minimal sends reasoning_effort minimal and a 2048-token allowance on the cap", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    await openaiClient(fakeF, "gpt-5").send({ system: "s", user: "u", maxTokens: 1512, effort: "minimal" });
+    expect(body(calls, 0).reasoning_effort).toBe("minimal");
+    expect(body(calls, 0).max_completion_tokens).toBe(1512 + 2048);
+  });
+
+  it("the o-series has no minimal tier, so minimal maps to low", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    await openaiClient(fakeF, "o3").send({ system: "s", user: "u", maxTokens: 100, effort: "minimal" });
+    expect(body(calls, 0).reasoning_effort).toBe("low");
+  });
+
+  it("without an effort the provider default applies and the allowance covers medium reasoning", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    await openaiClient(fakeF, "gpt-5").send({ system: "s", user: "u", maxTokens: 1512 });
+    expect(body(calls, 0)).not.toHaveProperty("reasoning_effort");
+    expect(body(calls, 0).max_completion_tokens).toBe(1512 + 8192);
+  });
+
+  it("non-reasoning OpenAI models get neither reasoning_effort nor an allowance", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    await openaiClient(fakeF, "gpt-4.1").send({ system: "s", user: "u", maxTokens: 1512, effort: "minimal" });
+    expect(body(calls, 0)).not.toHaveProperty("reasoning_effort");
+    expect(body(calls, 0).max_completion_tokens).toBe(1512);
+  });
+
+  it("effort never reaches a non-OpenAI host", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    const anthropic = createOpenAICompatClient({ baseURL: "https://api.groq.com/openai/v1", apiKey: "k", fetch: fakeF });
+    await createModelClient({ anthropic, model: "m" }).send({ system: "s", user: "u", maxTokens: 1512, effort: "minimal" });
+    expect(body(calls, 0)).not.toHaveProperty("reasoning_effort");
+    expect(body(calls, 0).max_tokens).toBe(1512);
+  });
+
+  it("a 400 naming reasoning_effort is retried once without it", async () => {
+    const { fetch: fakeF, calls } = fakeFetch((call) => {
+      const b = JSON.parse(String(call.init.body)) as Record<string, unknown>;
+      return "reasoning_effort" in b
+        ? new Response(JSON.stringify({ error: { message: "Unsupported parameter: 'reasoning_effort' is not supported with this model.", type: "invalid_request_error", param: "reasoning_effort", code: "unsupported_parameter" } }), { status: 400 })
+        : ok();
+    });
+    await openaiClient(fakeF, "gpt-5-chat-latest").send({ system: "s", user: "u", maxTokens: 100, effort: "minimal" });
+    expect(calls).toHaveLength(2);
+    expect(body(calls, 1)).not.toHaveProperty("reasoning_effort");
   });
 });

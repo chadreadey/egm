@@ -139,6 +139,9 @@ async function callAndDecide(
     system: SYSTEM,
     user,
     maxTokens,
+    // A per-record lookup, not a deliberation: hidden reasoning here adds cost and latency
+    // without accuracy we can measure (egm-docs ADR-020). Reasoning models get "minimal".
+    effort: "minimal",
     salvage: (text) => {
       const items = salvageJsonArray(text, "classifications");
       return items.length === 0 ? null : ({ classifications: items } as never);

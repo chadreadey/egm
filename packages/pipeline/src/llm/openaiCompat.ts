@@ -12,7 +12,7 @@
 // plain strings before the request body is built, never copied through.
 
 import type Anthropic from "@anthropic-ai/sdk";
-import type { AnthropicMessagesClient } from "./client.js";
+import { reasoningEffortOf, type AnthropicMessagesClient, type ReasoningEffort } from "./client.js";
 import { ProviderApiError } from "./providerError.js";
 
 export interface OpenAICompatClientConfig {
@@ -95,6 +95,20 @@ function toAnthropicMessage(json: unknown, requestedModel: string): Anthropic.Me
 interface RequestShape {
   maxTokensParam: "max_tokens" | "max_completion_tokens";
   sendTemperature: boolean;
+  /** An OpenAI reasoning model: hidden reasoning tokens count against the output cap. */
+  reasoning: boolean;
+  sendEffort: boolean;
+}
+
+/** OpenAI counts a reasoning model's hidden thinking against `max_completion_tokens`, while the
+ * pipeline stages budget only the visible JSON (reliability rule 1). Without headroom the model
+ * spends the whole budget thinking and returns nothing to salvage. Sized by requested effort;
+ * "medium" is OpenAI's default when the caller does not ask. */
+const REASONING_ALLOWANCE: Record<ReasoningEffort, number> = { minimal: 2048, low: 4096, medium: 8192, high: 16384 };
+
+/** gpt-5 family accepts minimal|low|medium|high; the o-series has no "minimal" tier. */
+function effortFor(model: string, effort: ReasoningEffort): ReasoningEffort {
+  return effort === "minimal" && /^o\d/i.test(model) ? "low" : effort;
 }
 
 /** api.openai.com renamed the output cap to `max_completion_tokens`, and its reasoning models
@@ -105,7 +119,7 @@ interface RequestShape {
 function initialRequestShape(baseURL: string, model: string): RequestShape {
   const openai = hostOf(baseURL) === "api.openai.com";
   const reasoning = openai && /^(gpt-5|o\d)/i.test(model);
-  return { maxTokensParam: openai ? "max_completion_tokens" : "max_tokens", sendTemperature: !reasoning };
+  return { maxTokensParam: openai ? "max_completion_tokens" : "max_tokens", sendTemperature: !reasoning, reasoning, sendEffort: true };
 }
 
 /** Reads an OpenAI-style 400 body (`error.param`, or the parameter quoted in `error.message`)
@@ -117,7 +131,7 @@ function parameterFix(bodyText: string, shape: RequestShape): Partial<RequestSha
     const parsed = JSON.parse(bodyText) as { error?: { param?: string | null; message?: string } };
     param = parsed.error?.param ?? "";
     if (!param && parsed.error?.message) {
-      const quoted = /'(max_tokens|max_completion_tokens|temperature)'/.exec(parsed.error.message);
+      const quoted = /'(max_tokens|max_completion_tokens|temperature|reasoning_effort)'/.exec(parsed.error.message);
       if (quoted) param = quoted[1]!;
     }
   } catch {
@@ -126,6 +140,7 @@ function parameterFix(bodyText: string, shape: RequestShape): Partial<RequestSha
   if (param === "max_tokens" && shape.maxTokensParam === "max_tokens") return { maxTokensParam: "max_completion_tokens" };
   if (param === "max_completion_tokens" && shape.maxTokensParam === "max_completion_tokens") return { maxTokensParam: "max_tokens" };
   if (param === "temperature" && shape.sendTemperature) return { sendTemperature: false };
+  if (param === "reasoning_effort" && shape.sendEffort) return { sendEffort: false };
   return null;
 }
 
@@ -152,6 +167,7 @@ export function createOpenAICompatClient(config: OpenAICompatClientConfig): Anth
         // (a 400 naming the parameter). Start from what is known, apply one adjustment per
         // complaint and retry, so an unfamiliar OpenAI-compatible host still works.
         const shape = initialRequestShape(baseURL, params.model);
+        const effort = reasoningEffortOf(params);
         let adjustments = 0;
 
         for (;;) {
@@ -161,10 +177,13 @@ export function createOpenAICompatClient(config: OpenAICompatClientConfig): Anth
               { role: "system", content: systemText },
               { role: "user", content: userText },
             ],
-            [shape.maxTokensParam]: params.max_tokens,
+            [shape.maxTokensParam]: params.max_tokens + (shape.reasoning ? REASONING_ALLOWANCE[effort ?? "medium"] : 0),
           };
           if (shape.sendTemperature && params.temperature !== undefined) {
             requestBody.temperature = params.temperature;
+          }
+          if (shape.reasoning && shape.sendEffort && effort !== undefined) {
+            requestBody.reasoning_effort = effortFor(params.model, effort);
           }
 
           const controller = new AbortController();

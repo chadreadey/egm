@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createModelClient } from "./client.js";
 import { createFakeAnthropicClient } from "./testUtils.js";
+import { reasoningEffortOf } from "./client.js";
 
 describe("createModelClient", () => {
   it("never touches the real network — uses the injected fake", async () => {
@@ -35,5 +36,18 @@ describe("createModelClient", () => {
     expect(fake.calls[0]!.model).toBe("claude-test-1");
     expect(fake.calls[0]!.max_tokens).toBe(321);
     expect(fake.calls[0]!.temperature).toBe(0.5);
+  });
+});
+
+describe("reasoning effort on send params", () => {
+  it("rides on a non-enumerable symbol key: readable by an adapter, invisible to JSON and spreads", async () => {
+    const fake = createFakeAnthropicClient([{ text: "{}" }]);
+    const client = createModelClient({ anthropic: fake, model: "m" });
+    await client.send({ system: "s", user: "u", maxTokens: 10, effort: "minimal" });
+    const sent = fake.calls[0]!;
+    expect(reasoningEffortOf(sent)).toBe("minimal");
+    expect(JSON.stringify(sent)).not.toContain("minimal");
+    expect(Object.keys(sent)).not.toContain("effort");
+    expect(reasoningEffortOf({ ...sent })).toBeUndefined();
   });
 });
