@@ -280,7 +280,90 @@ describe("quota exhaustion is not a rate limit", () => {
       new Response(JSON.stringify({ error: { message: "You have no credits remaining. Add credits to continue.", type: "insufficient_quota", code: "insufficient_quota" } }), { status: 429 })) as unknown as typeof fetch;
     const client = createOpenAICompatClient({ baseURL: "https://example.test/v1", apiKey: "k", fetch: fetchImpl });
     await expect(client.messages.create({ model: "m", max_tokens: 10, messages: [{ role: "user", content: "hi" }] } as never))
-      .rejects.toMatchObject({ class: "config", status: 429 });
+      .rejects.toMatchObject({
+        class: "config",
+        status: 429,
+        // Names the account that needs topping up (by endpoint host) and the fix — the UI
+        // shows this message verbatim, so it must not read like a missing env var.
+        message: expect.stringMatching(/example\.test account .*no credits.*add prepaid credits or enable billing/),
+      });
   });
 });
 
+
+describe("OpenAI parameter compatibility (gpt-5 family, o-series, unfamiliar hosts)", () => {
+  const ok = () =>
+    jsonResponse(200, { choices: [{ message: { content: "{}" }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+  const paramError = (param: string, message: string) =>
+    new Response(JSON.stringify({ error: { message, type: "invalid_request_error", param, code: "unsupported_parameter" } }), {
+      status: 400,
+      headers: { "content-type": "application/json" },
+    });
+
+  it("sends max_completion_tokens and no temperature to api.openai.com for a reasoning model", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    const anthropic = createOpenAICompatClient({ baseURL: "https://api.openai.com/v1", apiKey: "k", fetch: fakeF });
+    const client = createModelClient({ anthropic, model: "gpt-5" });
+    await client.send({ system: "s", user: "u", maxTokens: 512 });
+    expect(calls).toHaveLength(1);
+    const body = JSON.parse(String(calls[0]!.init.body)) as Record<string, unknown>;
+    expect(body.max_completion_tokens).toBe(512);
+    expect(body).not.toHaveProperty("max_tokens");
+    expect(body).not.toHaveProperty("temperature");
+  });
+
+  it("keeps temperature for a non-reasoning OpenAI model but still uses max_completion_tokens", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(ok);
+    const anthropic = createOpenAICompatClient({ baseURL: "https://api.openai.com/v1", apiKey: "k", fetch: fakeF });
+    const client = createModelClient({ anthropic, model: "gpt-4.1" });
+    await client.send({ system: "s", user: "u", maxTokens: 64, temperature: 0 });
+    const body = JSON.parse(String(calls[0]!.init.body)) as Record<string, unknown>;
+    expect(body.max_completion_tokens).toBe(64);
+    expect(body.temperature).toBe(0);
+  });
+
+  it("retries once with max_completion_tokens when an unfamiliar host rejects max_tokens", async () => {
+    const { fetch: fakeF, calls } = fakeFetch((call) => {
+      const body = JSON.parse(String(call.init.body)) as Record<string, unknown>;
+      return "max_tokens" in body
+        ? paramError("max_tokens", "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.")
+        : ok();
+    });
+    const anthropic = createOpenAICompatClient({ baseURL: "https://gateway.example/v1", apiKey: "k", fetch: fakeF });
+    const client = createModelClient({ anthropic, model: "gpt-5-mini" });
+    await client.send({ system: "s", user: "u", maxTokens: 32 });
+    expect(calls).toHaveLength(2);
+    const second = JSON.parse(String(calls[1]!.init.body)) as Record<string, unknown>;
+    expect(second.max_completion_tokens).toBe(32);
+    expect(second).not.toHaveProperty("max_tokens");
+  });
+
+  it("retries once without temperature when the model only supports the default", async () => {
+    const { fetch: fakeF, calls } = fakeFetch((call) => {
+      const body = JSON.parse(String(call.init.body)) as Record<string, unknown>;
+      return "temperature" in body
+        ? paramError("temperature", "Unsupported value: 'temperature' does not support 0 with this model. Only the default (1) value is supported.")
+        : ok();
+    });
+    const anthropic = createOpenAICompatClient({ baseURL: "https://gateway.example/v1", apiKey: "k", fetch: fakeF });
+    const client = createModelClient({ anthropic, model: "some-reasoning-model" });
+    await client.send({ system: "s", user: "u", maxTokens: 32, temperature: 0 });
+    expect(calls).toHaveLength(2);
+    expect(JSON.parse(String(calls[1]!.init.body))).not.toHaveProperty("temperature");
+  });
+
+  it("does not retry a 400 that is not about a parameter it controls; it stays class config", async () => {
+    const { fetch: fakeF, calls } = fakeFetch(
+      () =>
+        new Response(
+          JSON.stringify({ error: { message: "The model `nope` does not exist", type: "invalid_request_error", param: null, code: "model_not_found" } }),
+          { status: 400 },
+        ),
+    );
+    const anthropic = createOpenAICompatClient({ baseURL: "https://api.openai.com/v1", apiKey: "k", fetch: fakeF });
+    await expect(
+      anthropic.messages.create({ model: "nope", max_tokens: 10, messages: [{ role: "user", content: "hi" }] } as never),
+    ).rejects.toMatchObject({ class: "config", status: 400 });
+    expect(calls).toHaveLength(1);
+  });
+});

@@ -51,6 +51,16 @@ interface OpenAIChatCompletionResponse {
   };
 }
 
+/** Bare hostname of the endpoint (e.g. "api.openai.com") for user-facing messages — the
+ * account that needs credits is identified by where the key was sent, not by profile id. */
+function hostOf(baseURL: string): string {
+  try {
+    return new URL(baseURL).hostname;
+  } catch {
+    return baseURL;
+  }
+}
+
 function toAnthropicMessage(json: unknown, requestedModel: string): Anthropic.Message {
   const body = json as OpenAIChatCompletionResponse;
   const choice = body.choices?.[0];
@@ -82,6 +92,43 @@ function toAnthropicMessage(json: unknown, requestedModel: string): Anthropic.Me
   } as Anthropic.Message;
 }
 
+interface RequestShape {
+  maxTokensParam: "max_tokens" | "max_completion_tokens";
+  sendTemperature: boolean;
+}
+
+/** api.openai.com renamed the output cap to `max_completion_tokens`, and its reasoning models
+ * (gpt-5 family, o-series) reject `max_tokens` outright and accept only the default
+ * temperature. Every other OpenAI-compatible host (Groq, OpenRouter, custom) still speaks the
+ * older shape. Whatever this guesses wrong for an unfamiliar host, `parameterFix` corrects
+ * from the provider's own 400 at runtime. */
+function initialRequestShape(baseURL: string, model: string): RequestShape {
+  const openai = hostOf(baseURL) === "api.openai.com";
+  const reasoning = openai && /^(gpt-5|o\d)/i.test(model);
+  return { maxTokensParam: openai ? "max_completion_tokens" : "max_tokens", sendTemperature: !reasoning };
+}
+
+/** Reads an OpenAI-style 400 body (`error.param`, or the parameter quoted in `error.message`)
+ * and returns the one shape change that would satisfy it, or null when the complaint is not
+ * about a parameter this adapter controls (wrong model name, bad key, ...). */
+function parameterFix(bodyText: string, shape: RequestShape): Partial<RequestShape> | null {
+  let param = "";
+  try {
+    const parsed = JSON.parse(bodyText) as { error?: { param?: string | null; message?: string } };
+    param = parsed.error?.param ?? "";
+    if (!param && parsed.error?.message) {
+      const quoted = /'(max_tokens|max_completion_tokens|temperature)'/.exec(parsed.error.message);
+      if (quoted) param = quoted[1]!;
+    }
+  } catch {
+    return null;
+  }
+  if (param === "max_tokens" && shape.maxTokensParam === "max_tokens") return { maxTokensParam: "max_completion_tokens" };
+  if (param === "max_completion_tokens" && shape.maxTokensParam === "max_completion_tokens") return { maxTokensParam: "max_tokens" };
+  if (param === "temperature" && shape.sendTemperature) return { sendTemperature: false };
+  return null;
+}
+
 /** Builds an `AnthropicMessagesClient` (see client.ts) backed by an OpenAI-compatible
  * `/chat/completions` endpoint instead of the Anthropic SDK. Pass the result as
  * `createModelClient({ anthropic: createOpenAICompatClient(...), model })` — everything
@@ -101,101 +148,122 @@ export function createOpenAICompatClient(config: OpenAICompatClientConfig): Anth
           .map((m) => flattenContent(m.content as string | Array<{ type: string; text?: string }>))
           .join("\n\n");
 
-        const requestBody = {
-          model: params.model,
-          messages: [
-            { role: "system", content: systemText },
-            { role: "user", content: userText },
-          ],
-          temperature: params.temperature,
-          max_tokens: params.max_tokens,
-        };
+        // The request shape depends on host and model, and the provider says when it is wrong
+        // (a 400 naming the parameter). Start from what is known, apply one adjustment per
+        // complaint and retry, so an unfamiliar OpenAI-compatible host still works.
+        const shape = initialRequestShape(baseURL, params.model);
+        let adjustments = 0;
 
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-        let res: Response;
-        try {
-          res = await doFetch(`${baseURL}/chat/completions`, {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${config.apiKey}`,
-            },
-            body: JSON.stringify(requestBody),
-            signal: controller.signal,
-          });
-        } catch (err) {
-          if (err instanceof Error && err.name === "AbortError") {
-            throw new ProviderApiError(`OpenAI-compatible request to ${baseURL} timed out after ${timeoutMs}ms`, {
-              class: "timeout",
-            });
+        for (;;) {
+          const requestBody: Record<string, unknown> = {
+            model: params.model,
+            messages: [
+              { role: "system", content: systemText },
+              { role: "user", content: userText },
+            ],
+            [shape.maxTokensParam]: params.max_tokens,
+          };
+          if (shape.sendTemperature && params.temperature !== undefined) {
+            requestBody.temperature = params.temperature;
           }
-          throw err;
-        } finally {
-          clearTimeout(timer);
+
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+          let res: Response;
+          try {
+            res = await doFetch(`${baseURL}/chat/completions`, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                authorization: `Bearer ${config.apiKey}`,
+              },
+              body: JSON.stringify(requestBody),
+              signal: controller.signal,
+            });
+          } catch (err) {
+            if (err instanceof Error && err.name === "AbortError") {
+              throw new ProviderApiError(`OpenAI-compatible request to ${baseURL} timed out after ${timeoutMs}ms`, {
+                class: "timeout",
+              });
+            }
+            throw err;
+          } finally {
+            clearTimeout(timer);
+          }
+
+          if (!res.ok) {
+            const status = res.status;
+            const bodyText = await res.text().catch(() => "");
+            if (status === 400 && adjustments < 2) {
+              const fix = parameterFix(bodyText, shape);
+              if (fix !== null) {
+                Object.assign(shape, fix);
+                adjustments += 1;
+                continue;
+              }
+            }
+            // A `Retry-After` header (seconds) is the provider's own wait hint — prefer it over
+            // parsing the body text (callStructured.ts's retry loop falls back to a
+            // "try again in Xs" match in the message when this is absent, e.g. Groq's free tier).
+            const retryAfterHeader = res.headers.get("retry-after");
+            const retryAfterSecs = retryAfterHeader !== null ? Number(retryAfterHeader) : NaN;
+            const retryAfterMs = Number.isFinite(retryAfterSecs) && retryAfterSecs >= 0 ? retryAfterSecs * 1000 : undefined;
+            if (status === 429 && /insufficient_quota|no credits|billing|quota/i.test(bodyText)) {
+              // OpenAI reports an empty balance as a 429 too. That is not a rate limit — no amount
+              // of waiting fixes it — so it must not be retried (first hosted run: 32 pointless
+              // retries before quarantine). Class "config": the account needs credits.
+              throw new ProviderApiError(
+                `The ${hostOf(baseURL)} account behind this API key has no credits or quota left (429) — add prepaid credits or enable billing on that provider's dashboard, then rerun: ${bodyText}`,
+                {
+                  status,
+                  class: "config",
+                },
+              );
+            }
+            if (status === 429) {
+              throw new ProviderApiError(`OpenAI-compatible endpoint rate limited the request (429): ${bodyText}`, {
+                status,
+                class: "rate_limit",
+                ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+              });
+            }
+            if (status === 413) {
+              // A batch too large for the provider's per-request (or per-minute) token budget —
+              // e.g. Groq's free tier TPM cap. Not transient like a rate limit: retrying the SAME
+              // request only fails again. The caller (screen.ts / classify.ts) must shrink the
+              // batch and retry the halves instead of quarantining on first sight — see
+              // `requestTooLarge` on StructuredFailure in callStructured.ts.
+              throw new ProviderApiError(`OpenAI-compatible endpoint rejected the request as too large (413): ${bodyText}`, {
+                status,
+                class: "request_too_large",
+              });
+            }
+            if (status >= 500) {
+              throw new ProviderApiError(`OpenAI-compatible endpoint returned ${status}: ${bodyText}`, {
+                status,
+                class: "upstream_5xx",
+                ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+              });
+            }
+            // 400/401/403/404 are OUR configuration being rejected (model name, key, endpoint) —
+            // name that class so the UI can say so, instead of "unknown".
+            throw new ProviderApiError(`OpenAI-compatible endpoint returned ${status}: ${bodyText}`, { status, class: "config" });
+          }
+
+          const bodyText = await res.text();
+          let json: unknown;
+          try {
+            json = JSON.parse(bodyText);
+          } catch {
+            throw new ProviderApiError(
+              `OpenAI-compatible endpoint returned a non-JSON body (status ${res.status}): ${bodyText.slice(0, 200)}`,
+              { status: res.status, class: "parse_error" },
+            );
+          }
+
+          return toAnthropicMessage(json, params.model);
         }
-
-        if (!res.ok) {
-          const status = res.status;
-          const bodyText = await res.text().catch(() => "");
-          // A `Retry-After` header (seconds) is the provider's own wait hint — prefer it over
-          // parsing the body text (callStructured.ts's retry loop falls back to a
-          // "try again in Xs" match in the message when this is absent, e.g. Groq's free tier).
-          const retryAfterHeader = res.headers.get("retry-after");
-          const retryAfterSecs = retryAfterHeader !== null ? Number(retryAfterHeader) : NaN;
-          const retryAfterMs = Number.isFinite(retryAfterSecs) && retryAfterSecs >= 0 ? retryAfterSecs * 1000 : undefined;
-          if (status === 429 && /insufficient_quota|no credits|billing|quota/i.test(bodyText)) {
-            // OpenAI reports an empty balance as a 429 too. That is not a rate limit — no amount
-            // of waiting fixes it — so it must not be retried (first hosted run: 32 pointless
-            // retries before quarantine). Class "config": the account needs credits.
-            throw new ProviderApiError(`Provider account has no credits or quota (429): ${bodyText}`, {
-              status,
-              class: "config",
-            });
-          }
-          if (status === 429) {
-            throw new ProviderApiError(`OpenAI-compatible endpoint rate limited the request (429): ${bodyText}`, {
-              status,
-              class: "rate_limit",
-              ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
-            });
-          }
-          if (status === 413) {
-            // A batch too large for the provider's per-request (or per-minute) token budget —
-            // e.g. Groq's free tier TPM cap. Not transient like a rate limit: retrying the SAME
-            // request only fails again. The caller (screen.ts / classify.ts) must shrink the
-            // batch and retry the halves instead of quarantining on first sight — see
-            // `requestTooLarge` on StructuredFailure in callStructured.ts.
-            throw new ProviderApiError(`OpenAI-compatible endpoint rejected the request as too large (413): ${bodyText}`, {
-              status,
-              class: "request_too_large",
-            });
-          }
-          if (status >= 500) {
-            throw new ProviderApiError(`OpenAI-compatible endpoint returned ${status}: ${bodyText}`, {
-              status,
-              class: "upstream_5xx",
-              ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
-            });
-          }
-          // 400/401/403/404 are OUR configuration being rejected (model name, key, endpoint) —
-          // name that class so the UI can say so, instead of "unknown".
-          throw new ProviderApiError(`OpenAI-compatible endpoint returned ${status}: ${bodyText}`, { status, class: "config" });
-        }
-
-        const bodyText = await res.text();
-        let json: unknown;
-        try {
-          json = JSON.parse(bodyText);
-        } catch {
-          throw new ProviderApiError(
-            `OpenAI-compatible endpoint returned a non-JSON body (status ${res.status}): ${bodyText.slice(0, 200)}`,
-            { status: res.status, class: "parse_error" },
-          );
-        }
-
-        return toAnthropicMessage(json, params.model);
       },
     },
   };
