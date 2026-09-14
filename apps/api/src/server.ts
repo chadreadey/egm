@@ -2,11 +2,10 @@
 // ADR-013/ADR-016 (a run covers all indications; input is subjects[] + optional context /
 // analyst_note — the doc's older `{drug, indication, context}` body predates those ADRs; POST
 // /api/runs accepts `drug` as sugar for `subjects:[drug]` for backward-compatible callers).
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
-import fastifyBasicAuth from "@fastify/basic-auth";
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +16,7 @@ import { createStore, type Store } from "./db.js";
 import { createQueue, type RunPipelineFn } from "./queue.js";
 import { PROMPTS_DIR } from "@egm/pipeline";
 import { createRunPipelineDeps, DEFAULT_TAXONOMY_PATH, hasAnthropicKey as hasAnthropicKeyDefault } from "./deps.js";
+import { renderLoginPage } from "./loginPage.js";
 import { defaultProfileId, listProfiles, missingProviderEnvVar, type ProviderEnv } from "@egm/pipeline";
 
 const CONTEXT_MAX = 200;
@@ -25,8 +25,8 @@ const CONTEXT_MAX = 200;
 const API_PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Constant-time string compare that also works for unequal lengths (crypto.timingSafeEqual
- * throws on those) — used for basic-auth credential checks so failures don't leak length via
- * timing. */
+ * throws on those) — used for password / session-token checks so failures don't leak length
+ * via timing. */
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
@@ -36,6 +36,51 @@ function safeEqual(a: string, b: string): boolean {
     return false;
   }
   return timingSafeEqual(bufA, bufB);
+}
+
+// --- Password login (replaces the browser's basic-auth dialog) ---------------------------------
+const SESSION_COOKIE = "egm_session";
+const SESSION_MAX_AGE_S = 60 * 60 * 24 * 30;
+/** Login attempts (right or wrong) allowed per IP per window before POST /login answers 429. */
+const LOGIN_ATTEMPTS_MAX = 10;
+const LOGIN_ATTEMPTS_WINDOW_MS = 15 * 60_000;
+
+/** The session token is derived from the password — an HMAC over a fixed label, keyed by a
+ * hash of the password — so no session store is needed, holding the token reveals nothing
+ * about the password, and rotating EGM_BASIC_AUTH_PASS logs every device out at once. */
+function sessionTokenFor(password: string): string {
+  const key = createHash("sha256").update(`egm-session-v1:${password}`).digest();
+  return createHmac("sha256", key).update("session-ok").digest("hex");
+}
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of (header ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i <= 0) continue;
+    try {
+      out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    } catch {
+      // malformed percent-encoding — ignore that cookie
+    }
+  }
+  return out;
+}
+
+function sessionCookieHeader(value: string, maxAgeSeconds: number, secure: boolean): string {
+  return `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
+/** `Authorization: Basic` check kept for scripted clients (curl, a future MCP adapter) — the
+ * browser never sees a `WWW-Authenticate` challenge anymore, so no dialog is ever triggered. */
+function basicHeaderMatches(header: string | undefined, user: string, pass: string): boolean {
+  if (!header || !/^basic /i.test(header)) return false;
+  const decoded = Buffer.from(header.slice(6).trim(), "base64").toString("utf8");
+  const i = decoded.indexOf(":");
+  if (i < 0) return false;
+  const userOk = safeEqual(decoded.slice(0, i), user);
+  const passOk = safeEqual(decoded.slice(i + 1), pass);
+  return userOk && passOk;
 }
 
 const bodySchema = z
@@ -109,10 +154,12 @@ export interface BuildAppOptions {
    * entirely when the resolved directory doesn't exist (e.g. local `pnpm dev`, or api-only
    * tests) — `/api/*` and `/health` are unaffected either way. Tests pass a fixture dir here. */
   webDist?: string;
-  /** HTTP basic-auth credentials required on every route except `/health`. Both
-   * `EGM_BASIC_AUTH_USER` and `EGM_BASIC_AUTH_PASS` (read from `providerEnv`-independent
-   * `process.env` by default, or these overrides in tests) must be set to enable it — unset
-   * (the M1 default) leaves the app open, per docs/03-engineering/security-privacy.md. */
+  /** Whole-app password login (M1 single-user), required on every route except `/health`.
+   * `EGM_BASIC_AUTH_PASS` (read from `process.env` by default, or these overrides in tests)
+   * enables it: a request without the session cookie gets the login page (POST /login sets
+   * the cookie). `EGM_BASIC_AUTH_USER` additionally lets scripted clients send an
+   * `Authorization: Basic user:pass` header instead. Unset (the M1 default) leaves the app
+   * open, per docs/03-engineering/security-privacy.md. */
   basicAuthUser?: string;
   basicAuthPass?: string;
   /** Tests build the app from a checkout where these always exist; deployments must not skip it. */
@@ -139,7 +186,8 @@ export function assertRuntimeFiles(): void {
 }
 
 export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
-  const app = Fastify({ logger: opts.logger ?? false });
+  // trustProxy: behind Railway's edge, request.ip must come from X-Forwarded-For or the login limiter treats everyone as one client.
+  const app = Fastify({ logger: opts.logger ?? false, trustProxy: true });
 
   // Fail at boot, not on the first run, if the files every stage reads are missing from the
   // deployed artifact. First deploy shipped without prompts/ (excluded by .dockerignore) and
@@ -185,30 +233,71 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
 
   void app.register(cors, { origin: true });
 
-  // Optional whole-app basic auth (M1 single-user; security-privacy.md). `/health` stays open
-  // so Railway's healthcheck never needs credentials. Never log `authPass` — it's only ever
-  // compared, never written to app.log or a response.
+  // Optional whole-app password login (M1 single-user; security-privacy.md). `/health` stays
+  // open so Railway's healthcheck never needs credentials. Never log `authPass` — it's only
+  // ever compared, never written to app.log or a response.
   const authUser = opts.basicAuthUser ?? process.env.EGM_BASIC_AUTH_USER;
   const authPass = opts.basicAuthPass ?? process.env.EGM_BASIC_AUTH_PASS;
-  if (authUser && authPass) {
-    void app.register(fastifyBasicAuth, {
-      // Promise-style ONLY. Declaring this `async` *and* calling `done` makes the plugin
-      // resolve twice, the onRequest hook completes twice, the handler runs twice, and two
-      // file streams interleave into one response — every asset over 64 KiB arrived scrambled
-      // on the first deploy (SyntaxError: Unexpected token 'var', blank page behind the login).
-      validate: async (username, password) => {
-        if (!safeEqual(username, authUser) || !safeEqual(password, authPass)) {
-          throw new Error("unauthorized");
-        }
-      },
-      authenticate: { realm: "Evidence Gap Mapper" },
+  if (authPass) {
+    const sessionToken = sessionTokenFor(authPass);
+    // `Secure` everywhere except an explicit development run — Chrome/Firefox accept Secure
+    // cookies on http://localhost anyway; NODE_ENV=production is set in the Dockerfile.
+    const secureCookies = process.env.NODE_ENV !== "development";
+    const loginLimiter = createRateLimiter(LOGIN_ATTEMPTS_MAX, LOGIN_ATTEMPTS_WINDOW_MS);
+
+    const hasSession = (request: FastifyRequest): boolean => {
+      const cookie = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+      if (cookie !== undefined && safeEqual(cookie, sessionToken)) return true;
+      return authUser !== undefined && authUser !== "" && basicHeaderMatches(request.headers.authorization, authUser, authPass);
+    };
+    const sendLoginPage = (reply: FastifyReply, status: number, error?: string): FastifyReply =>
+      reply.code(status).type("text/html; charset=utf-8").header("cache-control", "no-store").send(renderLoginPage(error));
+
+    // The login form posts urlencoded; Fastify only parses JSON out of the box and one field
+    // doesn't warrant @fastify/formbody.
+    app.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string", bodyLimit: 4096 }, (_req, body, done) => {
+      done(null, Object.fromEntries(new URLSearchParams(body as string)));
     });
-    app.addHook("onRequest", (request, reply, done) => {
-      if (request.url === "/health") {
-        done();
-        return;
+
+    app.post("/login", async (request, reply) => {
+      if (!loginLimiter.check(request.ip)) {
+        return sendLoginPage(reply, 429, "Too many attempts from this address. Try again in 15 minutes.");
       }
-      app.basicAuth(request, reply, done);
+      const body = request.body as { password?: unknown } | null | undefined;
+      const password = typeof body?.password === "string" ? body.password : "";
+      if (!safeEqual(password, authPass)) {
+        return sendLoginPage(reply, 401, "That password didn't match. Check it and try again.");
+      }
+      return reply
+        .header("set-cookie", sessionCookieHeader(sessionToken, SESSION_MAX_AGE_S, secureCookies))
+        .header("cache-control", "no-store")
+        .redirect("/", 303);
+    });
+
+    app.get("/logout", async (_request, reply) =>
+      reply
+        .header("set-cookie", sessionCookieHeader("", 0, secureCookies))
+        .header("cache-control", "no-store")
+        .redirect("/", 303),
+    );
+
+    // Async hook with a single send path — the previous basic-auth wiring resolved its
+    // validate callback twice, which ran the static handler twice and interleaved two file
+    // streams into one response (every asset over 64 KiB arrived scrambled on the first
+    // deploy). staticAndAuth.test.ts pins the byte-exact 300 KiB case.
+    app.addHook("onRequest", async (request, reply) => {
+      const pathname = request.url.split("?")[0] ?? request.url;
+      const open =
+        pathname === "/health" || pathname === "/logout" || (pathname === "/login" && request.method === "POST");
+      if (open || hasSession(request)) return;
+      // API calls (and any non-GET) get a JSON 401 with no `WWW-Authenticate` — so the SPA's
+      // fetch sees a clean error and the browser never shows its own credentials dialog.
+      if (pathname.startsWith("/api") || (request.method !== "GET" && request.method !== "HEAD")) {
+        return reply.code(401).send({ error: { message: "unauthorized" } });
+      }
+      // Any page or asset request without a session is answered with the login page itself
+      // (200 — it IS the page for this URL until you sign in), never the app.
+      return sendLoginPage(reply, 200);
     });
   }
 
