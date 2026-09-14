@@ -15,6 +15,11 @@ const ERROR_COPY: Partial<Record<string, string>> = {
 
 /** Config errors carry the exact missing variable in the server message — surface it, don't paraphrase. */
 function configCopy(message: string): string {
+  // An exhausted provider account (openaiCompat.ts names the host and the fix) is not a
+  // missing setting — wrapping it in ".env" advice would point at the wrong fix.
+  // Likewise a provider's own rejection of the request (an HTTP status in the text, e.g. an
+  // unsupported parameter for that model) is a code or model problem, not a missing setting.
+  if (/no credits|quota|billing|endpoint returned \d{3}|\(\d{3}\)/i.test(message)) return message;
   return `Server is missing a model provider setting (${message}). Set it in .env and restart.`;
 }
 

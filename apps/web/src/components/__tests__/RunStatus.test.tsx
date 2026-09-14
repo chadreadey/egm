@@ -13,6 +13,17 @@ describe("errorCopy", () => {
     expect(errorCopy({ class: "config", message: "raw" })).toMatch(/\.env/);
   });
 
+  it("shows an out-of-credits provider failure verbatim — it is not a missing .env setting", () => {
+    const message = "Screening could not run: The api.openai.com account behind this API key has no credits or quota left (429) — add prepaid credits or enable billing on that provider's dashboard, then rerun: {}";
+    expect(errorCopy({ class: "config", message })).toBe(message);
+  });
+
+  it("shows a provider's rejection of the request verbatim — an unsupported parameter is not a missing .env setting", () => {
+    const message =
+      "Screening could not run: Model call failed with class \"config\": OpenAI-compatible endpoint returned 400: { \"error\": { \"message\": \"Unsupported parameter: 'max_tokens' is not supported with this model.\" } }";
+    expect(errorCopy({ class: "config", message })).toBe(message);
+  });
+
   it("never uses the word 'timeout' for a non-timeout class", () => {
     const classes: Array<"rate_limit" | "upstream_5xx" | "circuit_open" | "parse_error" | "validation_error" | "config"> = [
       "rate_limit",
