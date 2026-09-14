@@ -19,7 +19,7 @@ import {
 } from "../llm/index.js";
 import { loadPrompt } from "./promptLoader.js";
 import type { QuarantinedBatch } from "./types.js";
-import { chunk, mapWithConcurrency, splitInHalf } from "./util.js";
+import {chunk, mapWithConcurrency, splitInHalf, renderStudiesInto } from "./util.js";
 
 export interface ScreenStudiesParams {
   studies: Study[];
@@ -181,7 +181,7 @@ function advance(ctx: ProcessBatchCtx, n: number): void {
  * quarantined with a message naming the record. */
 async function processBatch(batch: Study[], ctx: ProcessBatchCtx): Promise<void> {
   const { client, schema, template, cache, taxonomyVersion, byId, quarantined, retriesRef } = ctx;
-  const user = template.text.replace("{{studies}}", JSON.stringify(batch.map(studyPayload)));
+  const user = renderStudiesInto(template.text, JSON.stringify(batch.map(studyPayload)));
   const maxTokens = estTokens(batch.length);
 
   const compute = () => callAndDecide(client, schema, user, maxTokens);

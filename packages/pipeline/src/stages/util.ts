@@ -50,3 +50,13 @@ export async function mapWithConcurrency<T, R>(
   await Promise.all(Array.from({ length: workerCount }, () => runOne()));
   return results;
 }
+
+/** Splices a batch's JSON into a rendered prompt template at `{{studies}}`.
+ *
+ * Uses a function replacer on purpose: with a string replacement, `String.prototype.replace`
+ * interprets `$'`, `` $` ``, `$&` and `$$` inside the replacement, so an abstract containing
+ * "US$'000" corrupted the JSON and echoed the prompt head into the batch (prompt audit, 2026-09-14).
+ */
+export function renderStudiesInto(templateText: string, studiesJson: string): string {
+  return templateText.replace("{{studies}}", () => studiesJson);
+}
