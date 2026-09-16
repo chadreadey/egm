@@ -1,0 +1,8 @@
+{
+  "name": "egm-rd-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Password-protected host for the EGM R&D financing chain map",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

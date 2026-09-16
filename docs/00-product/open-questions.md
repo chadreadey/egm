@@ -109,3 +109,15 @@ reaches a study proposal.
 All clinical, drug, and study-design questions go to the design partner — never to the
 builder's judgment as a stand-in. Every domain answer in this document came from her. The
 builder decides architecture, ranking, and scope.
+
+## Section E. R&D chain — OPEN, for the next interviews (not only Rosalie)
+
+Source: `00-product/rd-chain-verification-findings.md` and the 14 September 2026 review. Decided
+items from that review are ADR-021 (investor persona dropped; monitoring core after MVP) and
+ADR-022 (three gap-cell states).
+
+| | Question | Why it matters | Ask |
+|---|---|---|---|
+| E1 | Who is the post-market (S8) user: medical affairs and lifecycle teams inside a sponsor, or investigators looking for unanswered questions? | Decides the buyer and the vocabulary ("evidence gap" inside pharma means a stakeholder-need gap in an evidence plan), and whether indication expansion is a loop back to discovery or a parallel branch. | More interviews; medical affairs or lifecycle-management contacts when found. |
+| E2 | Does preclinical target selection (S3) use the literature at all, or run on epidemiology and clinical intuition? | Decides whether biotech target diligence is a real extension of the matrix. | a small-biotech contact. |
+| E3 | At which stage does a formal HEOR function first engage on an asset? | One audit says Phase 2 on a small survey of large pharma; the other says not established. Decides whether HEOR and HTA-strategy teams at S6–S7 are reachable for the comparator-network use, and where the MVP should sit. | Columbia faculty via the MPH contact; Rosalie's HEOR contact. |

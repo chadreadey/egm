@@ -100,6 +100,18 @@ Pre-label adalimumab-family case for Rosalie's correction. AC: delivered in her 
 **EGM-18 · Disclosure line + validated-domain gating · S**
 UI shows validation status per domain neighborhood. AC: un-evaluated domains render the "unverified candidates" line verbatim from eval-framework.md.
 
+**EGM-33 · Three gap-cell states + appraise-and-update annotation · M**
+Cells carry absolute gap / synthesis gap / evidence present with study count and design visible; an existing SLR or meta-analysis annotates the cell "appraise and update" and lowers priority without suppressing the gap flag (ADR-022, extends ADR-010). Coordinate with EGM-29, whose partial-coverage states share the same legend. AC: legend shows all three gap states alongside the coverage states; a cell with primary studies and no review renders as synthesis gap; the gap-precision scoring spec states which states count as a claim before the gold case is re-scored.
+
+**EGM-34 · Model-routing measurement on the gold set · M**
+Per stage (screen, classify, gap) and per profile: Lost Evidence (1 − Sn), confusion matrix, MCC/WMCC at FN:FP 10:1, bootstrap CIs; variance harness ≥5 repeats per config; sweep reasoning effort (minimal/low/medium) and prompt inclusion bias; pin model snapshot IDs; log cost per 1,000 abstracts (ADR-024; metrics per LLM4SCREENLIT). AC: a table that picks the provider per stage from measured numbers, and a documented answer to whether minimal effort loses recall versus low or medium.
+
+**EGM-35 · Prompt v2 experiment with adversarial gates · M**
+Run the 2026-09-14 prompt audit experiment: prompt {v1, v2} × effort {minimal, low}, five repeats, pinned snapshot, on the gold set, with the 28 adversarial records from `02-evaluation/prompt-audit/` as pass/fail gates in every arm. AC: Lost Evidence with bootstrap CI per arm; false-gap rate on the CLM column and SWB row; zero absolute-negative phrasing, invented studies, patient-level datasets, or contradictions with parked titles in synthesis; a written go/no-go per prompt. Extends EGM-34.
+
+**EGM-36 · Audit code fixes with no model risk · M**
+From `02-evaluation/prompt-audit/README.md`: multinational must not count as US coverage; synthesis gaps length = candidate count and skip at zero; salvage still validates; renderer emits counts, needs_review, row review counts, coverage flags, scope; lenient screening reason truncation; reject empty decisions; pass PublicationType; first-id-wins with review_reason; plumb full_text; sentence-boundary verbatim check; cap analyst_note; "CANDIDATE GAP, verify before citing" eyebrow. AC: each item has a failing test first; the adversarial records that do not need a model (renderer, schema, matrix) pass.
+
 ## M3 — Shareable App
 
 **EGM-19 · Map library + re-run diff · M** — AC: re-run shows added/removed/moved studies vs prior run.

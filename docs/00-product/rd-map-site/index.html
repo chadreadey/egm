@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>R&D Financing Chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#F3F5F4; --surface:#FFFFFF; --ink:#1B2430; --muted:#5C6670; --line:#D6DBD9; --line-strong:#AEB8B4;
+  --teal:#1F7A78; --amber:#C27A12; --blue:#3B5B8C; --plum:#6B3E7A; --green:#2F6B3A;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono:"IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#151A21; --surface:#1C232C; --ink:#E6E9ED; --muted:#9AA3AE; --line:#2B333D; --line-strong:#3E4854;
+    --teal:#4FB3AF; --amber:#E0A040; --blue:#7FA6E0; --plum:#B98BC6; --green:#6FBF7F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#151A21; --surface:#1C232C; --ink:#E6E9ED; --muted:#9AA3AE; --line:#2B333D; --line-strong:#3E4854;
+  --teal:#4FB3AF; --amber:#E0A040; --blue:#7FA6E0; --plum:#B98BC6; --green:#6FBF7F;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:44px 28px 72px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h3{font-family:var(--sans);font-weight:600;font-size:15px;margin:0 0 6px}
+.lede{max-width:65ch;font-size:17px;margin:0 0 22px}
+.lede b{font-weight:600}
+p{max-width:68ch}
+section{margin-top:52px}
+.sub{color:var(--muted);max-width:68ch;margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:22px 32px;padding:16px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 8px}
+.legend-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.legend-group .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;line-height:1;padding:5px 8px;border-radius:3px;border:1px solid transparent;white-space:nowrap;vertical-align:middle}
+.chip::before{content:"";width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+.c-lit{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.c-lit::before{background:var(--teal)}
+.c-gap{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.c-gap::before{background:repeating-linear-gradient(135deg,var(--amber) 0 2px,transparent 2px 4.5px);border:1px solid var(--amber);width:10px;height:10px}
+.c-epi{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.c-epi::before{background:var(--blue)}
+.c-heor{color:var(--plum);border-color:color-mix(in srgb,var(--plum) 45%,transparent);background:color-mix(in srgb,var(--plum) 10%,transparent)}
+.c-heor::before{background:var(--plum);transform:rotate(45deg);border-radius:1px;width:8px;height:8px}
+.c-heor.lite::before{background:transparent;border:1.5px solid var(--plum)}
+.c-money{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.c-money::before{background:var(--green);border-radius:50%}
+.c-money.open::before{background:transparent;border:1.5px dashed var(--green)}
+.c-gate{color:var(--ink);border-color:var(--line-strong);background:transparent}
+.c-gate::before{background:transparent;border:1.5px solid var(--ink);border-radius:1px}
+.conf{display:inline-block;font-family:var(--mono);font-size:10.5px;line-height:1;padding:4px 7px;border-radius:3px;border:1px solid var(--line-strong);color:var(--muted);white-space:nowrap;margin:2px 2px 0 0}
+.v-ok{border-color:var(--teal);color:var(--teal)}
+.v-part{color:var(--ink)}
+.v-fix{border-style:dashed;border-color:var(--amber);color:var(--amber)}
+.v-open{border-style:dotted}
+
+figure{margin:22px 0 0}
+.scroller{overflow-x:auto;border:1px solid var(--line);background:var(--surface);border-radius:4px}
+.scroller svg{display:block;min-width:1160px;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);max-width:75ch;margin:12px 2px 0}
+
+details.key{margin-top:18px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+details.key summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.key summary::-webkit-details-marker{display:none}
+details.key summary::before{content:"\25B8";font-size:12px;color:var(--muted);transition:transform .15s}
+details.key[open] summary::before{transform:rotate(90deg)}
+details.key summary:focus-visible{outline:2px solid var(--teal);outline-offset:-2px;border-radius:4px}
+details.key summary .hint{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.04em}
+.key-body{padding:4px 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px 30px}
+.key-group h3{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;font-weight:500}
+.key-group dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;font-size:13px;line-height:1.4}
+.key-group dt{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:500}
+.key-group dd{margin:0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){details.key summary::before{transition:none}}
+.changes{margin-top:28px;padding:18px 20px;border-left:3px solid var(--amber);background:color-mix(in srgb,var(--amber) 7%,transparent);border-radius:0 4px 4px 0}
+.changes h2{font-size:20px;margin-bottom:10px}
+.changes ol{margin:0;padding-left:20px;max-width:80ch;font-size:14px}
+.changes li{margin:0 0 7px}
+.changes li b{font-weight:600}
+.changes.decided{border-left-color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent)}
+
+table{border-collapse:separate;border-spacing:0;min-width:1220px;width:100%;background:var(--surface);font-size:13.5px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:14px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--surface);position:sticky;top:0;border-bottom:1px solid var(--line-strong)}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--surface);border-right:1px solid var(--line);min-width:200px;max-width:220px;z-index:1}
+th:first-child{z-index:2}
+tr:last-child td{border-bottom:0}
+.stage-code{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
+.stage-name{font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.2;margin:2px 0 4px}
+.stage-sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+td ul{margin:0;padding-left:16px}
+td li{margin:0 0 5px}
+td li:last-child{margin-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.q{font-style:italic;color:var(--muted)}
+.who{font-weight:600}
+.fix{color:var(--amber);font-weight:600}
+.loop-note{display:block;margin-top:10px;padding:8px 10px;border-left:3px solid var(--amber);background:color-mix(in srgb,var(--amber) 8%,transparent);font-size:13px}
+
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:22px 24px;margin-top:8px}
+.term{border-top:3px solid var(--line-strong);padding-top:12px}
+.term.t-lit{border-color:var(--teal)}
+.term.t-gap{border-image:repeating-linear-gradient(135deg,var(--amber) 0 4px,transparent 4px 8px) 1}
+.term.t-epi{border-color:var(--blue)}
+.term.t-heor{border-color:var(--plum)}
+.term.t-dil{border-color:var(--ink)}
+.term h3{font-family:var(--serif);font-size:18px;margin-bottom:4px}
+.term .asks{font-weight:600;margin:0 0 8px}
+.term p{font-size:13.5px;margin:0 0 8px}
+.term .where{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.03em}
+.term .where b{color:var(--ink);font-weight:500}
+
+.fit{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 26px;margin-top:8px}
+.fit > div{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.fit .k{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.fit p{font-size:13.5px;margin:0}
+.fit .strong{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
+
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:28px 40px;margin-top:8px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.two ul{margin:0;padding-left:18px}
+.two li{margin:0 0 7px}
+.ask li b{font-weight:600}
+.src{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.src code{font-family:var(--mono);font-size:11.5px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <p class="eyebrow">Evidence Gap Mapper · working map · version 2.1 · verified, decisions recorded, September 14, 2026</p>
+  <h1>R&amp;D Financing Chain</h1>
+  <p class="lede">Where money enters drug development, and which kind of evidence work sits at each point. Built to pull apart <b>literature review</b>, <b>gap mapping</b>, <b>epidemiology</b>, and <b>HEOR</b> from the catch-all word <b>diligence</b>, and to show who is asking what before each cheque is written. Version 1 was drawn from the Rosalie interview. Version 2 is corrected against primary sources by three adversarial research passes over 27 claims.</p>
+
+  <div class="legend">
+    <div class="legend-group"><span class="lbl">Evidence work</span>
+      <span class="chip c-lit">Literature review</span>
+      <span class="chip c-gap">Gap mapping</span>
+      <span class="chip c-epi">Epidemiology</span>
+      <span class="chip c-heor">HEOR</span>
+      <span class="chip c-money">Money in</span>
+      <span class="chip c-gate">Gate or diligence</span>
+    </div>
+    <div class="legend-group"><span class="lbl">Verification</span>
+      <span class="conf v-ok">✓ verified</span>
+      <span class="conf v-part">± partly</span>
+      <span class="conf v-fix">✎ corrected in v2</span>
+      <span class="conf v-open">? unverified</span>
+    </div>
+  </div>
+
+  <figure>
+    <div class="scroller">
+    <svg viewBox="0 0 1400 468" role="img" aria-label="Eight stages of drug development in a row, with five tracks beneath: where money enters, where literature review and gap mapping happen, where epidemiology happens, where HEOR is done, and which gates and diligence actors sit at each stage. A loop from post-market back to discovery marks indication expansion." style="color:var(--ink);font-family:var(--sans)">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--amber)"/></marker>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" style="fill:var(--surface)"/>
+          <line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--amber)" stroke-width="2.2"/>
+        </pattern>
+      </defs>
+
+      <path d="M1270 70 V30 H370 V62" fill="none" style="stroke:var(--amber)" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+      <text x="820" y="24" text-anchor="middle" font-size="11.5" style="fill:var(--amber)">New indication: the Outcome or Population changes, a new question restarts the evidence chain</text>
+
+      <g font-size="12.5" font-weight="600" fill="currentColor">
+        <rect x="158" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="220" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S1</text>
+        <text x="220" y="105" text-anchor="middle">Unmet need</text>
+        <rect x="308" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="370" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S2</text>
+        <text x="370" y="105" text-anchor="middle">Discovery</text>
+        <rect x="458" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="520" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S3</text>
+        <text x="520" y="105" text-anchor="middle">Preclinical</text>
+        <rect x="608" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="670" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S4</text>
+        <text x="670" y="105" text-anchor="middle">Phase 1</text>
+        <rect x="758" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="820" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S5</text>
+        <text x="820" y="105" text-anchor="middle">Phase 2</text>
+        <rect x="908" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="970" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S6</text>
+        <text x="970" y="105" text-anchor="middle">Phase 3</text>
+        <rect x="1058" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="1120" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S7</text>
+        <text x="1120" y="105" text-anchor="middle">Market access</text>
+        <rect x="1208" y="70" width="124" height="46" rx="4" style="fill:var(--surface);stroke:var(--line-strong)"/>
+        <text x="1270" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="400" style="fill:var(--muted)">S8</text>
+        <text x="1270" y="105" text-anchor="middle">Post-market</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#arr)">
+        <line x1="285" y1="93" x2="303" y2="93"/><line x1="435" y1="93" x2="453" y2="93"/><line x1="585" y1="93" x2="603" y2="93"/>
+        <line x1="735" y1="93" x2="753" y2="93"/><line x1="885" y1="93" x2="903" y2="93"/><line x1="1035" y1="93" x2="1053" y2="93"/><line x1="1185" y1="93" x2="1203" y2="93"/>
+      </g>
+
+      <g stroke="currentColor" stroke-opacity=".14">
+        <line x1="150" y1="158" x2="1340" y2="158"/><line x1="150" y1="222" x2="1340" y2="222"/>
+        <line x1="150" y1="286" x2="1340" y2="286"/><line x1="150" y1="350" x2="1340" y2="350"/><line x1="150" y1="414" x2="1340" y2="414"/>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing=".06" style="fill:var(--muted)">
+        <text x="20" y="162">MONEY IN</text>
+        <text x="20" y="219">LIT REVIEW</text><text x="20" y="231">+ GAP MAP</text>
+        <text x="20" y="290">EPIDEMIOLOGY</text>
+        <text x="20" y="354">HEOR</text>
+        <text x="20" y="411">GATES &amp;</text><text x="20" y="423">DILIGENCE</text>
+      </g>
+
+      <!-- money (y=158) -->
+      <g font-size="10" text-anchor="middle" fill="currentColor">
+        <circle cx="220" cy="158" r="8" fill="none" style="stroke:var(--green)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/><text x="220" y="178" style="fill:var(--muted)">none</text>
+        <circle cx="370" cy="158" r="8" style="fill:var(--green)"/><text x="370" y="178">grants · SBIR I</text><text x="370" y="190">foundations</text>
+        <circle cx="520" cy="158" r="8" style="fill:var(--green)"/><text x="520" y="178">seed / Series A · options</text><text x="520" y="190">SBIR II · BARDA</text>
+        <circle cx="670" cy="158" r="8" style="fill:var(--green)"/><text x="670" y="178">Series A/B</text><text x="670" y="190">licensing · BARDA</text>
+        <circle cx="820" cy="158" r="8" style="fill:var(--green)"/><text x="820" y="178">Series B/C · crossover</text><text x="820" y="190">IPO · licensing</text>
+        <circle cx="970" cy="158" r="8" style="fill:var(--green)"/><text x="970" y="178">follow-ons · pharma M&amp;A</text><text x="970" y="190">royalties · co-dev PE</text>
+        <circle cx="1120" cy="158" r="8" style="fill:var(--green)"/><text x="1120" y="178">revenue, net of rebates</text><text x="1120" y="190">tier · PA · IRA timing</text>
+        <circle cx="1270" cy="158" r="8" style="fill:var(--green)"/><text x="1270" y="178">cash flow · milestones</text><text x="1270" y="190">co-op groups · M&amp;A</text>
+      </g>
+
+      <!-- lit review + gap map (y=222) -->
+      <g font-size="10" text-anchor="middle" fill="currentColor">
+        <rect x="354" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/><rect x="372" y="215" width="14" height="14" rx="2" fill="url(#hatch)" style="stroke:var(--amber)" stroke-width="1.2"/>
+        <text x="370" y="242">question → PICO</text><text x="370" y="254">existing MA: update, not stop</text>
+        <rect x="504" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/><rect x="522" y="215" width="14" height="14" rx="2" fill="url(#hatch)" style="stroke:var(--amber)" stroke-width="1.2"/>
+        <text x="520" y="242">animal SRs · IND literature</text><text x="520" y="254">is target evidence real?</text>
+        <rect x="663" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/>
+        <text x="670" y="242">DSUR safety literature</text><text x="670" y="254">dose · endpoint inputs</text>
+        <rect x="813" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/>
+        <text x="820" y="242">DSUR · comparator</text><text x="820" y="254">selection (ICH E10)</text>
+        <rect x="954" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/><rect x="972" y="215" width="14" height="14" rx="2" fill="url(#hatch)" style="stroke:var(--amber)" stroke-width="1.2"/>
+        <text x="970" y="242">SLR → NMA network</text><text x="970" y="254">comparator × outcome</text>
+        <rect x="1113" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/>
+        <text x="1120" y="242">dossier SLR chapters</text><text x="1120" y="254">AMCP · NICE · JCA</text>
+        <rect x="1254" y="215" width="14" height="14" rx="2" style="fill:var(--teal)"/><rect x="1272" y="215" width="14" height="14" rx="2" fill="url(#hatch)" style="stroke:var(--amber)" stroke-width="1.2"/>
+        <text x="1270" y="242">PV literature monitoring</text><text x="1270" y="254">indication expansion</text>
+      </g>
+
+      <!-- epidemiology (y=286) -->
+      <g font-size="10" text-anchor="middle" fill="currentColor">
+        <rect x="213" y="279" width="14" height="14" rx="2" style="fill:var(--blue)"/><text x="220" y="306">prevalence · burden</text><text x="220" y="318">GBD estimates</text>
+        <rect x="513" y="279" width="14" height="14" rx="2" style="fill:var(--blue)"/><text x="520" y="306">natural history</text><text x="520" y="318">patient-flow forecast</text>
+        <rect x="663" y="279" width="14" height="14" rx="2" style="fill:var(--blue)"/><text x="670" y="306">background rates</text>
+        <rect x="813" y="279" width="14" height="14" rx="2" style="fill:var(--blue)"/><text x="820" y="306">trial generalizability</text>
+        <rect x="963" y="279" width="14" height="14" rx="2" style="fill:var(--blue)"/><text x="970" y="306">comparator event rates</text>
+        <rect x="1113" y="279" width="14" height="14" rx="2" style="fill:var(--blue)"/><text x="1120" y="306">REMS · registry design</text>
+        <rect x="1261" y="277" width="18" height="18" rx="2" style="fill:var(--blue)"/><text x="1270" y="306">pharmacovigilance · RWE</text><text x="1270" y="318">heaviest workload</text>
+      </g>
+
+      <!-- HEOR (y=350) -->
+      <g font-size="10" text-anchor="middle" fill="currentColor">
+        <rect x="213" y="343" width="14" height="14" rx="2" transform="rotate(45 220 350)" fill="none" style="stroke:var(--plum)" stroke-width="1.5"/><text x="220" y="370">burden-of-illness lit</text><text x="220" y="382">academic · WHO / IHME</text>
+        <text x="370" y="370" style="fill:var(--muted)">none: NIH scores</text><text x="370" y="382" style="fill:var(--muted)">significance, not $</text>
+        <rect x="513" y="343" width="14" height="14" rx="2" transform="rotate(45 520 350)" fill="none" style="stroke:var(--plum)" stroke-width="1.5"/><text x="520" y="370">early HTA · headroom</text><text x="520" y="382">rare (7 US cases found)</text>
+        <rect x="663" y="343" width="14" height="14" rx="2" transform="rotate(45 670 350)" fill="none" style="stroke:var(--plum)" stroke-width="1.5"/><text x="670" y="370">early model, draft</text><text x="670" y="382">PRO concept work</text>
+        <circle cx="820" cy="350" r="13" fill="none" style="stroke:var(--plum)" stroke-width="1.2"/><rect x="813" y="343" width="14" height="14" rx="2" transform="rotate(45 820 350)" style="fill:var(--plum)"/><text x="820" y="370" font-weight="600">formal engagement</text><text x="820" y="382">TPP · PRO · HTA advice</text>
+        <rect x="963" y="343" width="14" height="14" rx="2" transform="rotate(45 970 350)" style="fill:var(--plum)"/><text x="970" y="370">GVD · NMA</text><text x="970" y="382">CEA + BIM build</text>
+        <rect x="1113" y="343" width="14" height="14" rx="2" transform="rotate(45 1120 350)" style="fill:var(--plum)"/><text x="1120" y="370">AMCP dossier</text><text x="1120" y="382">ICER · HTA submissions</text>
+        <rect x="1263" y="343" width="14" height="14" rx="2" transform="rotate(45 1270 350)" style="fill:var(--plum)"/><text x="1270" y="370">RWE · adherence · cost</text><text x="1270" y="382">outcomes contracts</text>
+      </g>
+
+      <!-- gates and diligence (y=414) -->
+      <g font-size="10" text-anchor="middle" fill="currentColor">
+        <rect x="213" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="220" y="434">program staff</text><text x="220" y="446">foundation boards</text>
+        <rect x="363" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="370" y="434">study section</text><text x="370" y="446">tech transfer · USPTO</text>
+        <rect x="513" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="520" y="434">VC · pharma BD</text><text x="520" y="446">SBIR review · pre-IND</text>
+        <rect x="663" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="670" y="434">FDA IND (30 d) · IRB</text><text x="670" y="446">VC · pharma BD</text>
+        <rect x="813" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="820" y="434">EOP2 · DMC</text><text x="820" y="446">public investors · BD</text>
+        <rect x="963" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="970" y="434">AdComm · M&amp;A · royalty</text><text x="970" y="446">ICER draft · payer boards</text>
+        <rect x="1113" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="1120" y="434">P&amp;T · PBMs · PDLs</text><text x="1120" y="446">ICER · JCA · NICE · NCD</text>
+        <rect x="1263" y="407" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="1270" y="434">sNDA · P&amp;T re-review</text><text x="1270" y="446">investors · IRA selection</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Money enters at every stage after S1, through a different instrument each time. Literature review is continuous from discovery to post-market; gap mapping in the literature sense happens at S2, S3, S6, and S8. Epidemiology is continuous and heaviest post-market. Formal HEOR engages at Phase 2, with only optional early work before it and none in a grant. An evidence gate or diligence actor sits at every stage. Hollow marks are optional or rare.</figcaption>
+  </figure>
+
+  <details class="key" id="key">
+    <summary>Key to the acronyms <span class="hint">six disciplines, one page · click to expand</span></summary>
+    <div class="key-body">
+      <div class="key-group">
+        <h3>Evidence and methods</h3>
+        <dl>
+          <dt>PICO</dt><dd>Population, intervention, comparator, outcome: the shape of a research question</dd>
+          <dt>RCT</dt><dd>Randomized controlled trial</dd>
+          <dt>SR / SLR</dt><dd>Systematic (literature) review: protocol-driven review of every study on a question</dd>
+          <dt>MA</dt><dd>Meta-analysis: statistical pooling of study results, often inside a systematic review</dd>
+          <dt>NMA</dt><dd>Network meta-analysis: compares several treatments at once through a network of trials</dd>
+          <dt>ITC / MAIC</dt><dd>Indirect treatment comparison; matching-adjusted indirect comparison, used when no head-to-head trial exists</dd>
+          <dt>PRISMA</dt><dd>Reporting standard for systematic reviews</dd>
+          <dt>GRADE</dt><dd>Framework for rating the certainty of a body of evidence</dd>
+          <dt>OCEBM</dt><dd>Oxford Centre for Evidence-Based Medicine levels of evidence</dd>
+          <dt>AMSTAR 2</dt><dd>Checklist for appraising a systematic review's quality</dd>
+          <dt>SYRCLE, CAMARADES</dt><dd>Methods groups for systematic reviews of animal studies</dd>
+          <dt>EGM</dt><dd>Evidence gap map: an intervention-by-outcome matrix of what has been studied (also this product's name)</dd>
+          <dt>RWE</dt><dd>Real-world evidence: data from routine care rather than trials</dd>
+          <dt>PRO / COA</dt><dd>Patient-reported outcome; clinical outcome assessment</dd>
+          <dt>GBD</dt><dd>Global Burden of Disease study (IHME), source of prevalence and DALY estimates</dd>
+        </dl>
+      </div>
+      <div class="key-group">
+        <h3>Clinical development and regulation</h3>
+        <dl>
+          <dt>Phase 1 / 2 / 3</dt><dd>First-in-human safety; dose-finding and preliminary efficacy; confirmatory efficacy</dd>
+          <dt>IND</dt><dd>Investigational New Drug application: FDA permission to begin human trials</dd>
+          <dt>sNDA</dt><dd>Supplemental New Drug Application, for example a new indication</dd>
+          <dt>EOP2</dt><dd>End-of-Phase-2 meeting with FDA that sets the confirmatory trial design</dd>
+          <dt>AdComm</dt><dd>FDA advisory committee</dd>
+          <dt>IRB</dt><dd>Institutional review board: ethics approval for a trial</dd>
+          <dt>DMC</dt><dd>Data monitoring committee watching trial safety</dd>
+          <dt>DSUR</dt><dd>Development Safety Update Report, filed yearly during trials (ICH E2F)</dd>
+          <dt>PBRER</dt><dd>Periodic benefit-risk evaluation report, post-market</dd>
+          <dt>ICH E2F / E10</dt><dd>International guidelines on safety reporting and on choosing a control group</dd>
+          <dt>REMS</dt><dd>Risk evaluation and mitigation strategy required for some approvals</dd>
+          <dt>PV</dt><dd>Pharmacovigilance: post-market safety surveillance</dd>
+          <dt>TPP</dt><dd>Target product profile: the intended label and value claims, written early</dd>
+          <dt>CTD</dt><dd>Common Technical Document: the marketing application format</dd>
+          <dt>FDA · NIH · NCI</dt><dd>US drug regulator; National Institutes of Health; National Cancer Institute</dd>
+        </dl>
+      </div>
+      <div class="key-group">
+        <h3>HEOR and market access</h3>
+        <dl>
+          <dt>HEOR</dt><dd>Health economics and outcomes research</dd>
+          <dt>HTA</dt><dd>Health technology assessment: a payer or agency's formal value review</dd>
+          <dt>Early HTA</dt><dd>The same analysis done before trials, including headroom analysis (the price a therapy could justify)</dd>
+          <dt>QALY</dt><dd>Quality-adjusted life year: a year of life weighted by health utility, full health = 1</dd>
+          <dt>evLYG</dt><dd>Equal-value life year gained, ICER's alternative to the QALY</dd>
+          <dt>DALY</dt><dd>Disability-adjusted life year: years lost plus years lived with disability, a WHO and IHME burden metric</dd>
+          <dt>CEA</dt><dd>Cost-effectiveness analysis</dd>
+          <dt>BIM</dt><dd>Budget-impact model: what a therapy costs a plan over one to five years</dd>
+          <dt>GVD</dt><dd>Global value dossier: the master evidence document adapted for each market</dd>
+          <dt>AMCP Format</dt><dd>Standard US payer dossier template from the Academy of Managed Care Pharmacy</dd>
+          <dt>ICER</dt><dd>Institute for Clinical and Economic Review, the US independent value assessor</dd>
+          <dt>IEGP</dt><dd>Integrated evidence generation plan: pharma's cross-function list of evidence still needed</dd>
+          <dt>NICE · IQWiG · G-BA</dt><dd>HTA bodies for England, and the German assessor and decision committee</dd>
+          <dt>JCA</dt><dd>EU Joint Clinical Assessment, in force since January 2025</dd>
+        </dl>
+      </div>
+      <div class="key-group">
+        <h3>US payers and policy</h3>
+        <dl>
+          <dt>P&amp;T</dt><dd>Pharmacy and therapeutics committee that decides formulary placement</dd>
+          <dt>PBM</dt><dd>Pharmacy benefit manager: negotiates drug coverage for insurers and employers</dd>
+          <dt>PDL</dt><dd>Preferred drug list (Medicaid's formulary)</dd>
+          <dt>PA · step therapy</dt><dd>Prior authorization; requiring cheaper drugs first</dd>
+          <dt>Tier</dt><dd>Formulary level that sets the patient's copay</dd>
+          <dt>Part B / Part D</dt><dd>Medicare coverage of physician-administered drugs / outpatient prescriptions</dd>
+          <dt>NCD</dt><dd>National coverage determination by Medicare for select therapies</dd>
+          <dt>CMS</dt><dd>Centers for Medicare &amp; Medicaid Services</dd>
+          <dt>MDRP</dt><dd>Medicaid Drug Rebate Program: statutory coverage in exchange for rebates</dd>
+          <dt>IRA</dt><dd>Inflation Reduction Act: Medicare price negotiation at year 9 (small molecule) or 13 (biologic)</dd>
+          <dt>Net price</dt><dd>Price after rebates and discounts, what actually decides revenue</dd>
+          <dt>ED</dt><dd>Emergency department (visits are a common utilization outcome)</dd>
+        </dl>
+      </div>
+      <div class="key-group">
+        <h3>Financing and deals</h3>
+        <dl>
+          <dt>Seed · Series A / B / C</dt><dd>Successive venture rounds; labels for company financing, not clinical phases</dd>
+          <dt>VC · PE</dt><dd>Venture capital; private equity (buyout funds)</dd>
+          <dt>Crossover round</dt><dd>Private round led by public-market investors ahead of an IPO</dd>
+          <dt>IPO · follow-on</dt><dd>First public offering; later sales of public shares</dd>
+          <dt>M&amp;A</dt><dd>Mergers and acquisitions</dd>
+          <dt>BD</dt><dd>Business development: licensing and partnering deals</dd>
+          <dt>Option deal · milestones</dt><dd>A partner pays for the right to license later; payments tied to development events</dd>
+          <dt>Synthetic royalty</dt><dd>Upfront cash in exchange for a share of a future drug's sales</dd>
+          <dt>Co-development fund</dt><dd>Investor pays for a Phase 3 program in return for a share of the upside</dd>
+          <dt>SBIR / STTR</dt><dd>Federal small-business research grants (Phase II requires a commercialization plan)</dd>
+          <dt>BARDA</dt><dd>Biomedical Advanced Research and Development Authority, US government development funding</dd>
+          <dt>CRO · CDMO</dt><dd>Contract research; contract development and manufacturing organizations</dd>
+          <dt>IIT</dt><dd>Investigator-initiated trial</dd>
+          <dt>COG</dt><dd>Children's Oncology Group, an NCI cooperative trial group</dd>
+          <dt>USPTO</dt><dd>US Patent and Trademark Office</dd>
+        </dl>
+      </div>
+      <div class="key-group">
+        <h3>People, sources, and vendors</h3>
+        <dl>
+          <dt>PharmD · MPH · PI</dt><dd>Doctor of Pharmacy; Master of Public Health; principal investigator</dd>
+          <dt>WHO · IHME</dt><dd>World Health Organization; Institute for Health Metrics and Evaluation</dd>
+          <dt>Citeline · Evaluate · MMIT</dt><dd>Trial, pipeline, and coverage intelligence vendors, all now owned by Norstella</dd>
+          <dt>Cortellis · Dimensions</dt><dd>Clarivate and Digital Science research-intelligence platforms</dd>
+          <dt>Embase · PubMed</dt><dd>Biomedical literature databases</dd>
+          <dt>ALS · COPD</dt><dd>Amyotrophic lateral sclerosis; chronic obstructive pulmonary disease (examples from the interview)</dd>
+        </dl>
+      </div>
+    </div>
+  </details>
+
+  <div class="changes">
+    <h2>What changed from version 1</h2>
+    <ol>
+      <li><b>Literature review runs the whole chain.</b> v1 had it at S2, S7, S8. IND summaries, annual safety reports, animal-study reviews, and the Phase 3 comparator network all require it.</li>
+      <li><b>Formal HEOR starts at Phase 2, not preclinically.</b> Payer and HTA input enters the target product profile there. Grants contain no HEOR; NIH scores scientific significance, not economics.</li>
+      <li><b>Seed investors are not pitched QALYs.</b> They fund preclinical and IND work and evaluate team, mechanism, IP, regulatory path, and market size.</li>
+      <li><b>Buyout private equity avoids pipelines.</b> Phase 3 assets are financed by pharma M&amp;A, public follow-ons, royalty funds, and a few co-development vehicles. Theranostics being "too early" is the norm, not an exception.</li>
+      <li><b>Coverage is mostly statutory.</b> Medicaid and Part D must cover; the revenue questions are tier, prior authorization, PBM exclusion, net price, and IRA timing.</li>
+      <li><b>An existing meta-analysis is not a no-go.</b> Half are stale within six years; the norm is appraise and update.</li>
+      <li><b>Guidelines grade a body of evidence.</b> One well-run trial can be high certainty; "ten studies" is a funnel-plot rule.</li>
+      <li><b>QALY and DALY were misdescribed.</b> A QALY is a utility-weighted life year; a DALY is years lost plus years lived with disability, a WHO burden metric US payers do not use.</li>
+    </ol>
+  </div>
+
+  <div class="changes decided">
+    <h2>Decisions, September 14</h2>
+    <ol>
+      <li><b>Investor and private-equity persona dropped.</b> Where money enters the chain turned out to be a separate question from where evidence analysis gets done. (ADR-021)</li>
+      <li><b>Three cell states will be built.</b> Absolute gap, synthesis gap, evidence present, with study count and design per cell; an existing review marks a cell appraise-and-update and never suppresses the gap flag. (ADR-022, EGM-33)</li>
+      <li><b>Monitoring is core, after the MVP.</b> Evidence-change alerts on trial phase, coverage, and policy join the offering once the matrix is validated. (ADR-021)</li>
+      <li><b>Left open for the next interviews:</b> who the post-market user is, whether preclinical target selection uses literature, and at which stage formal HEOR first engages. The map exists so every stage can be seen before the MVP is chosen. (open-questions.md, Section E)</li>
+    </ol>
+  </div>
+
+  <section>
+    <h2>Stage by stage</h2>
+    <p class="sub">Each row: what happens, where money comes from, which evidence work is done, and who is doing diligence and what they ask. The chips in the first column mark how the row fared under verification.</p>
+    <div class="scroller">
+    <table>
+      <thead><tr><th>Stage</th><th>What happens</th><th>Money in</th><th>Evidence work</th><th>Gates and diligence: who asks what</th></tr></thead>
+      <tbody>
+
+      <tr>
+        <td><div class="stage-code">S1</div><div class="stage-name">Unmet need</div><p class="stage-sub">a burden or population nobody is serving</p><span class="conf v-ok">✓ verified</span></td>
+        <td><ul><li>Someone notices a burden: a disease with no treatment, a population left out of trials. Cross-sectional studies size it, getting exposure and outcome together; that opens the door but proves no cause. <span class="q">"20% of people in New York have asthma."</span></li><li>FDA defines unmet medical need as a condition not adequately addressed by available therapy. In industry, sizing it is commercial forecasting built on epidemiology-based patient-flow models.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money open">None external</span></div><ul><li>No financing event. Priority-setting happens through NIH funding announcements, foundation agendas, and pharma commercial teams.</li></ul></td>
+        <td><div class="chips"><span class="chip c-epi">Epidemiology</span><span class="chip c-heor lite">HEOR, academic</span></div><ul><li>Prevalence, incidence, burden, Global Burden of Disease estimates.</li><li>Burden-of-illness and cost-of-illness literature from academic HEOR, WHO, IHME. No asset-specific HEOR.</li></ul></td>
+        <td><ul><li><span class="who">Program staff and foundation boards</span> decide what is worth a funding call. No formal diligence on an asset yet.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S2</div><div class="stage-name">Discovery research</div><p class="stage-sub">academic lab, grant-funded, publishes</p><span class="conf v-fix">✎ corrected</span><span class="conf v-part">± process held</span></td>
+        <td><ul><li>A PI hands a learner a question. Keyword searches, title and abstract screen, full text, a spreadsheet of outcomes and populations. The gap becomes a question and a hypothesis. Publish, right or wrong.</li><li><span class="fix">Corrected:</span> an existing meta-analysis is a signal to appraise and update, not a no-go. Half of systematic reviews are stale within 5.5 years. The described process also skips protocol registration, dual screening, risk-of-bias assessment, and trial registries, which PRISMA and Cochrane require.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money">Grants</span><span class="chip c-money">SBIR I · foundations</span></div><ul><li>NIH and federal grants, university funds (about a quarter of academic R&amp;D), nonprofits and industry (about 6% each), SBIR Phase I.</li><li><span class="fix">Corrected:</span> NIH scores Significance as scientific importance, "an important gap in knowledge." There is no economic or monetary criterion. Only SBIR/STTR Phase II requires a commercialization plan.</li></ul></td>
+        <td><div class="chips"><span class="chip c-lit">Literature review</span><span class="chip c-gap">Gap mapping</span></div><ul><li>Review establishes what is known; the gap map yields the question. PICO fits intervention questions; prevalence, prognosis, and diagnostic questions use other frames.</li><li>No HEOR here. The significance statement is scientific, not economic.</li></ul></td>
+        <td><ul><li><span class="who">NIH study sections</span> score importance, rigor and feasibility, and expertise and resources. Verified: reviewers judge cited prior work as reported, cannot contact applicants, and have no audit mechanism.</li><li><span class="who">Foundation reviewers, tech-transfer offices, USPTO</span> for anything patentable.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S3</div><div class="stage-name">Preclinical</div><p class="stage-sub">a biotech or pharma picks up the published work</p><span class="conf v-fix">✎ corrected</span></td>
+        <td><ul><li>A company reads the published study and decides whether the target is worth an IND-enabling program. Bayer and Amgen could reproduce only 11 to 25% of published target claims, so reproducibility is the first question.</li><li><span class="fix">Corrected:</span> big pharma did not stop discovery. 65% of top-20 approvals from 2015 to 2021 originated externally (47% biotech, 7% academia) and 28% were invented in-house; pipelines run about 50:50. Cost per approval is $300M to $1.4B out of pocket and $0.9B to $2.9B capitalized with failures; "$2 billion" is an industry-cohort mean, not a floor.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money">Seed / Series A</span><span class="chip c-money">Pharma options</span><span class="chip c-money">SBIR II · BARDA</span></div><ul><li>Seed and Series A fund preclinical and IND-enabling work, not Phase 1. More than half of pharma alliances are struck preclinically. SBIR/STTR Phase II, disease-foundation venture philanthropy (the Cystic Fibrosis Foundation in Vertex), BARDA.</li><li>Self-funded corporate research (Merck) counts as private too. Verified.</li></ul></td>
+        <td><div class="chips"><span class="chip c-lit">Literature review</span><span class="chip c-gap">Gap mapping</span><span class="chip c-epi">Epidemiology</span><span class="chip c-heor lite">HEOR, rare</span></div><ul><li>Systematic reviews of animal studies (SYRCLE, CAMARADES) to decide on the clinic; IND pharmacology, toxicology, and prior-human-experience summaries.</li><li>Gap work here is "is the published target evidence real and complete?"</li><li>Natural-history epidemiology and patient-flow forecasts. Early HTA and headroom analysis exist but are rare: one review found seven US cases, mostly funder-sponsored.</li></ul></td>
+        <td><ul><li><span class="who">Venture investors</span> rank team above product and market. Biotech diligence is mechanism, IP, team, regulatory path, unmet need, competition, market size. <span class="fix">Corrected:</span> cost-of-illness and QALY models are rare before Phase 2 and are built for pharma partners and payers, not seed investors.</li><li><span class="who">Pharma business development, SBIR reviewers, USPTO, FDA pre-IND meeting.</span></li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S4</div><div class="stage-name">Phase 1</div><p class="stage-sub">safety in first human use</p><span class="conf v-part">± filled from sources</span><span class="conf v-open">? triggers</span></td>
+        <td><ul><li>First use in people. FDA reviews the IND within 30 days and can impose a clinical hold; an IRB approves the protocol.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money">Series A/B</span><span class="chip c-money">Licensing · BARDA</span></div><ul><li>Series A and B rounds, pharma option and licensing deals with milestones, SBIR, BARDA. v1 left this blank; no single source publishes which instrument dominates.</li></ul></td>
+        <td><div class="chips"><span class="chip c-lit">Literature review</span><span class="chip c-epi">Epidemiology</span><span class="chip c-heor lite">HEOR, draft</span></div><ul><li>Annual Development Safety Update Report with a literature section; reference safety information; literature-derived dose and endpoint assumptions; background event rates.</li><li>An early economic model seeded from the target product profile, and patient-reported outcome concept work. FDA asks for PRO instrument development to start early.</li><li>Rosalie's "administration burden" trigger could not be attached to any source.</li></ul></td>
+        <td><ul><li><span class="who">FDA IND review, IRBs.</span> <span class="who">Series investors and pharma BD</span> re-underwrite on safety.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S5</div><div class="stage-name">Phase 2</div><p class="stage-sub">dosing, preliminary efficacy</p><span class="conf v-fix">✎ HEOR moved here</span></td>
+        <td><ul><li>Dose-finding and preliminary efficacy. The end-of-Phase-2 meeting with FDA sets the confirmatory design; a data monitoring committee watches safety.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money">Series B/C · crossover</span><span class="chip c-money">IPO · licensing</span></div><ul><li>Series B and C, crossover rounds, IPOs (recent IPO classes have Phase 2 and 3 leads), milestone-heavy licensing, foundations.</li></ul></td>
+        <td><div class="chips"><span class="chip c-heor">HEOR, formal</span><span class="chip c-lit">Literature review</span><span class="chip c-epi">Epidemiology</span></div><ul><li><span class="fix">Corrected:</span> this is where a formal HEOR function engages. Six of eleven top-25 pharma companies build payer and HTA perspectives into the target product profile in Phase 2; early HTA scientific advice from NICE or G-BA mostly happens here; PRO instruments are validated before confirmatory trials; economic endpoints are chosen for Phase 3; the integrated evidence plan is written.</li><li>Comparator selection from literature (ICH E10); DSUR; trial generalizability context.</li></ul></td>
+        <td><ul><li><span class="who">FDA end-of-Phase-2, data monitoring committees, crossover and public investors, pharma BD.</span> Early payer research begins.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S6</div><div class="stage-name">Phase 3</div><p class="stage-sub">confirmatory efficacy</p><span class="conf v-fix">✎ corrected</span></td>
+        <td><ul><li>Confirmatory trials in defined populations. Design must start from a systematic review that defines the comparator and endpoint network, because NICE, IQWiG, and the EU Joint Clinical Assessment require an SLR-based network meta-analysis. JCA preparation starts about two years before submission.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money">Follow-ons · pharma M&amp;A</span><span class="chip c-money">Royalties · co-dev PE</span></div><ul><li>Public follow-on offerings (the largest US source), pharma M&amp;A (average Phase 3 asset deal about $3.9B), synthetic royalties, and a few life-science co-development vehicles at $50M to $500M per program.</li><li><span class="fix">Corrected:</span> buyout PE avoids pipeline risk and buys CROs, CDMOs, services, and commercial-stage products. Theranostics being "too early" for Vistria is the norm.</li></ul></td>
+        <td><div class="chips"><span class="chip c-lit">Literature review</span><span class="chip c-gap">Gap mapping</span><span class="chip c-heor">HEOR</span><span class="chip c-epi">Epidemiology</span></div><ul><li>The gap work here is the comparator × outcome × design network across every drug in the indication, not the sponsor's drug alone.</li><li>Global value dossier drafted at the Phase 2 to 3 transition; trial-embedded utilities and resource use; cost-effectiveness and budget-impact model build; comparator event rates.</li></ul></td>
+        <td><ul><li><span class="who">FDA advisory committees, data monitoring committees, pharma M&amp;A, royalty and co-development funds.</span> Their diligence is trial design, probability of approval, and revenue forecast.</li><li><span class="fix">Corrected:</span> insurer acceptance is never observed pre-launch. It is forecast through payer advisory boards, pre-approval information exchange, and ICER drafts, which land a median four months before approval.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S7</div><div class="stage-name">Approval and market access</div><p class="stage-sub">payers, formulary, coverage</p><span class="conf v-fix">✎ corrected</span><span class="conf v-part">± PICO shift held</span></td>
+        <td><ul><li>The AMCP Format dossier: a disease-based cost-effectiveness analysis, a budget-impact model over one to five years, an interactive model, and SLR chapters. Comparators must be justified from guidelines or meta-analyses; outcomes are clinical plus QALYs plus costs. Rosalie's version (claims data, ED visits, a cheaper comparator) is one input; payers rank guidelines and peer-reviewed trials above claims data.</li><li><span class="fix">Corrected:</span> a QALY is a life year weighted by health utility; ICER uses cost per QALY and the equal-value life year at $100,000 to $150,000. A DALY is years lost plus years lived with disability, a WHO burden metric US payers do not use.</li></ul></td>
+        <td><div class="chips"><span class="chip c-money">Revenue, net of rebates</span></div><ul><li><span class="fix">Corrected:</span> coverage is largely statutory. Medicaid must cover nearly all approved drugs from rebate-agreement manufacturers; Part D must carry two per class and all in six protected classes, and decide within 180 days.</li><li>What decides revenue: tier and preferred status, prior authorization and step therapy, PBM exclusion lists, net price after rebates, IRA negotiation at year 9 or 13, and for some Part B drugs a national coverage determination.</li></ul></td>
+        <td><div class="chips"><span class="chip c-heor">HEOR, formal</span><span class="chip c-lit">Literature review</span><span class="chip c-epi">Epidemiology</span></div><ul><li>Dossier build in-house or by consultants; ICER evidence submission; ex-US HTA submissions to NICE, G-BA, and the EU JCA.</li><li>Epidemiology for REMS and registry design.</li></ul></td>
+        <td><ul><li><span class="who">P&amp;T committees, PBMs, Medicaid preferred drug lists, ICER, EU JCA, NICE, G-BA, CMS coverage determinations.</span> They ask whether value beats the comparator on cost per QALY and budget impact, and at what net price.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td><div class="stage-code">S8</div><div class="stage-name">Post-market and new indications</div><p class="stage-sub">real-world evidence, expansion, monitoring</p><span class="conf v-part">± expansion held</span><span class="conf v-fix">✎ money widened</span></td>
+        <td><ul><li>Real-world evidence tests whether trial results hold. Weekly literature monitoring for pharmacovigilance. The company asks <span class="q">"what problem is this drug not solving?"</span> and changes the Outcome or Population to expand the indication.</li></ul>
+          <span class="loop-note">Loops back to S2: a new question means a new literature review and gap map, then the whole chain again for that indication.</span></td>
+        <td><div class="chips"><span class="chip c-money">Cash flow · milestones</span><span class="chip c-money">Co-op groups · M&amp;A</span></div><ul><li>Sponsor cash flow, partner milestones, NCI cooperative-group and investigator-initiated trials (Children's Oncology Group data supported 47% of pediatric oncology indications), foundations, co-development funds, acquisitions.</li></ul></td>
+        <td><div class="chips"><span class="chip c-lit">Literature review</span><span class="chip c-gap">Gap mapping</span><span class="chip c-epi">Epidemiology, heaviest</span><span class="chip c-heor">HEOR, real-world</span></div><ul><li>Same review and gap work as S2, run on the existing drug's mechanism; integrated evidence plan updates.</li><li>Pharmacoepidemiology is heaviest here: Sentinel, claims-based safety studies, post-authorization safety studies.</li><li>RWE on effectiveness, adherence, total cost; outcomes-based contracts; dossiers for unapproved uses.</li></ul></td>
+        <td><ul><li><span class="who">FDA supplemental NDA review, pharma BD, P&amp;T re-review at 90 or 180 days, investors, IRA selection.</span></li><li>Monitoring is a core-offering commitment after the MVP (ADR-021). The market is consolidating (Norstella owns Citeline, Evaluate, and MMIT), but no product yet pairs PICO-level synthesis with pipeline and policy alerts.</li></ul></td>
+      </tr>
+
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Five things that get called diligence</h2>
+    <p class="sub">They answer different questions, run at different stages, and produce different outputs. Only one of them is what EGM does. Definitions updated against Cochrane, PRISMA, Campbell/3ie, ISPOR, and AMCP.</p>
+    <div class="terms">
+      <div class="term t-lit">
+        <h3>Literature review</h3>
+        <p class="asks">What is already known?</p>
+        <p>Registered protocol, searches across MEDLINE, Embase, CENTRAL, trial registries, and grey literature, dual independent screening and extraction, risk-of-bias assessment, and certainty grading. Hierarchies are question-specific: for treatment benefit, a systematic review of trials sits above a trial, above cohorts, above case series. A meta-analysis is a step some reviews contain, not a level above them.</p>
+        <p class="where">Runs at every stage <b>S2</b> through <b>S8</b>, with a different question each time</p>
+      </div>
+      <div class="term t-gap">
+        <h3>Gap mapping</h3>
+        <p class="asks">What is not known, and is it worth asking?</p>
+        <p>The formal method (Campbell, 3ie) builds an intervention-by-outcome matrix with review-grade searching, then labels cells as absolute gap (no primary studies), synthesis gap (studies but no review), or evidence present, with study count and design shown. An empty cell is a candidate; a stakeholder pass decides which gaps matter. Pharma's own phrase "evidence gap" means a stakeholder-need gap in an integrated evidence plan.</p>
+        <p class="where">Runs at <b>S2</b>, <b>S3</b> (is the target evidence real), <b>S6</b> (the comparator network), <b>S8</b></p>
+      </div>
+      <div class="term t-epi">
+        <h3>Epidemiology</h3>
+        <p class="asks">How big is the problem, for whom, and what happens to them?</p>
+        <p>Prevalence, incidence, and burden at the front; natural history and patient-flow forecasts for the investment case; background and comparator event rates during trials; REMS and registry design at launch; pharmacovigilance, Sentinel, and claims-based safety studies after. The heaviest workload is post-market.</p>
+        <p class="where">Runs at <b>S1</b>, <b>S3</b> through <b>S8</b></p>
+      </div>
+      <div class="term t-heor">
+        <h3>HEOR</h3>
+        <p class="asks">What is this worth, and to whom?</p>
+        <p>Cost of illness, total cost of care, utilization, QALYs. Optional and rare before the clinic (early HTA, headroom analysis); a draft model in Phase 1; formal engagement in Phase 2 through the target product profile, PRO validation, and HTA scientific advice; global value dossier, network meta-analysis, cost-effectiveness and budget-impact models in Phase 3; the AMCP dossier at launch; real-world evidence after.</p>
+        <p class="where">Formal from <b>S5</b>; optional at <b>S3</b>, <b>S4</b>; none in a grant</p>
+      </div>
+      <div class="term t-dil">
+        <h3>Diligence and gates</h3>
+        <p class="asks">Should we fund, allow, buy, or cover this?</p>
+        <p>Someone else's evaluation before money moves or a trial proceeds. Study sections and foundation reviewers; venture investors and pharma business development; FDA IND review, IRBs, data monitoring committees, end-of-Phase-2 meetings, advisory committees; public investors, royalty and co-development funds; payer advisory boards and ICER; P&amp;T committees, PBMs, Medicaid, and HTA bodies. It consumes the four above; it is not a separate evidence method.</p>
+        <p class="where">A gate at every stage <b>S1</b> through <b>S8</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where EGM sits</h2>
+    <p class="sub">Read against the corrected chain, the tool has two home stages, two conditional extensions, one audience it does not serve, and one adjacent capability. Decisions from the September 14 review are marked.</p>
+    <div class="fit">
+      <div class="strong"><p class="k">Home: S2 and S8</p><p>S2 is the closest analogue to the Campbell/3ie use case: research prioritization for grant applicants and funders. S8, medical affairs and lifecycle teams hunting new indications plus investigators looking for unanswered questions, is the largest audience.</p></div>
+      <div><p class="k">Extension: S3 target diligence</p><p>Biotech founders and venture diligence ask whether the published target evidence is real and complete. Works if the matrix includes animal-study designs and reproducibility signals.</p></div>
+      <div><p class="k">Extension: S6 and S7 evidence network</p><p>HEOR and HTA-strategy teams need the comparator by outcome by design network across every drug in the indication, feeding the network meta-analysis and the SLR chapters of AMCP and HTA dossiers. Works only if the matrix spans the indication, not one drug.</p></div>
+      <div><p class="k">Not served: S4 and S5 clinical teams</p><p>They need currency and completeness of a maintained evidence library and safety literature surveillance, not gap discovery.</p></div>
+      <div class="strong"><p class="k">Decided: build the three cell states (EGM-33)</p><p>Label cells absolute gap, synthesis gap, or evidence present. Show study count and design in the cell. Add a stakeholder priority pass, because empty is a candidate, not a priority. An existing review lowers a cell's priority and marks it appraise-and-update; it never suppresses the gap flag.</p></div>
+      <div><p class="k">Not EGM: HEOR modeling</p><p>QALY and cost modeling is analysis on top of evidence; EGM feeds it, not computes it. The SLR chapters of AMCP and HTA dossiers are the concrete downstream consumer.</p></div>
+      <div><p class="k">Decided: monitoring is core, after the MVP</p><p>Evidence-change alerts on trial phase, coverage, and policy are part of the offering once the matrix is validated. Norstella now owns Citeline, Evaluate, and MMIT, and a gap map without trial registries and policy data would look like a subset of Cortellis or Dimensions. The investor persona that first motivated this is dropped; the users are the same researchers and lifecycle teams.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <h2>Still open</h2>
+        <ul>
+          <li><b>Who the post-market user is.</b> Medical affairs and lifecycle teams inside a sponsor, or investigators. Left open for the next interviews.</li>
+          <li><b>Whether preclinical target selection uses the literature at all</b>, or runs on epidemiology and clinical intuition. Decides the S3 extension.</li>
+          <li><b>At which stage formal HEOR first engages.</b> One audit says Phase 2 on a small survey; the other says not established. Decides whether S6 and S7 teams are reachable and where the MVP sits.</li>
+          <li>Rosalie's phase-by-phase HEOR triggers could not be attached to any source; documented deliverables differ and are in the HEOR report.</li>
+          <li>No single source publishes which financing instrument dominates at each phase; rounds are company-financing events, not phase-locked, so the money track is indicative.</li>
+        </ul>
+      </div>
+      <div class="ask">
+        <h2>Who to ask</h2>
+        <ul>
+          <li><b>a small-biotech contact</b>: S3. How a small biotech decides what to pursue and whether published literature enters that decision.</li>
+          <li><b>MPH contact, Thursday</b>: a Columbia faculty referral with industry consulting experience, for when formal HEOR engages and what the target product profile carries.</li>
+          <li><b>Epidemiologists</b>: S1 and S3. Pre-RCT unmet-need work and whether a literature matrix helps patient-flow forecasting.</li>
+          <li><b>Rosalie's HEOR contact</b>: the AMCP dossier as practiced and how payers weight claims data against trials.</li>
+          <li><b>Medical affairs or lifecycle-management contacts</b>, when found: whether an indication-expansion team would use a literature gap matrix, and what they call a gap.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="src">Sources: version 1 was drawn from <code>rosalie-interview-part1.md</code> and <code>rosalie-interview-part2-transcript.md</code>. Version 2 corrections come from <code>rd-chain-verification-findings.md</code>, which merges three adversarial research reports in <code>00-product/verification/</code> against the 27 claims in <code>rd-chain-verification-brief.md</code>. Primary sources include NIH review criteria, 21 CFR 312, ICH E2F and E10, Cochrane and PRISMA 2020, OCEBM 2011, GRADE, Campbell and 3ie gap-map guidance, ISPOR task-force reports, AMCP Format 4.1, ICER's 2023 framework, WHO DALY methods, Medicaid.gov and CMS Part D rules, Schuhmacher 2023, Wouters 2020, DiMasi 2016, Gompers 2020, Bain healthcare PE reports, and Royalty Pharma's 10-K. Decisions from the September 14 review are recorded as ADR-021 and ADR-022 in <code>05-process/decision-log.md</code> and as Section E of <code>00-product/open-questions.md</code>.</p>
+</div>
+
+</body>
+</html>

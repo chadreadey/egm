@@ -233,3 +233,80 @@ hosted run:** the image shipped without `prompts/` (excluded by `.dockerignore`)
 crash path updated the DB without emitting an SSE event — the user saw a progress bar that never
 moved. Both fixed; the server now refuses to boot without its runtime files.
 
+
+## ADR-021 · Investor persona dropped; monitoring is core after the MVP
+**Context:** The R&D financing chain map (`00-product/rd-financing-chain.html`) was drawn from
+the Rosalie interview and then checked against primary sources by three adversarial research
+passes plus an independent Codex audit (`00-product/rd-chain-verification-findings.md`,
+`00-product/drug-development-map-audit.md`). Both audits found that buyout private equity never
+sees clinical-stage assets, and that the specialist funds which do underwrite probability of
+approval and revenue forecast, not evidence gaps. The investor lens had come from where money
+enters the chain, which turned out to be a separate question from where evidence analysis gets
+done. **Decision:** the investor and private-equity persona is dropped from EGM's scope.
+Evidence-change monitoring (trial phase, coverage, policy alerts) is retained as part of the core
+offering but is not in the MVP. **Consequences:** `vision.md`'s user list is unchanged (it never
+carried an investor); the map's "where EGM sits" section and open-question list are updated;
+monitoring is parked in the backlog under later/ with this ADR as its justification; the map
+keeps its money-in track because it still explains who does diligence on evidence at each stage,
+but money-in is no longer read as a user signal.
+
+## ADR-022 · Three gap-cell states; an existing review is appraise-and-update, never a suppressor
+**Context:** The formal evidence-gap-map method (Campbell, 3ie) distinguishes absolute gaps (no
+primary studies) from synthesis gaps (studies but no review), shows study count and design in the
+cell, and treats an empty cell as a candidate that a stakeholder pass prioritises. Both audits
+also refuted the interview claim that an existing meta-analysis makes a question a "no-go": about
+half of systematic reviews are out of date within six years, so the norm is appraise (AMSTAR 2)
+and update. **Decision:** the matrix will carry three cell states — absolute gap, synthesis gap,
+evidence present — with study count and design visible per cell; an existing review annotates a
+cell "appraise and update" and lowers its priority without suppressing the gap flag. This extends
+ADR-010 and open-question A5 (a systematic review never suppresses a gap flag) rather than
+reversing them. Ticket EGM-33. **Consequences:** gap-claim precision scoring must define which
+states count as a gap claim (absolute only, or absolute plus synthesis) before the gold set is
+re-scored; the frontend legend gains a state; the "candidate gaps — verify before citing" frame
+now has a concrete mechanism behind it.
+
+## ADR-023 · Password protection means a login page with a session cookie, never HTTP Basic Auth
+**Context:** Both the product (`egm` service on Railway) and the shared R&D chain map were first
+protected with HTTP Basic Auth, which shows the browser's own username/password dialog. The owner
+rejected it on sight for the map and again for the product: it looks broken, it cannot explain what
+the page is, and it cannot show an error. The map now uses a small landing page plus a signed
+session cookie (`00-product/rd-map-site/server.js` and `login.html`). **Decision:** anything we
+password-protect uses that pattern, and Basic Auth is retired as a user-facing mechanism. The
+standard: (1) an unauthenticated GET serves a styled landing page in the product's own design
+tokens, with the page name, a one-line description, a password field, and a single button; (2)
+POST compares the password with a timing-safe check against an environment variable and sets an
+HttpOnly, Secure, SameSite=Lax cookie carrying an HMAC token derived from the password, so
+rotating the password logs everyone out; (3) a wrong password re-renders the page with an inline
+error; (4) a per-IP attempt limiter; (5) `/logout` clears the cookie; (6) the health-check route
+stays open; (7) a valid Basic `Authorization` header may still be accepted for scripted or MCP
+clients, but no browser should ever see the dialog. **Consequences:** the product's login is
+rewritten to this pattern using the existing `EGM_BASIC_AUTH_*` variables so Railway config does
+not change; the reference implementation lives in `rd-map-site/`; any future protected surface
+(share links in M3, the MCP quickstart in M4) copies it rather than inventing a new one.
+
+## ADR-024 · Minimal reasoning for screening and classification; provider per stage is measured, not assumed
+**Context:** Moving the OpenAI profile to GPT-5 exposed two things. Reasoning models count hidden
+thinking against the output cap, which starved every screening batch of a run on September 14
+(fixed in egm commit ef0a6f3: an `effort` hint per stage and a reasoning allowance on the cap).
+And before committing to a routing policy the team asked whether published evidence favours
+OpenAI or Anthropic for this work. A research pass over 2023–2026 screening studies
+(`02-evaluation/model-routing-evidence.md`) found eight head-to-head comparisons that flip
+direction between papers; prompt and threshold effects far larger than vendor effects
+(sensitivity 49% to 98% from prompt optimisation alone; between-review variance exceeding
+between-model variance); no study of an outcome-domain × study-design matrix or of gap-claim
+precision; and nothing testing Sonnet 4.5 or 5. **Decision:** (1) screening and classification
+request minimal reasoning on reasoning models, because they are per-record lookups where hidden
+reasoning adds cost and latency without accuracy anyone has measured; synthesis keeps the
+provider default. (2) Vendor choice per stage is an empirical question answered on the gold set
+with the variance harness, never by external benchmarks. (3) The working routing hypothesis to
+test, not to ship: a cheap tier with a sensitive prompt for screening, ideally two heterogeneous
+models with an any-include union and human review of the disagreement set; one mid-tier
+structured-output model for classification; a second high-effort model confirming a cell is
+empty before it is flagged as a gap. **Consequences:** EGM-34 adds the measurement: per stage and
+model, Lost Evidence (1 − sensitivity), full confusion matrices, MCC at a 10:1 false-negative
+weighting, bootstrap intervals, at least five repeats per configuration, an effort sweep
+(minimal, low, medium), a prompt inclusion-bias sweep, pinned model snapshot IDs, and cost per
+1,000 abstracts. Risk to watch: OpenAI's own guidance says minimal reasoning is more
+prompt-sensitive than higher levels, so the effort sweep is not optional and minimal may lose to
+low on recall. The pricing table in the evidence file is dated 2026-09-14 and must be re-read
+before any cost claim is repeated.

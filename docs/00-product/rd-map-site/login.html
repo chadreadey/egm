@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>R&D Financing Chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#F3F5F4; --surface:#FFFFFF; --ink:#1B2430; --muted:#5C6670; --line:#D6DBD9; --line-strong:#AEB8B4;
+  --teal:#1F7A78; --amber:#C27A12; --blue:#3B5B8C; --plum:#6B3E7A; --green:#2F6B3A; --danger:#A23B2A;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono:"IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#151A21; --surface:#1C232C; --ink:#E6E9ED; --muted:#9AA3AE; --line:#2B333D; --line-strong:#3E4854;
+    --teal:#4FB3AF; --amber:#E0A040; --blue:#7FA6E0; --plum:#B98BC6; --green:#6FBF7F; --danger:#E08A7A;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:24px}
+.card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:34px 36px 30px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+.rule{display:flex;gap:6px;margin:14px 0 18px}
+.rule span{height:6px;width:34px;border-radius:2px}
+.rule .t{background:var(--teal)} .rule .b{background:var(--blue)} .rule .p{background:var(--plum)} .rule .g{background:var(--green)}
+.rule .a{background:repeating-linear-gradient(135deg,var(--amber) 0 3px,transparent 3px 6px);border:1px solid var(--amber);height:6px}
+p{margin:0 0 14px;color:var(--ink)}
+p.sub{color:var(--muted);font-size:13.5px}
+form{margin-top:22px}
+label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+input[type=password]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);color:var(--ink)}
+input[type=password]:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+button{margin-top:12px;width:100%;font:inherit;font-weight:600;font-size:15px;padding:11px 14px;border:0;border-radius:4px;background:var(--teal);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.06)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.error{margin:12px 0 0;padding:9px 11px;border-left:3px solid var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent);font-size:13.5px;border-radius:0 4px 4px 0}
+.foot{margin:24px 0 0;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">Evidence Gap Mapper · shared page</p>
+    <h1>R&amp;D Financing Chain</h1>
+    <div class="rule" aria-hidden="true"><span class="t"></span><span class="a"></span><span class="b"></span><span class="p"></span><span class="g"></span></div>
+    <p>Where money enters drug development, and which kind of evidence work sits at each stage: literature review, gap mapping, epidemiology, HEOR, and the diligence between them.</p>
+    <p class="sub">Drawn from the September 13 interview, then checked against primary sources. Version 2.1.</p>
+    <form method="post" action="/login">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" autofocus required>
+      {{error}}
+      <button type="submit">Open the map</button>
+    </form>
+    <p class="foot">Shared privately by Chad Readey. Stays open on this device for 30 days.</p>
+  </main>
+</body>
+</html>
