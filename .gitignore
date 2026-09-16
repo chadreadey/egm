@@ -15,3 +15,6 @@ data/cache
 *.db-journal
 data/
 apps/api/data/
+
+# Personal Claude Code settings (machine-local)
+.claude/settings.local.json
