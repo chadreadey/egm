@@ -242,7 +242,14 @@ export async function runPipeline(
   timings.screen = now() - screenStart;
   quarantinedBatches.push(...screenResult.quarantined);
   run.prompt_hashes.screen = screenResult.prompt_hash;
-  const includedAfterScreen = screenResult.studies.filter((s) => s.screen?.include === true).length;
+  // Until the screening sheet is a hashed JSON artifact (Phase 2), its version stands in here.
+  run.prompt_hashes.screen_sheet = screenResult.sheet_version;
+  // "Included" means counts toward the matrix: screened in AND not parked for review. A record
+  // the sheet routed to review (unclear field, class-only mention) carries include:true so it is
+  // never treated as an exclusion, but buildMatrix deliberately leaves it out — counting it here
+  // would overstate the evidence base behind every claim the map makes.
+  const parkedAtScreen = screenResult.studies.filter((s) => s.screen?.include === true && s.needs_review === true).length;
+  const includedAfterScreen = screenResult.studies.filter((s) => s.screen?.include === true && s.needs_review !== true).length;
   const screenedAny = screenResult.studies.some((s) => s.screen !== undefined);
   if (!screenedAny && screenResult.quarantined.length > 0) {
     // Nothing was screened at all — every batch failed the same way (no credits, bad key,
@@ -254,7 +261,7 @@ export async function runPipeline(
   onEvent({
     step: "screen",
     status: "done",
-    counts: { included: includedAfterScreen, quarantined: screenResult.quarantined.length },
+    counts: { included: includedAfterScreen, parked: parkedAtScreen, quarantined: screenResult.quarantined.length },
     ms: timings.screen,
   });
 
@@ -303,7 +310,9 @@ export async function runPipeline(
   });
   timings.synthesize = now() - synthesizeStart;
   if (synthesizeResult.quarantined) quarantinedBatches.push(synthesizeResult.quarantined);
-  run.prompt_hashes.synthesize = synthesizeResult.prompt_hash;
+  // A skipped synthesis (no candidates) made no call, so it records no prompt hash — a hash here
+  // would be indistinguishable from one that actually produced narratives.
+  if (synthesizeResult.prompt_hash !== undefined) run.prompt_hashes.synthesize = synthesizeResult.prompt_hash;
   run.gaps = synthesizeResult.gaps;
   // synthesize.ts is one call, not a batched loop (out of scope for this change) — report a
   // single done/1-of-1 progress tick rather than nothing, so the bar has a number for this step
@@ -312,7 +321,11 @@ export async function runPipeline(
   onEvent({
     step: "synthesize",
     status: "done",
-    counts: { gaps: synthesizeResult.gaps.length, quarantined: synthesizeResult.quarantined ? 1 : 0 },
+    counts: {
+      candidates: synthesizeResult.candidate_count,
+      gaps: synthesizeResult.gaps.length,
+      quarantined: synthesizeResult.quarantined ? 1 : 0,
+    },
     ms: timings.synthesize,
   });
 

@@ -20,11 +20,11 @@ const taxonomyV1: Taxonomy = JSON.parse(
 );
 
 const studies20: Study[] = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-studies.json"), "utf8"));
-const decisions20 = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-decisions.json"), "utf8"));
+const observations20 = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-observations.json"), "utf8"));
 
 describe("screenStudies against the OpenAI-compatible adapter", () => {
   it("produces the same result as the fake Anthropic client, given equivalent canned responses", async () => {
-    const anthropicFake = createFakeAnthropicClient([{ text: JSON.stringify(decisions20) }]);
+    const anthropicFake = createFakeAnthropicClient([{ text: JSON.stringify(observations20) }]);
     const anthropicModelClient = createModelClient({ anthropic: anthropicFake, model: "test-model" });
 
     const anthropicResult = await screenStudies({
@@ -41,7 +41,7 @@ describe("screenStudies against the OpenAI-compatible adapter", () => {
         JSON.stringify({
           id: "chatcmpl-fake",
           model: "moonshotai/kimi-k2-instruct",
-          choices: [{ message: { content: JSON.stringify(decisions20) }, finish_reason: "stop" }],
+          choices: [{ message: { content: JSON.stringify(observations20) }, finish_reason: "stop" }],
           usage: { prompt_tokens: 100, completion_tokens: 200 },
         }),
         { status: 200, headers: { "content-type": "application/json" } },

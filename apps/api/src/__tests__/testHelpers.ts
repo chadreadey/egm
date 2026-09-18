@@ -3,7 +3,22 @@
 // package's public barrel (packages/pipeline/src/index.ts), so tests outside that package
 // re-implement the same tiny, never-touches-the-network shape here rather than deep-importing
 // past the package's `exports` map.
+import type { ScreenObservations } from "@egm/shared";
 import type { AnthropicMessagesClient } from "@egm/pipeline";
+
+/** One screening observation record the screening sheet includes (S-99), with overrides. Mirrors
+ * packages/pipeline/src/llm/testUtils.ts `screenObservation`. */
+export function screenObservation(id: string, overrides: Partial<ScreenObservations> = {}): { id: string } & ScreenObservations {
+  return {
+    id,
+    record_type: "study",
+    human_subjects: "yes",
+    drug_role: "intervention",
+    evidence_type: "trial_randomized",
+    results: "reported",
+    ...overrides,
+  };
+}
 
 export interface CannedResponse {
   text: string;

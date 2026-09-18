@@ -15,19 +15,24 @@ const tinyTaxonomy: Taxonomy = JSON.parse(
 
 describe("screenBatchSchema", () => {
   const schema = screenBatchSchema();
+  const valid = { id: "s1", record_type: "study", human_subjects: "yes", drug_role: "intervention", evidence_type: "cohort", results: "reported" };
 
-  it("accepts a valid batch", () => {
-    const result = schema.safeParse({
-      decisions: [{ id: "s1", include: true, reason: "RCT in scope" }],
-    });
-    expect(result.success).toBe(true);
+  it("accepts a batch of observations", () => {
+    expect(schema.safeParse({ observations: [valid] }).success).toBe(true);
   });
 
-  it("rejects a reason longer than 120 chars", () => {
-    const result = schema.safeParse({
-      decisions: [{ id: "s1", include: true, reason: "x".repeat(121) }],
-    });
-    expect(result.success).toBe(false);
+  it("accepts unclear on every observation field", () => {
+    const allUnclear = { id: "s1", record_type: "unclear", human_subjects: "unclear", drug_role: "unclear", evidence_type: "unclear", results: "unclear" };
+    expect(schema.safeParse({ observations: [allUnclear] }).success).toBe(true);
+  });
+
+  it("rejects a value outside a field's closed enum", () => {
+    expect(schema.safeParse({ observations: [{ ...valid, evidence_type: "rct" }] }).success).toBe(false);
+  });
+
+  it("rejects a missing field", () => {
+    const { results: _drop, ...missing } = valid;
+    expect(schema.safeParse({ observations: [missing] }).success).toBe(false);
   });
 });
 
@@ -87,12 +92,19 @@ describe("classifyBatchSchema", () => {
 });
 
 describe("synthesizeSchema", () => {
-  it("requires exactly 3 gaps", () => {
-    const schema = synthesizeSchema();
-    const gap = { q: "q", why: "why", d: "d" };
+  const gap = { q: "q", why: "why", d: "d" };
 
-    expect(schema.safeParse({ gaps: [gap, gap, gap] }).success).toBe(true);
-    expect(schema.safeParse({ gaps: [gap, gap] }).success).toBe(false);
-    expect(schema.safeParse({ gaps: [gap, gap, gap, gap] }).success).toBe(false);
+  it("requires exactly as many gaps as candidates", () => {
+    const one = synthesizeSchema(1);
+    expect(one.safeParse({ gaps: [gap] }).success).toBe(true);
+    expect(one.safeParse({ gaps: [gap, gap] }).success).toBe(false);
+
+    const three = synthesizeSchema(3);
+    expect(three.safeParse({ gaps: [gap, gap, gap] }).success).toBe(true);
+    expect(three.safeParse({ gaps: [gap, gap] }).success).toBe(false);
+  });
+
+  it("refuses a zero candidate count — the caller skips the call instead", () => {
+    expect(() => synthesizeSchema(0)).toThrow(/skip the call/);
   });
 });

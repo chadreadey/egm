@@ -1,5 +1,11 @@
 name: ci
 on: { push: { branches: [main] }, pull_request: {} }
+
+# A superseded run on the same PR is wasted CI minutes — cancel it when a new commit lands.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -9,6 +15,35 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      # Hygiene first: it needs no install output and catches damage tsc and vitest cannot see
+      # (a NUL byte makes a file binary to git, so its diff is invisible in review — this has
+      # already happened in this repo, see scripts/check-hygiene.mjs).
+      - run: pnpm hygiene
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # The deploy image is built from source; CI never built it before, so a broken production
+      # build could only be discovered by a deploy failing after merge.
+      - run: pnpm build
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # Runtime dependencies only, high severity and above: a dev-only or moderate advisory must
+      # not block a merge, but a high/critical one in shipped code should.
+      - run: pnpm audit:ci
+
+  docker:
+    # The artifact that actually runs in production. Build-only (no push): catches a Dockerfile
+    # or .dockerignore change that drops prompts/ or taxonomy/ — assertRuntimeFiles would
+    # otherwise fail at boot, in production, after merge.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/build-push-action@v6
+        with: { context: ., push: false }

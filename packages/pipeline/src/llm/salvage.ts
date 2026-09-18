@@ -1,3 +1,5 @@
+import type { ZodTypeAny } from "zod";
+
 // Reliability rule 4: "Salvage before failing." Truncated array -> recover complete records.
 // See docs/03-engineering/reliability.md and ADR-003 (FM-5: structured-output truncation).
 //
@@ -13,9 +15,9 @@
 //    FIRST match in the text. If the key name recurs nested inside an object's own field names
 //    or string values, only the first (outermost, expected) occurrence is used.
 //  - Each candidate object is re-parsed with `JSON.parse`, so braces/quotes embedded in string
-//    values are handled correctly via string/escape tracking — but a candidate that is
-//    brace-balanced yet otherwise invalid JSON (e.g. a trailing comma inside it) is silently
-//    skipped rather than partially recovered.
+//    values are handled correctly via string/escape tracking. A candidate that is brace-balanced
+//    yet otherwise invalid JSON ends recovery there: only the contiguous prefix is returned, so a
+//    caller pairing items with inputs by position (synthesize) never sees indices shift.
 //  - Never attempts to complete or guess values for the truncated trailing object; it is always
 //    dropped in full.
 
@@ -62,10 +64,9 @@ export function salvageJsonArray(text: string, arrayKey: string): unknown[] {
         try {
           results.push(JSON.parse(candidate));
         } catch {
-          // Brace-balanced but not valid JSON on its own (e.g. corrupted mid-object) — skip it
-          // rather than guess. This can only happen to a non-trailing object in pathological
-          // input; the trailing (truncated) object is dropped by construction, never reaching
-          // JSON.parse with balanced braces in the first place.
+          // Brace-balanced but not valid JSON on its own (e.g. corrupted mid-object). Stop rather
+          // than skip: everything after it is out of position.
+          break;
         }
         objectStart = -1;
       }
@@ -79,6 +80,28 @@ export function salvageJsonArray(text: string, arrayKey: string): unknown[] {
   }
 
   return results;
+}
+
+export interface ValidatedSalvage {
+  /** The contiguous prefix of recovered items that each pass `item` validation. */
+  items: unknown[];
+  /** Why recovery stopped before the end of the recovered items, when it did. */
+  stoppedAt?: { index: number; error: string };
+}
+
+/** Salvage that validates (prompt-contracts-v2.md, Phase 1): every recovered item is checked
+ * against the per-item schema, and recovery stops at the first one that fails. A salvaged
+ * partial is therefore always a prefix of schema-valid records — never an unchecked object
+ * reported as success. */
+export function salvageValidatedPrefix(text: string, arrayKey: string, item: ZodTypeAny): ValidatedSalvage {
+  const recovered = salvageJsonArray(text, arrayKey);
+  const items: unknown[] = [];
+  for (let i = 0; i < recovered.length; i++) {
+    const parsed = item.safeParse(recovered[i]);
+    if (!parsed.success) return { items, stoppedAt: { index: i, error: parsed.error.message } };
+    items.push(parsed.data);
+  }
+  return { items };
 }
 
 function escapeRegExp(value: string): string {

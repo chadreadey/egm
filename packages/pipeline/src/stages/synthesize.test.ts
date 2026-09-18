@@ -70,15 +70,48 @@ describe("synthesize", () => {
     expect(sentUser).toContain("PAYER GAP");
   });
 
-  it("the synthesize.v1.md prompt itself states the free-public-data constraint (ADR-015)", () => {
-    const { text } = loadPrompt("synthesize.v1.md", { gap_candidates: "", study_titles: "", analyst_note: "" });
+  it("the synthesize.v2.md prompt itself states the free-public-data constraint (ADR-015)", () => {
+    const { text } = loadPrompt("synthesize.v2.md", { gap_candidates: "", study_titles: "", analyst_note: "" });
     expect(text).toContain("MarketScan");
     expect(text).toContain("Optum");
     expect(text).toContain("IQVIA");
     expect(text).toMatch(/FAILED OUTPUT/i);
   });
 
-  it("quarantines rather than fabricating 3 gaps when the batch is invalid twice", async () => {
+  it("makes no model call and returns no gaps when the matrix has no candidates", async () => {
+    const fake = createFakeAnthropicClient([]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+    const noGaps: Matrix = { ...matrix, payer_gap_rows: [], cells: matrix.cells.map((c) => ({ ...c, state: "evidence" as const, flags: [] })) };
+
+    const result = await synthesize({ matrix: noGaps, studies, taxonomy: taxonomyV1, client });
+
+    expect(fake.calls).toHaveLength(0);
+    expect(result).toMatchObject({ gaps: [], candidate_count: 0, skipped: true, retries: 0 });
+    expect(result.quarantined).toBeUndefined();
+    // No call means no prompt hash to record — provenance must not imply synthesis ran.
+    expect(result.prompt_hash).toBeUndefined();
+  });
+
+  it("asks for exactly one narrative when the matrix holds one candidate, and rejects a padded answer", async () => {
+    const one: Matrix = {
+      ...matrix,
+      payer_gap_rows: [],
+      cells: matrix.cells.map((c, i) => (i === 0 ? { ...c, state: "gap" as const, flags: [] } : { ...c, state: "evidence" as const, flags: [] })),
+    };
+    const padded = JSON.stringify({ gaps: [{ q: "q1", why: "w1", d: "d1" }, { q: "invented", why: "w2", d: "d2" }] });
+    const fake = createFakeAnthropicClient([{ text: padded }, { text: JSON.stringify({ gaps: [{ q: "q1", why: "w1", d: "d1" }] }) }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await synthesize({ matrix: one, studies, taxonomy: taxonomyV1, client });
+
+    // One candidate must not shrink the output budget below what a single narrative needs.
+    expect(fake.calls[0]!.max_tokens).toBe(924);
+    expect(fake.calls).toHaveLength(2); // the padded answer failed validation and was re-asked
+    expect(result.candidate_count).toBe(1);
+    expect(result.gaps).toEqual([{ q: "q1", why: "w1", d: "d1", gap_type: "cell" }]);
+  });
+
+  it("quarantines rather than fabricating gaps when the batch is invalid twice", async () => {
     const fake = createFakeAnthropicClient([{ text: "not json" }, { text: "still not json" }]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 

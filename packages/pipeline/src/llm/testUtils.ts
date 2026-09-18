@@ -1,7 +1,22 @@
 // Test-only helpers: a fake Anthropic client that NEVER calls the real API. Colocated here
 // (rather than under fixtures/) because it's TypeScript test infrastructure, not fixture data.
 import Anthropic from "@anthropic-ai/sdk";
+import type { ScreenObservations } from "@egm/shared";
 import type { AnthropicMessagesClient } from "./client.js";
+
+/** One screening observation record that the screening sheet includes (S-99), with overrides —
+ * e.g. `{ human_subjects: "no" }` for one it excludes (S-02). */
+export function screenObservation(id: string, overrides: Partial<ScreenObservations> = {}): { id: string } & ScreenObservations {
+  return {
+    id,
+    record_type: "study",
+    human_subjects: "yes",
+    drug_role: "intervention",
+    evidence_type: "trial_randomized",
+    results: "reported",
+    ...overrides,
+  };
+}
 
 export interface CannedResponse {
   text: string;

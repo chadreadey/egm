@@ -5,9 +5,8 @@ import { describe, expect, it } from "vitest";
 import Anthropic from "@anthropic-ai/sdk";
 import { createModelClient } from "./client.js";
 import { callStructured, promptHash, withTokenBucketPacing } from "./callStructured.js";
-import { classifyBatchSchema, screenBatchSchema } from "./schemas.js";
-import { salvageJsonArray } from "./salvage.js";
-import { createFakeAnthropicClient } from "./testUtils.js";
+import { classifyBatchSchema, screenBatchSchema, screenObservationItemSchema } from "./schemas.js";
+import { createFakeAnthropicClient, screenObservation } from "./testUtils.js";
 import type { Taxonomy } from "@egm/shared";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +24,7 @@ const USER = "Classify these studies: [...]";
 describe("callStructured", () => {
   it("returns ok on a valid first response", async () => {
     const fake = createFakeAnthropicClient([
-      { text: JSON.stringify({ decisions: [{ id: "s1", include: true, reason: "in scope" }] }) },
+      { text: JSON.stringify({ observations: [screenObservation("s1")] }) },
     ]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 
@@ -39,7 +38,7 @@ describe("callStructured", () => {
 
     expect(result.ok).toBe(true);
     if (result.ok && !result.partial) {
-      expect(result.value.decisions).toHaveLength(1);
+      expect(result.value.observations).toHaveLength(1);
     }
     expect(fake.calls).toHaveLength(1);
   });
@@ -101,19 +100,41 @@ describe("callStructured", () => {
       system: SYSTEM,
       user: USER,
       maxTokens: 50,
-      salvage: (text) => {
-        const items = salvageJsonArray(text, "classifications");
-        if (items.length === 0) return null;
-        return { classifications: items } as never;
-      },
+      salvage: { arrayKey: "classifications", item: schema.shape.classifications.element },
     });
 
     expect(fake.calls).toHaveLength(1); // salvage succeeds on first attempt, no re-ask needed
     expect(result.ok).toBe(true);
     if (result.ok && result.partial) {
-      expect(result.value.classifications).toHaveLength(4);
+      // s4 is complete JSON but uses design "OBS", which taxonomy v1 does not define. Salvage
+      // validates, so recovery stops there: s1–s3 survive, s4 is never reported as success.
+      expect(result.value.classifications?.map((c) => c.id)).toEqual(["s1", "s2", "s3"]);
     } else {
       throw new Error("expected a partial result");
+    }
+  });
+
+  it("returns parse_error when every salvaged record fails validation, naming the validation failure", async () => {
+    const invalidOnly = '{"observations":[{"id":"s1","record_type":"article","human_subjects":"yes","drug_role":"intervention","evidence_type":"cohort","results":"reported"},{"id":"s2","rec';
+    const fake = createFakeAnthropicClient([
+      { text: invalidOnly, stop_reason: "max_tokens" },
+      { text: invalidOnly, stop_reason: "max_tokens" },
+    ]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema: screenBatchSchema(),
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 50,
+      salvage: { arrayKey: "observations", item: screenObservationItemSchema },
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.class).toBe("parse_error");
+      expect(result.message).toMatch(/failed schema validation/);
     }
   });
 
@@ -130,10 +151,7 @@ describe("callStructured", () => {
       system: SYSTEM,
       user: USER,
       maxTokens: 50,
-      salvage: (text) => {
-        const items = salvageJsonArray(text, "decisions");
-        return items.length === 0 ? null : ({ decisions: items } as never);
-      },
+      salvage: { arrayKey: "observations", item: screenObservationItemSchema },
     });
 
     expect(result.ok).toBe(false);
@@ -226,7 +244,7 @@ describe("callStructured — retry on transient send failures", () => {
   it("retries a 429 and succeeds on the 2nd attempt — no quarantine, message-parsed wait honored", async () => {
     const fake = createFakeAnthropicClient([
       { error: rateLimitError("Please try again in 0.01s") },
-      { text: JSON.stringify({ decisions: [{ id: "s1", include: true, reason: "in scope" }] }) },
+      { text: JSON.stringify({ observations: [screenObservation("s1")] }) },
     ]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
     const sleeps: number[] = [];
@@ -288,7 +306,7 @@ describe("callStructured — retry on transient send failures", () => {
     );
     const fake = createFakeAnthropicClient([
       { error: err },
-      { text: JSON.stringify({ decisions: [{ id: "s1", include: true, reason: "in scope" }] }) },
+      { text: JSON.stringify({ observations: [screenObservation("s1")] }) },
     ]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
     const sleeps: number[] = [];
@@ -317,7 +335,7 @@ describe("callStructured — retry on transient send failures", () => {
     );
     const fake = createFakeAnthropicClient([
       { error: serverError },
-      { text: JSON.stringify({ decisions: [{ id: "s1", include: true, reason: "in scope" }] }) },
+      { text: JSON.stringify({ observations: [screenObservation("s1")] }) },
     ]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 

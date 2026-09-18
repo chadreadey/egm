@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { salvageJsonArray } from "./salvage.js";
+import { z } from "zod";
+import { salvageJsonArray, salvageValidatedPrefix } from "./salvage.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturesDir = path.resolve(here, "../../fixtures/llm");
@@ -34,5 +35,25 @@ describe("salvageJsonArray", () => {
   it("returns an empty array when the array is truncated before any complete object", () => {
     const text = `{"decisions":[{"id":"a","inc`;
     expect(salvageJsonArray(text, "decisions")).toEqual([]);
+  });
+
+  it("stops at a brace-balanced but invalid JSON object instead of skipping it, so positions never shift", () => {
+    const text = `{"gaps":[{"q":"a"},{"q":"b",},{"q":"c"}]}`;
+    expect(salvageJsonArray(text, "gaps")).toEqual([{ q: "a" }]);
+  });
+});
+
+describe("salvageValidatedPrefix", () => {
+  const item = z.object({ q: z.string() });
+
+  it("keeps the contiguous prefix of schema-valid items and says where it stopped", () => {
+    const text = `{"gaps":[{"q":"a"},{"q":1},{"q":"c"},{"q":"d`;
+    const result = salvageValidatedPrefix(text, "gaps", item);
+    expect(result.items).toEqual([{ q: "a" }]);
+    expect(result.stoppedAt?.index).toBe(1);
+  });
+
+  it("returns every recovered item when all are valid", () => {
+    expect(salvageValidatedPrefix(`{"gaps":[{"q":"a"},{"q":"b"},{"q"`, "gaps", item)).toEqual({ items: [{ q: "a" }, { q: "b" }] });
   });
 });

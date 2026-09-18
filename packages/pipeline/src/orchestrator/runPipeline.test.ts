@@ -8,7 +8,7 @@ import { createCache } from "../retrieval/cache.js";
 import { RetrievalError } from "../retrieval/errors.js";
 import { loadBiosimilarFixture } from "../synonyms/purpleBook.js";
 import { createModelClient } from "../llm/client.js";
-import { createFakeAnthropicClient } from "../llm/testUtils.js";
+import { createFakeAnthropicClient, screenObservation } from "../llm/testUtils.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { runPipeline } from "./runPipeline.js";
@@ -61,7 +61,7 @@ describe("runPipeline", () => {
 
     const screenResponse = {
       text: JSON.stringify({
-        decisions: studyIds.map((id) => ({ id, include: true, reason: "in scope" })),
+        observations: studyIds.map((id) => screenObservation(id)),
       }),
     };
     const classifyResponse = {
@@ -76,12 +76,13 @@ describe("runPipeline", () => {
         })),
       }),
     };
+    // The tiny taxonomy's matrix holds exactly two candidates (OUT1 x DESIGN_A partial, OUT2 x
+    // DESIGN_A gap), so synthesis asks for exactly two narratives — never a padded three.
     const synthesizeResponse = {
       text: JSON.stringify({
         gaps: [
           { q: "q1", why: "why1", d: "d1" },
           { q: "q2", why: "why2", d: "d2" },
-          { q: "q3", why: "why3", d: "d3" },
         ],
       }),
     };
@@ -107,7 +108,8 @@ describe("runPipeline", () => {
     expect(run.candidates_count).toBe(5);
     expect(run.included_count).toBe(5);
     expect(run.studies).toHaveLength(5);
-    expect(run.gaps).toHaveLength(3);
+    expect(run.gaps).toHaveLength(2);
+    expect(run.prompt_hashes.screen_sheet).toBeDefined();
     expect(run.queries.length).toBeGreaterThan(0);
     expect(run.queries.every((q) => typeof q.query_string === "string" && q.query_string.length > 0)).toBe(true);
     expect(run.prompt_hashes.screen).toBeDefined();
@@ -139,6 +141,61 @@ describe("runPipeline", () => {
     expect(screenProgress[screenProgress.length - 1]!.counts).toEqual({ done: 5, total: 5 });
     const classifyProgress = progressEvents.filter((p) => p.step === "classify");
     expect(classifyProgress[classifyProgress.length - 1]!.counts).toEqual({ done: 5, total: 5 });
+  });
+
+  it("counts only matrix-eligible studies as included, reporting review-parked records separately", async () => {
+    const esearchFixture = await readFixture("esearch-ustekinumab.json");
+    const efetchFixture = await readFixture("efetch-ustekinumab.xml");
+    const ctgovFixture = await readFixture("ctgov-ustekinumab.json");
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("esearch")) return new Response(esearchFixture, { status: 200 });
+      if (url.includes("efetch")) return new Response(efetchFixture, { status: 200 });
+      if (url.includes("/studies")) return new Response(ctgovFixture, { status: 200 });
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const http = createHttp({ fetch: fetchMock });
+    const cache = createCache({ dir: join(dir, "cache-parked") });
+    const taxonomy = await loadTinyTaxonomy();
+    const fixture = loadBiosimilarFixture();
+    const studyIds = ["30000001", "30000002", "30000003", "NCT05000001", "NCT05000002"];
+    const parkedId = "30000003";
+
+    const fakeAnthropic = createFakeAnthropicClient([
+      {
+        text: JSON.stringify({
+          // One record the model could not read: routed to review (S-07), never excluded.
+          observations: studyIds.map((id) =>
+            id === parkedId ? screenObservation(id, { human_subjects: "unclear" }) : screenObservation(id),
+          ),
+        }),
+      },
+      {
+        text: JSON.stringify({
+          classifications: studyIds.map((id) => ({ id, d: "DESIGN_A", o: ["OUT1"], pop: "adult", geo: "US", ind: "psoriatic arthritis" })),
+        }),
+      },
+      { text: JSON.stringify({ gaps: [{ q: "q1", why: "why1", d: "d1" }, { q: "q2", why: "why2", d: "d2" }] }) },
+    ]);
+    const modelClient = createModelClient({ anthropic: fakeAnthropic, model: "fake-model" });
+
+    const progressEvents: Array<{ step: string; status: string; counts: Record<string, number> | undefined }> = [];
+    const run = await runPipeline(
+      { subjects: ["ustekinumab"] },
+      { http, cache, modelClient, taxonomy, fixture, pubmedConfig, now: () => Date.parse("2026-09-07T12:00:00.000Z"), idGen: () => "run_parked" },
+      (e) => progressEvents.push({ step: e.step, status: e.status, counts: e.counts }),
+    );
+
+    const parked = run.studies.find((s) => s.id === parkedId)!;
+    expect(parked.screen?.include).toBe(true); // never an exclusion
+    expect(parked.needs_review).toBe(true);
+
+    // The parked record is out of the matrix, so it must be out of included_count too.
+    expect(run.included_count).toBe(4);
+    expect(run.candidates_count).toBe(5);
+    const screenDone = progressEvents.find((e) => e.step === "screen" && e.status === "done");
+    expect(screenDone?.counts).toMatchObject({ included: 4, parked: 1 });
   });
 
   it("marks the run failed with error.class circuit_open on a forced NCBI breaker trip, with no guessed cause in the message", async () => {

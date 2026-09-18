@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Study, Taxonomy } from "@egm/shared";
 import { createModelClient } from "../llm/client.js";
 import { ProviderApiError } from "../llm/providerError.js";
-import { createFakeAnthropicClient } from "../llm/testUtils.js";
+import { createFakeAnthropicClient, screenObservation } from "../llm/testUtils.js";
 import { screenStudies } from "./screen.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -15,11 +15,11 @@ const taxonomyV1: Taxonomy = JSON.parse(
 );
 
 const studies20: Study[] = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-studies.json"), "utf8"));
-const decisions20 = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-decisions.json"), "utf8"));
+const observations20 = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-observations.json"), "utf8"));
 
 describe("screenStudies", () => {
   it("screens a 20-study batch: 15 included, 5 excluded, every reason <= 120 chars", async () => {
-    const fake = createFakeAnthropicClient([{ text: JSON.stringify(decisions20) }]);
+    const fake = createFakeAnthropicClient([{ text: JSON.stringify(observations20) }]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 
     const result = await screenStudies({
@@ -45,7 +45,7 @@ describe("screenStudies", () => {
   });
 
   it("injects the synonym list into the rendered prompt", async () => {
-    const fake = createFakeAnthropicClient([{ text: JSON.stringify({ decisions: [] }) }]);
+    const fake = createFakeAnthropicClient([{ text: JSON.stringify({ observations: [] }) }]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 
     await screenStudies({
@@ -69,7 +69,7 @@ describe("screenStudies", () => {
     const fake = createFakeAnthropicClient([
       { text: "not json at all" },
       { text: "still not json" },
-      { text: JSON.stringify({ decisions: six.slice(3).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) },
+      { text: JSON.stringify({ observations: six.slice(3).map((s) => screenObservation(s.id)) }) },
     ]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 
@@ -104,8 +104,8 @@ describe("screenStudies", () => {
     // batch of 4 -> 413 -> split into [2,2] -> each half succeeds.
     const fake = createFakeAnthropicClient([
       { error: tooLarge() },
-      { text: JSON.stringify({ decisions: four.slice(0, 2).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) },
-      { text: JSON.stringify({ decisions: four.slice(2).map((s) => ({ id: s.id, include: false, reason: "no" })) }) },
+      { text: JSON.stringify({ observations: four.slice(0, 2).map((s) => screenObservation(s.id)) }) },
+      { text: JSON.stringify({ observations: four.slice(2).map((s) => screenObservation(s.id, { human_subjects: "no" })) }) },
     ]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });
 
@@ -145,11 +145,57 @@ describe("screenStudies", () => {
     expect(result.studies[0]!.needs_review).toBe(true);
   });
 
+  it("decides inclusion from observations via the sheet, and records rule, observations, and review reasons", async () => {
+    const four = studies20.slice(0, 4);
+    const fake = createFakeAnthropicClient([
+      {
+        text: JSON.stringify({
+          observations: [
+            screenObservation("s1"),
+            screenObservation("s2", { record_type: "notice" }),
+            screenObservation("s3", { evidence_type: "unclear" }),
+            // s4 omitted: the model returned nothing for it.
+          ],
+        }),
+      },
+    ]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await screenStudies({ studies: four, synonyms: ["ustekinumab"], taxonomy: taxonomyV1, client, batchSize: 4, concurrency: 1 });
+    const [s1, s2, s3, s4] = result.studies;
+
+    expect(s1!.screen).toMatchObject({ include: true, rule: "S-99", observations: { evidence_type: "trial_randomized" } });
+    expect(s1!.needs_review).toBe(false);
+
+    expect(s2!.screen).toMatchObject({ include: false, rule: "S-01" });
+    expect(s2!.needs_review).toBe(false);
+
+    // Unclear routes to review: kept in (never silently excluded) but parked out of the matrix.
+    expect(s3!.screen).toMatchObject({ include: true, rule: "S-07" });
+    expect(s3!.needs_review).toBe(true);
+    expect(s3!.review_reason).toMatch(/evidence_type unclear/);
+
+    expect(s4!.screen).toBeUndefined();
+    expect(s4!.needs_review).toBe(true);
+    expect(s4!.review_reason).toMatch(/no observations/);
+    expect(result.sheet_version).toBeDefined();
+  });
+
+  it("sends a prompt that asks for observations, never an include/exclude verdict or free-text reason", async () => {
+    const fake = createFakeAnthropicClient([{ text: JSON.stringify({ observations: [screenObservation("s1")] }) }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+    await screenStudies({ studies: [studies20[0]!], synonyms: ["ustekinumab"], taxonomy: taxonomyV1, client, batchSize: 1, concurrency: 1 });
+
+    const sentUser = String(fake.calls[0]!.messages[0]!.content);
+    expect(sentUser).toContain('"observations"');
+    expect(sentUser).not.toMatch(/"include"|"reason"/);
+  });
+
   describe("onProgress", () => {
     it("emits one progress event per batch, ending at total/total (20 records, batch size 4 -> 5 events)", async () => {
       const twenty = studies20;
       const responses = Array.from({ length: 5 }, (_, i) =>
-        ({ text: JSON.stringify({ decisions: twenty.slice(i * 4, i * 4 + 4).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) }),
+        ({ text: JSON.stringify({ observations: twenty.slice(i * 4, i * 4 + 4).map((s) => screenObservation(s.id)) }) }),
       );
       const fake = createFakeAnthropicClient(responses);
       const client = createModelClient({ anthropic: fake, model: "test-model" });
@@ -177,8 +223,8 @@ describe("screenStudies", () => {
       const tooLarge = () => new ProviderApiError("too large", { class: "request_too_large" });
       const fake = createFakeAnthropicClient([
         { error: tooLarge() },
-        { text: JSON.stringify({ decisions: four.slice(0, 2).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) },
-        { text: JSON.stringify({ decisions: four.slice(2).map((s) => ({ id: s.id, include: false, reason: "no" })) }) },
+        { text: JSON.stringify({ observations: four.slice(0, 2).map((s) => screenObservation(s.id)) }) },
+        { text: JSON.stringify({ observations: four.slice(2).map((s) => screenObservation(s.id, { human_subjects: "no" })) }) },
       ]);
       const client = createModelClient({ anthropic: fake, model: "test-model" });
 
@@ -206,7 +252,7 @@ describe("screenStudies", () => {
       const fake = createFakeAnthropicClient([
         { text: "not json at all" },
         { text: "still not json" },
-        { text: JSON.stringify({ decisions: six.slice(3).map((s) => ({ id: s.id, include: true, reason: "ok" })) }) },
+        { text: JSON.stringify({ observations: six.slice(3).map((s) => screenObservation(s.id)) }) },
       ]);
       const client = createModelClient({ anthropic: fake, model: "test-model" });
 

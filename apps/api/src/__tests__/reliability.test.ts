@@ -18,7 +18,7 @@ import {
   runPipeline,
   RetrievalError,
 } from "@egm/pipeline";
-import { createFakeAnthropicClient } from "./testHelpers.js";
+import { createFakeAnthropicClient, screenObservation } from "./testHelpers.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const retrievalFixturesDir = join(here, "..", "..", "..", "..", "packages", "pipeline", "fixtures", "retrieval");
@@ -70,17 +70,14 @@ describe("reliability: quarantine -> partial", () => {
     const studyIds = ["30000001", "30000002", "30000003", "NCT05000001", "NCT05000002"];
 
     const screenResponse = {
-      text: JSON.stringify({ decisions: studyIds.map((id) => ({ id, include: true, reason: "in scope" })) }),
+      text: JSON.stringify({ observations: studyIds.map((id) => screenObservation(id)) }),
     };
     // classify: both attempts (initial + one re-ask) return invalid JSON -> quarantine.
     const invalidClassifyResponse = { text: "not json at all" };
     const synthesizeResponse = {
       text: JSON.stringify({
-        gaps: [
-          { q: "q1", why: "why1", d: "d1" },
-          { q: "q2", why: "why2", d: "d2" },
-          { q: "q3", why: "why3", d: "d3" },
-        ],
+        // With classify quarantined the matrix holds one candidate cell, so one narrative.
+        gaps: [{ q: "q1", why: "why1", d: "d1" }],
       }),
     };
 
@@ -109,6 +106,8 @@ describe("reliability: quarantine -> partial", () => {
     const classifyQuarantine = run.quarantined_batches?.find((q) => q.stage === "classify");
     expect(classifyQuarantine).toBeDefined();
     expect(classifyQuarantine?.record_ids.length).toBeGreaterThan(0);
+    // Synthesis gets exactly the candidates the matrix holds, so it is not what made this partial.
+    expect(run.quarantined_batches?.find((q) => q.stage === "synthesize")).toBeUndefined();
 
     const needsReview = run.studies.filter((s) => s.needs_review === true);
     expect(needsReview.length).toBeGreaterThan(0);

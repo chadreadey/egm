@@ -21,6 +21,12 @@ import type { z } from "zod";
 import type { ErrorClass } from "@egm/shared";
 import type { ModelClient, ReasoningEffort, SendParams } from "./client.js";
 import { isProviderErrorShape, type InternalErrorClass } from "./providerError.js";
+import { salvageValidatedPrefix } from "./salvage.js";
+
+export interface SalvageSpec {
+  arrayKey: string;
+  item: z.ZodTypeAny;
+}
 
 export interface CallStructuredParams<T> {
   client: ModelClient;
@@ -33,9 +39,11 @@ export interface CallStructuredParams<T> {
   maxTokens: number;
   /** Reasoning budget hint passed through to the model client (see client.ts). */
   effort?: ReasoningEffort;
-  /** Last-resort recovery for a max_tokens truncation. Returns a partial value, or null if the
-   * text is unsalvageable (in which case the call is reported as a parse_error). */
-  salvage?: (text: string) => Partial<T> | null;
+  /** Last-resort recovery for a max_tokens truncation: the batch array's key and the schema
+   * each recovered item must pass. Recovery keeps the contiguous prefix of valid items (see
+   * salvage.ts `salvageValidatedPrefix`); if none survive, the call is a parse_error. Declared as
+   * data rather than a callback so no caller can return an unchecked object as success. */
+  salvage?: SalvageSpec;
   /** Max additional attempts (beyond the first) for a retryable send failure (rate_limit,
    * upstream_5xx, timeout). Default 4 — a batch survives up to 5 total sends before it can be
    * quarantined for a transient reason. 0 disables retrying entirely. */
@@ -257,7 +265,7 @@ async function attempt<T>(
   temperature: number | undefined,
   maxTokens: number,
   effort: ReasoningEffort | undefined,
-  salvage: ((text: string) => Partial<T> | null) | undefined,
+  salvage: SalvageSpec | undefined,
   retry: RetryConfig,
 ): Promise<AttemptOutcome<T>> {
   const sent = await sendWithRetry(
@@ -281,17 +289,20 @@ async function attempt<T>(
   const raw = extractText(message);
 
   if (message.stop_reason === "max_tokens") {
+    let invalidNote = "";
     if (salvage) {
-      const salvaged = salvage(raw);
-      if (salvaged !== null) {
-        return { kind: "partial", partialValue: salvaged, raw, errorMessage: "", retries: sent.retries };
+      const salvaged = salvageValidatedPrefix(raw, salvage.arrayKey, salvage.item);
+      if (salvaged.items.length > 0) {
+        const partialValue = { [salvage.arrayKey]: salvaged.items } as Partial<T>;
+        return { kind: "partial", partialValue, raw, errorMessage: "", retries: sent.retries };
       }
+      if (salvaged.stoppedAt) invalidNote = ` The first recovered record failed schema validation: ${salvaged.stoppedAt.error}`;
     }
     return {
       kind: "parse_error",
       raw,
       errorMessage:
-        'Response hit the max_tokens limit (stop_reason: "max_tokens") and could not be salvaged into any complete records — this is a parse_error, not a timeout.',
+        `Response hit the max_tokens limit (stop_reason: "max_tokens") and could not be salvaged into any complete, valid records — this is a parse_error, not a timeout.${invalidNote}`,
       retries: sent.retries,
     };
   }

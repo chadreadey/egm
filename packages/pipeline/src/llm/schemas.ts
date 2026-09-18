@@ -3,21 +3,37 @@
 // taxonomy (ADR-004) — never a hardcoded list of codes.
 
 import { z } from "zod";
-import type { Taxonomy, Population, Geography } from "@egm/shared";
+import type { Taxonomy, Population, Geography, ScreenObservations } from "@egm/shared";
 
-// --- Screen batch: {decisions:[{id, include, reason<=120}]} -----------------------------
+// --- Screen batch: {observations:[{id, record_type, human_subjects, drug_role, evidence_type, results}]}
+// Observations only, closed enums, no verdict and no free text (prompt-contracts-v2.md). Inclusion
+// is decided by the screening sheet (stages/screenSheet.ts), never by the model.
 
-export const screenDecisionItemSchema = z.object({
+export const RECORD_TYPE_VALUES = ["study", "registration", "notice", "unclear"] as const satisfies readonly ScreenObservations["record_type"][];
+export const HUMAN_SUBJECTS_VALUES = ["yes", "no", "unclear"] as const satisfies readonly ScreenObservations["human_subjects"][];
+export const DRUG_ROLE_VALUES = [
+  "intervention", "comparator", "switched_from", "switched_to", "one_arm_of_many", "class_only", "absent", "unclear",
+] as const satisfies readonly ScreenObservations["drug_role"][];
+export const EVIDENCE_TYPE_VALUES = [
+  "trial_randomized", "trial_nonrandomized", "cohort", "claims", "cross_sectional", "case_series", "case_report",
+  "pk_bioequivalence", "review_systematic", "review_narrative", "economic_model", "unclear",
+] as const satisfies readonly ScreenObservations["evidence_type"][];
+export const RESULTS_VALUES = ["reported", "planned_only", "unclear"] as const satisfies readonly ScreenObservations["results"][];
+
+export const screenObservationItemSchema = z.object({
   id: z.string(),
-  include: z.boolean(),
-  reason: z.string().max(120),
+  record_type: z.enum(RECORD_TYPE_VALUES),
+  human_subjects: z.enum(HUMAN_SUBJECTS_VALUES),
+  drug_role: z.enum(DRUG_ROLE_VALUES),
+  evidence_type: z.enum(EVIDENCE_TYPE_VALUES),
+  results: z.enum(RESULTS_VALUES),
 });
 
-export type ScreenDecisionItem = z.infer<typeof screenDecisionItemSchema>;
+export type ScreenObservationItem = z.infer<typeof screenObservationItemSchema>;
 
 export function screenBatchSchema() {
   return z.object({
-    decisions: z.array(screenDecisionItemSchema),
+    observations: z.array(screenObservationItemSchema),
   });
 }
 
@@ -65,7 +81,9 @@ export function classifyBatchSchema(taxonomy: Taxonomy) {
 
 export type ClassifyBatch = z.infer<ReturnType<typeof classifyBatchSchema>>;
 
-// --- Synthesize: {gaps:[...]} length exactly 3 -------------------------------------------
+// --- Synthesize: {gaps:[...]} length exactly equal to the candidate count ---------------
+// One narrative per candidate the caller ranked, never a fixed count: a fixed count makes
+// invention the only valid output when the matrix holds fewer gaps (prompt-contracts-v2.md).
 
 export const gapNarrativeItemSchema = z.object({
   q: z.string(),
@@ -74,9 +92,12 @@ export const gapNarrativeItemSchema = z.object({
   gap_type: z.enum(["payer", "coverage", "cell"]).optional(),
 });
 
-export function synthesizeSchema() {
+export function synthesizeSchema(candidateCount: number) {
+  if (!Number.isInteger(candidateCount) || candidateCount < 1) {
+    throw new Error(`synthesizeSchema: candidateCount must be a positive integer (got ${candidateCount}); skip the call at zero`);
+  }
   return z.object({
-    gaps: z.array(gapNarrativeItemSchema).length(3),
+    gaps: z.array(gapNarrativeItemSchema).length(candidateCount),
   });
 }
 

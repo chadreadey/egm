@@ -1,5 +1,6 @@
-// Step 2 — Screen (docs/01-architecture/agent-pipeline.md). Batched include/exclude decisions
-// against explicit criteria, built entirely on the finished reliability layer in ../llm/ —
+// Step 2 — Screen (docs/01-architecture/agent-pipeline.md). Batched observations — what each
+// abstract says, in closed enums — with inclusion decided in code by the screening sheet
+// (screenSheet.ts, docs/01-architecture/prompt-contracts-v2.md). Built entirely on the finished reliability layer in ../llm/ —
 // callStructured() owns validation, salvage, re-ask, retry-on-transient-failure, and
 // quarantine; this module only shapes batches, renders the prompt, folds results back onto
 // Study records, and — new — splits a batch in half and retries the halves when callStructured
@@ -10,14 +11,15 @@ import type { ErrorClass, ScreenDecision, Study, Taxonomy } from "@egm/shared";
 import {
   callStructured,
   maxTokensFor,
-  salvageJsonArray,
   screenBatchSchema,
+  screenObservationItemSchema,
   withResultCache,
   type ModelClient,
   type ResultCache,
   type ScreenBatch,
 } from "../llm/index.js";
 import { loadPrompt } from "./promptLoader.js";
+import { applyScreenSheet, SCREEN_SHEET_VERSION } from "./screenSheet.js";
 import type { QuarantinedBatch } from "./types.js";
 import {chunk, mapWithConcurrency, splitInHalf, renderStudiesInto } from "./util.js";
 
@@ -47,8 +49,10 @@ export interface ScreenStudiesResult {
    * applicable) updated. Never drops a record. */
   studies: Study[];
   quarantined: QuarantinedBatch[];
-  /** Identifies which version of prompts/screen.v1.md produced this run (see promptLoader.ts). */
+  /** Identifies which version of prompts/screen.v2.md produced this run (see promptLoader.ts). */
   prompt_hash: string;
+  /** Which screening sheet decided inclusion. Stands in for the sheet hash until Phase 2. */
+  sheet_version: string;
   timing_ms: number;
   /** Total count of retried model calls (rate_limit/upstream_5xx/timeout) across every batch —
    * see callStructured.ts. For run provenance (runPipeline.ts's `timings.model_retries`). */
@@ -80,7 +84,7 @@ export async function screenStudies(params: ScreenStudiesParams): Promise<Screen
   const concurrency = params.concurrency ?? 4;
   const start = Date.now();
 
-  const template = loadPrompt("screen.v1.md", { synonyms: synonyms.join(", ") });
+  const template = loadPrompt("screen.v2.md", { synonyms: synonyms.join(", ") });
   const schema = screenBatchSchema();
 
   const byId = new Map<string, Study>(studies.map((s) => [s.id, { ...s }]));
@@ -110,13 +114,14 @@ export async function screenStudies(params: ScreenStudiesParams): Promise<Screen
     studies: studies.map((s) => byId.get(s.id) as Study),
     quarantined,
     prompt_hash: template.prompt_hash,
+    sheet_version: SCREEN_SHEET_VERSION,
     timing_ms: Date.now() - start,
     retries: retriesRef.count,
   };
 }
 
 type BatchOutcome =
-  | { kind: "decisions"; decisions: ScreenBatch["decisions"]; retries: number }
+  | { kind: "observations"; observations: ScreenBatch["observations"]; retries: number }
   | { kind: "quarantine"; class: ErrorClass; message: string; prompt_hash: string; requestTooLarge?: boolean; retries: number };
 
 async function callAndDecide(
@@ -134,10 +139,7 @@ async function callAndDecide(
     // A per-record lookup, not a deliberation: hidden reasoning here adds cost and latency
     // without accuracy we can measure (egm-docs ADR-020). Reasoning models get "minimal".
     effort: "minimal",
-    salvage: (text) => {
-      const items = salvageJsonArray(text, "decisions");
-      return items.length === 0 ? null : ({ decisions: items } as never);
-    },
+    salvage: { arrayKey: "observations", item: screenObservationItemSchema },
   });
 
   if (!result.ok) {
@@ -150,8 +152,8 @@ async function callAndDecide(
       retries: result.retries,
     };
   }
-  const decisions = result.value.decisions ?? [];
-  return { kind: "decisions", decisions, retries: result.retries };
+  const observations = result.value.observations ?? [];
+  return { kind: "observations", observations, retries: result.retries };
 }
 
 interface ProcessBatchCtx {
@@ -243,7 +245,7 @@ function applyBatchResult(
       // Drop any prior `screen` rather than assigning `undefined` to it — exactOptionalPropertyTypes
       // forbids the latter for an optional property.
       const { screen: _drop, ...rest } = current;
-      byId.set(study.id, { ...rest, needs_review: true });
+      byId.set(study.id, { ...rest, needs_review: true, review_reason: `screen: batch quarantined (${outcome.class})` });
     }
     quarantined.push({
       stage: "screen",
@@ -256,14 +258,25 @@ function applyBatchResult(
   }
 
   const decided = new Set<string>();
-  for (const decision of outcome.decisions) {
-    if (typeof decision.reason !== "string" || decision.reason.length > 120) continue; // schema already
-    // enforces this on a full success; defensive on a salvaged partial which bypasses zod.
-    const current = byId.get(decision.id);
-    if (current === undefined) continue; // decision for an id outside this batch/run: ignore
-    decided.add(decision.id);
-    const screen: ScreenDecision = { include: decision.include, reason: decision.reason };
-    byId.set(decision.id, { ...current, screen });
+  for (const item of outcome.observations) {
+    const current = byId.get(item.id);
+    if (current === undefined) continue; // observations for an id outside this batch/run: ignore
+    if (decided.has(item.id)) continue; // a duplicated id: the first entry stands
+    decided.add(item.id);
+    const { id: _id, ...observations } = item;
+    const verdict = applyScreenSheet(observations);
+    const screen: ScreenDecision = {
+      include: verdict.outcome !== "exclude",
+      reason: verdict.reason,
+      rule: verdict.rule,
+      observations,
+    };
+    byId.set(
+      item.id,
+      verdict.outcome === "review"
+        ? { ...current, screen, needs_review: true, review_reason: verdict.reason }
+        : { ...current, screen },
+    );
   }
 
   // Any study in the batch the model did not return a decision for (a salvaged partial response
@@ -274,6 +287,6 @@ function applyBatchResult(
     const current = byId.get(study.id);
     if (current === undefined) continue;
     if (current.screen !== undefined) continue;
-    byId.set(study.id, { ...current, needs_review: true });
+    byId.set(study.id, { ...current, needs_review: true, review_reason: "screen: model returned no observations for this record" });
   }
 }

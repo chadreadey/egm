@@ -17,7 +17,7 @@ import {
   M1_TAXONOMY_SUBJECT,
 } from "@egm/pipeline";
 import { createStore } from "../db.js";
-import { createFakeAnthropicClient } from "./testHelpers.js";
+import { createFakeAnthropicClient, screenObservation } from "./testHelpers.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 // apps/api/src/__tests__ -> packages/pipeline/fixtures/retrieval (read-only: reusing an
@@ -83,10 +83,8 @@ describe("provenance contract", () => {
 
     const screenResponse = {
       text: JSON.stringify({
-        decisions: studyIds.map((id) =>
-          id === excludedId
-            ? { id, include: false, reason: "wrong drug — different biologic entirely" }
-            : { id, include: true, reason: "right drug, in scope" },
+        observations: studyIds.map((id) =>
+          id === excludedId ? screenObservation(id, { drug_role: "absent" }) : screenObservation(id),
         ),
       }),
     };
@@ -107,7 +105,6 @@ describe("provenance contract", () => {
         gaps: [
           { q: "q1", why: "why1", d: "d1" },
           { q: "q2", why: "why2", d: "d2" },
-          { q: "q3", why: "why3", d: "d3" },
         ],
       }),
     };
@@ -190,6 +187,6 @@ describe("provenance contract", () => {
     // Round-trip fidelity of the rest of the provenance-bearing fields.
     expect(reloaded.taxonomy_version).toBe(taxonomy.version);
     expect(reloaded.model_id).toBe("fake-model-provenance");
-    expect(reloaded.gaps).toHaveLength(3);
+    expect(reloaded.gaps).toHaveLength(2); // the tiny taxonomy matrix holds two candidates
   });
 });

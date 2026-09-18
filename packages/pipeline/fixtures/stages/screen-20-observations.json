@@ -1,0 +1,164 @@
+{
+  "observations": [
+    {
+      "id": "s1",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s2",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s3",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s4",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s5",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s6",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s7",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s8",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s9",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s10",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s11",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s12",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s13",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s14",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s15",
+      "record_type": "study",
+      "human_subjects": "yes",
+      "drug_role": "intervention",
+      "evidence_type": "trial_randomized",
+      "results": "reported"
+    },
+    {
+      "id": "s16",
+      "record_type": "study",
+      "human_subjects": "no",
+      "drug_role": "intervention",
+      "evidence_type": "unclear",
+      "results": "reported"
+    },
+    {
+      "id": "s17",
+      "record_type": "study",
+      "human_subjects": "no",
+      "drug_role": "intervention",
+      "evidence_type": "unclear",
+      "results": "reported"
+    },
+    {
+      "id": "s18",
+      "record_type": "study",
+      "human_subjects": "no",
+      "drug_role": "intervention",
+      "evidence_type": "unclear",
+      "results": "reported"
+    },
+    {
+      "id": "s19",
+      "record_type": "study",
+      "human_subjects": "no",
+      "drug_role": "intervention",
+      "evidence_type": "unclear",
+      "results": "reported"
+    },
+    {
+      "id": "s20",
+      "record_type": "study",
+      "human_subjects": "no",
+      "drug_role": "intervention",
+      "evidence_type": "unclear",
+      "results": "reported"
+    }
+  ]
+}

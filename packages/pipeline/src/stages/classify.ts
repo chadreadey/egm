@@ -17,7 +17,6 @@ import {
   callStructured,
   classifyBatchSchema,
   maxTokensFor,
-  salvageJsonArray,
   withResultCache,
   type ClassifyBatch,
   type ModelClient,
@@ -142,10 +141,7 @@ async function callAndDecide(
     // A per-record lookup, not a deliberation: hidden reasoning here adds cost and latency
     // without accuracy we can measure (egm-docs ADR-020). Reasoning models get "minimal".
     effort: "minimal",
-    salvage: (text) => {
-      const items = salvageJsonArray(text, "classifications");
-      return items.length === 0 ? null : ({ classifications: items } as never);
-    },
+    salvage: { arrayKey: "classifications", item: schema.shape.classifications.element },
   });
 
   if (!result.ok) {

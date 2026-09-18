@@ -23,7 +23,7 @@ Four steps, each independently inspectable and independently evaluable. The M0 p
 
 ## Step 4 — Synthesize (LLM, single call)
 
-- Input: the assembled matrix counts + zero-cells + payer-gap rows (ADR-010) + study titles. Payer gaps are named as such in the narrative — "no claims-based evidence exists for X" is the sentence a managed-care audience acts on, and it outranks a generic empty cell when selecting the top 3. Output: top-3 gap narratives `{q, why, d}` constrained to designs the user can actually execute.
+- Input: the assembled matrix counts + zero-cells + payer-gap rows (ADR-010) + study titles. Payer gaps are named as such in the narrative — "no claims-based evidence exists for X" is the sentence a managed-care audience acts on, and it outranks a generic empty cell when selecting the top 3. Output: one gap narrative `{q, why, d}` per ranked candidate cell, at most 3 and possibly none (no model call at zero), constrained to designs the user can actually execute.
 
   **Free, public data only** (ADR-015). A run may carry a free-text `analyst_note`, but the
   default and the assumption is data anyone can reach: surveys and discrete-choice experiments, chart review at

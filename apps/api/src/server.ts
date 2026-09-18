@@ -170,9 +170,9 @@ export interface BuildAppOptions {
 /** The prompt files and taxonomy the pipeline reads at run time. Missing = misbuilt artifact. */
 export function assertRuntimeFiles(): void {
   const required = [
-    path.join(PROMPTS_DIR, "screen.v1.md"),
+    path.join(PROMPTS_DIR, "screen.v2.md"),
     path.join(PROMPTS_DIR, "classify.v1.md"),
-    path.join(PROMPTS_DIR, "synthesize.v1.md"),
+    path.join(PROMPTS_DIR, "synthesize.v2.md"),
     path.join(PROMPTS_DIR, "research-agenda.v1.md"),
     DEFAULT_TAXONOMY_PATH,
   ];

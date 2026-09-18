@@ -51,8 +51,8 @@ describe("loadPromptFile", () => {
 
 describe("loadPrompt", () => {
   it("resolves real prompt files from the repo's prompts/ directory", () => {
-    const { text } = loadPrompt("screen.v1.md", { synonyms: "ustekinumab" });
+    const { text } = loadPrompt("screen.v2.md", { synonyms: "ustekinumab" });
     expect(text).toContain("ustekinumab");
-    expect(text).toContain("FM-3"); // asymmetric uncertainty rule present
+    expect(text).toMatch(/not deciding whether a\s+record belongs/); // observations, not verdicts
   });
 });

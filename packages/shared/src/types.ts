@@ -16,10 +16,31 @@ export type SourceTier = "indexed" | "trials_registry" | "grey";
 export type Population = "adult" | "pediatric" | "mixed" | "unclear";
 export type Geography = "US" | "non-US" | "multinational" | "unclear";
 
+/** What the screening model read off one record — closed enums, no verdict, no free text
+ * (docs/01-architecture/prompt-contracts-v2.md). `unclear` is the uncertainty channel. */
+export interface ScreenObservations {
+  record_type: "study" | "registration" | "notice" | "unclear";
+  human_subjects: "yes" | "no" | "unclear";
+  drug_role:
+    | "intervention" | "comparator" | "switched_from" | "switched_to" | "one_arm_of_many"
+    | "class_only" | "absent" | "unclear";
+  evidence_type:
+    | "trial_randomized" | "trial_nonrandomized" | "cohort" | "claims" | "cross_sectional"
+    | "case_series" | "case_report" | "pk_bioequivalence" | "review_systematic"
+    | "review_narrative" | "economic_model" | "unclear";
+  results: "reported" | "planned_only" | "unclear";
+}
+
 export interface ScreenDecision {
   include: boolean;
-  /** <= 120 chars; shown verbatim in the provenance panel. */
+  /** <= 120 chars; shown verbatim in the provenance panel. Computed from the sheet row that
+   * decided, never written by the model. */
   reason: string;
+  /** Screening-sheet row id that produced this decision (e.g. "S-01"). */
+  rule?: string;
+  /** The observations the decision was derived from. Persisted so a sheet change can re-derive
+   * the verdict without another model call. */
+  observations?: ScreenObservations;
 }
 
 export interface Classification {

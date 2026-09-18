@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { createModelClient } from "./client.js";
 import { createOpenAICompatClient } from "./openaiCompat.js";
 import { callStructured } from "./callStructured.js";
-import { screenBatchSchema } from "./schemas.js";
-import { salvageJsonArray } from "./salvage.js";
+import { screenBatchSchema, screenObservationItemSchema } from "./schemas.js";
+import { screenObservation } from "./testUtils.js";
 
 interface FakeFetchCall {
   url: string;
@@ -105,7 +105,7 @@ describe("createOpenAICompatClient — request shape", () => {
 
 describe("createOpenAICompatClient — response mapping", () => {
   it("maps finish_reason: length to stop_reason: max_tokens, and callStructured salvages a truncated response", async () => {
-    const truncated = '{"decisions":[{"id":"s1","include":true,"reason":"ok"},{"id":"s2","include":fal';
+    const truncated = `{"observations":[${JSON.stringify(screenObservation("s1"))},{"id":"s2","record_type":"stu`;
     const { fetch: fakeF } = fakeFetch(() =>
       jsonResponse(200, {
         choices: [{ message: { content: truncated }, finish_reason: "length" }],
@@ -121,17 +121,14 @@ describe("createOpenAICompatClient — response mapping", () => {
       system: "sys",
       user: "usr",
       maxTokens: 50,
-      salvage: (text) => {
-        const items = salvageJsonArray(text, "decisions");
-        return items.length === 0 ? null : ({ decisions: items } as never);
-      },
+      salvage: { arrayKey: "observations", item: screenObservationItemSchema },
     });
 
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.partial).toBe(true);
       if (result.partial) {
-        expect(result.value.decisions).toHaveLength(1);
+        expect(result.value.observations).toHaveLength(1);
       }
     }
   });
@@ -246,7 +243,7 @@ describe("createOpenAICompatClient — error mapping", () => {
       return jsonResponse(200, {
         choices: [
           {
-            message: { content: JSON.stringify({ decisions: [{ id: "s1", include: true, reason: "ok" }] }) },
+            message: { content: JSON.stringify({ observations: [screenObservation("s1")] }) },
             finish_reason: "stop",
           },
         ],
