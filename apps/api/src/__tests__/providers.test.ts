@@ -54,7 +54,7 @@ describe("GET /api/providers", () => {
     const res = await app.inject({ method: "GET", url: "/api/providers" });
     expect(res.statusCode).toBe(200);
     const body = res.json() as { default: string; profiles: Array<{ id: string; available: boolean }> };
-    expect(body.default).toBe("openai");
+    expect(body.default).toBe("claude"); // Claude Sonnet 5 is the base model
     expect(body.profiles.some((p) => p.id === "groq" && p.available)).toBe(true);
     expect(res.body).not.toContain("gsk_super_secret");
   });

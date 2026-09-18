@@ -45,7 +45,7 @@ export interface SynthesizeResult {
   retries: number;
 }
 
-const SYSTEM = "You are the Evidence Gap Mapper synthesis assistant. Output only JSON matching the requested schema — no prose, no markdown fences.";
+const SYSTEM = "You are the Evidence Gap Mapper synthesis assistant. Output only JSON matching the requested schema — no prose, no markdown fences. Never include internal or system XML tags in your response.";
 
 interface GapCandidate {
   outcome: string;

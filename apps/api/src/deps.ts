@@ -35,8 +35,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // apps/api/src/deps.ts -> repo root taxonomy/taxonomy_v1.json
 export const DEFAULT_TAXONOMY_PATH = path.resolve(here, "../../../taxonomy/taxonomy_v1.json");
 
-export const DEFAULT_MODEL = "claude-sonnet-4-5-20250929";
-
 /** True when the env var required by the DEFAULT provider profile is present. Used as the
  * pre-pipeline 503 gate for requests that don't name a profile explicitly; a request naming a
  * specific (possibly different) profile is checked with `missingProviderEnvVar(process.env,

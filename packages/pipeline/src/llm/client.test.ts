@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createModelClient } from "./client.js";
 import { createFakeAnthropicClient } from "./testUtils.js";
-import { reasoningEffortOf } from "./client.js";
+import { reasoningEffortOf, rejectsSamplingParams } from "./client.js";
 
 describe("createModelClient", () => {
   it("never touches the real network — uses the injected fake", async () => {
@@ -49,5 +49,43 @@ describe("reasoning effort on send params", () => {
     expect(JSON.stringify(sent)).not.toContain("minimal");
     expect(Object.keys(sent)).not.toContain("effort");
     expect(reasoningEffortOf({ ...sent })).toBeUndefined();
+  });
+
+  describe("the Claude generation that removed sampling params", () => {
+    // Sending temperature to these models is a 400 on every call — which would quarantine every
+    // batch in a run, the exact failure Phase 1 set out to remove.
+    it.each(["claude-sonnet-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-sonnet-5-20260115"])(
+      "sends no temperature to %s, and turns thinking off so max_tokens is all records",
+      async (model) => {
+        const fake = createFakeAnthropicClient([{ text: "a" }]);
+        const client = createModelClient({ anthropic: fake, model });
+
+        await client.send({ system: "sys", user: "usr", maxTokens: 321, temperature: 0 });
+
+        expect(fake.calls[0]!.temperature).toBeUndefined();
+        expect(fake.calls[0]!.thinking).toEqual({ type: "disabled" });
+        expect(fake.calls[0]!.max_tokens).toBe(321);
+      },
+    );
+
+    it.each(["claude-sonnet-4-5-20250929", "claude-haiku-4-5", "claude-sonnet-4-6", "gpt-5", "moonshotai/kimi-k2-instruct"])(
+      "keeps deterministic temperature for %s and says nothing about thinking",
+      async (model) => {
+        const fake = createFakeAnthropicClient([{ text: "a" }]);
+        const client = createModelClient({ anthropic: fake, model });
+
+        await client.send({ system: "sys", user: "usr", maxTokens: 100 });
+
+        expect(fake.calls[0]!.temperature).toBe(0);
+        expect(fake.calls[0]!.thinking).toBeUndefined();
+      },
+    );
+
+    it("classifies model ids by prefix, so dated snapshots match the bare id", () => {
+      expect(rejectsSamplingParams("claude-sonnet-5")).toBe(true);
+      expect(rejectsSamplingParams("claude-fable-5-1")).toBe(true);
+      expect(rejectsSamplingParams("claude-sonnet-4-5-20250929")).toBe(false);
+      expect(rejectsSamplingParams("gpt-5")).toBe(false);
+    });
   });
 });

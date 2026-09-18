@@ -72,8 +72,8 @@ describe("listProfiles", () => {
 });
 
 describe("defaultProfileId", () => {
-  it("defaults to openai when nothing is set (groq's free tier was far too slow)", () => {
-    expect(defaultProfileId({})).toBe("openai");
+  it("defaults to claude (Sonnet 5) when nothing is set", () => {
+    expect(defaultProfileId({})).toBe("claude");
   });
 
   it("honors EGM_DEFAULT_PROVIDER when it names a known profile", () => {
@@ -82,14 +82,14 @@ describe("defaultProfileId", () => {
   });
 
   it("does not honor EGM_DEFAULT_PROVIDER=groq unless EGM_ENABLE_GROQ=1 is also set", () => {
-    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "groq" })).toBe("openai");
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "groq" })).toBe("claude");
     expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "groq", EGM_ENABLE_GROQ: "1" })).toBe("groq");
   });
 
-  it("falls back to openai when EGM_DEFAULT_PROVIDER names an unknown or unavailable-shaped profile", () => {
-    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "made-up" })).toBe("openai");
+  it("falls back to claude when EGM_DEFAULT_PROVIDER names an unknown or unavailable-shaped profile", () => {
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "made-up" })).toBe("claude");
     // "custom" is unknown without EGM_MODEL_BASE_URL set.
-    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "custom" })).toBe("openai");
+    expect(defaultProfileId({ EGM_DEFAULT_PROVIDER: "custom" })).toBe("claude");
   });
 
   it("honors EGM_DEFAULT_PROVIDER=custom once EGM_MODEL_BASE_URL is set", () => {
@@ -104,7 +104,7 @@ describe("defaultProfileId", () => {
   });
 
   it("the legacy EGM_PROVIDER=kimi-groq alias also needs EGM_ENABLE_GROQ=1 to resolve", () => {
-    expect(defaultProfileId({ EGM_PROVIDER: "kimi-groq" })).toBe("openai");
+    expect(defaultProfileId({ EGM_PROVIDER: "kimi-groq" })).toBe("claude");
     expect(defaultProfileId({ EGM_PROVIDER: "kimi-groq", EGM_ENABLE_GROQ: "1" })).toBe("groq");
   });
 
@@ -228,9 +228,9 @@ describe("createProfileClient — throughput", () => {
 });
 
 describe("missingProviderEnvVar", () => {
-  it("names the key env var missing for the default profile (openai) when nothing is set", () => {
-    expect(missingProviderEnvVar({})).toBe("OPENAI_API_KEY");
-    expect(missingProviderEnvVar({ OPENAI_API_KEY: "k" })).toBeNull();
+  it("names the key env var missing for the default profile (claude) when nothing is set", () => {
+    expect(missingProviderEnvVar({})).toBe("ANTHROPIC_API_KEY");
+    expect(missingProviderEnvVar({ ANTHROPIC_API_KEY: "k" })).toBeNull();
   });
 
   it("checks the requested profile id, not just the default", () => {
@@ -257,10 +257,10 @@ describe("missingProviderEnvVar", () => {
 });
 
 describe("createProviderClient (compatibility wrapper)", () => {
-  it("defaults to openai when nothing is set", () => {
-    expect(() => createProviderClient({})).toThrow(/OPENAI_API_KEY/);
-    const { model_id } = createProviderClient({ OPENAI_API_KEY: "fake" });
-    expect(model_id).toBe("openai/gpt-5");
+  it("defaults to claude when nothing is set", () => {
+    expect(() => createProviderClient({})).toThrow(/ANTHROPIC_API_KEY/);
+    const { model_id } = createProviderClient({ ANTHROPIC_API_KEY: "sk-ant-fake" });
+    expect(model_id).toBe("claude-sonnet-5");
   });
 
   it("resolves the legacy EGM_PROVIDER=anthropic alias to the claude profile", () => {

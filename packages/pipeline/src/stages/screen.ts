@@ -59,7 +59,7 @@ export interface ScreenStudiesResult {
   retries: number;
 }
 
-const SYSTEM = "You are the Evidence Gap Mapper screening assistant. Output only JSON matching the requested schema — no prose, no markdown fences.";
+const SYSTEM = "You are the Evidence Gap Mapper screening assistant. Output only JSON matching the requested schema — no prose, no markdown fences. Never include internal or system XML tags in your response.";
 
 const EST_TOKENS_PER_RECORD = 90;
 const MAX_TOKENS_CAP = 4096;

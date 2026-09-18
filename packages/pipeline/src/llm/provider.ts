@@ -233,9 +233,10 @@ const LEGACY_ALIAS: Record<string, string> = {
 };
 
 /** Resolves the default profile id: EGM_DEFAULT_PROVIDER if set and known; else the legacy
- * EGM_PROVIDER alias if set and known; else "openai" — Groq's free tier proved far too slow for
- * a default (see EGM_ENABLE_GROQ / KIMI_GROQ's throughput comment), so OpenAI is the fallback a
- * run gets with no provider configured at all. */
+ * EGM_PROVIDER alias if set and known; else "claude" (Claude Sonnet 5) — the base model a run
+ * gets with no provider configured at all. Groq's free tier proved far too slow for a default
+ * (see EGM_ENABLE_GROQ / KIMI_GROQ's throughput comment), and its rate limits, not the prompt
+ * contracts, are what ended the 8 September runs. */
 export function defaultProfileId(env: ProviderEnv): string {
   const explicit = env.EGM_DEFAULT_PROVIDER;
   if (explicit && findProfile(env, explicit)) return explicit;
@@ -246,7 +247,7 @@ export function defaultProfileId(env: ProviderEnv): string {
     if (findProfile(env, aliased)) return aliased;
   }
 
-  return "openai";
+  return "claude";
 }
 
 /** Name of the first env var missing for the given profile id, or null if fully configured.

@@ -40,6 +40,23 @@ export function reasoningEffortOf(params: object): ReasoningEffort | undefined {
   return (params as Record<symbol, unknown>)[REASONING_EFFORT] as ReasoningEffort | undefined;
 }
 
+/** Claude models that REMOVED the sampling params: `temperature`, `top_p` and `top_k` return a
+ * 400 on this generation (Sonnet 5, Opus 5, Opus 4.8/4.7, and the Fable/Mythos families). They
+ * also run adaptive thinking by default, and thinking tokens are drawn from the same
+ * `max_tokens` the caller budgeted for JSON records — which would truncate a batch that was
+ * sized for records alone (see budget.ts). For these three lookup-and-extract stages thinking
+ * buys nothing measurable, so it is turned off explicitly rather than left on by default.
+ *
+ * Matched by prefix on purpose: a dated snapshot (`claude-sonnet-5-20260115`) or a future point
+ * release must land on the same behaviour as the bare id. Older models (Sonnet 4.5, Haiku 4.5,
+ * Opus/Sonnet 4.6) still accept temperature and do not think unless asked, and keep the
+ * deterministic `temperature: 0` this pipeline has always used. */
+const SAMPLING_REMOVED = /^claude-(?:opus-5|opus-4-7|opus-4-8|sonnet-5|fable|mythos)/;
+
+export function rejectsSamplingParams(model: string): boolean {
+  return SAMPLING_REMOVED.test(model);
+}
+
 export interface SendParams {
   /** Stable system prefix (e.g. taxonomy block + task instructions). Cached across calls. */
   system: string;
@@ -65,10 +82,13 @@ export function createModelClient(config: ModelClientConfig): ModelClient {
     model: config.model,
     cacheDir: config.cacheDir,
     async send({ system, user, temperature = 0, maxTokens, effort }: SendParams): Promise<Anthropic.Message> {
+      const modernClaude = rejectsSamplingParams(config.model);
       const params: Anthropic.MessageCreateParamsNonStreaming = {
         model: config.model,
         max_tokens: maxTokens,
-        temperature,
+        // Sending either of these to the model that rejects it is a 400 on every call, which
+        // would quarantine every batch in the run — see rejectsSamplingParams above.
+        ...(modernClaude ? { thinking: { type: "disabled" as const } } : { temperature }),
         system: [
           {
             type: "text",
