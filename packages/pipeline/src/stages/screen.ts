@@ -49,7 +49,7 @@ export interface ScreenStudiesResult {
    * applicable) updated. Never drops a record. */
   studies: Study[];
   quarantined: QuarantinedBatch[];
-  /** Identifies which version of prompts/screen.v2.md produced this run (see promptLoader.ts). */
+  /** Identifies which version of prompts/screen.v3.md produced this run (see promptLoader.ts). */
   prompt_hash: string;
   /** Which screening sheet decided inclusion. Stands in for the sheet hash until Phase 2. */
   sheet_version: string;
@@ -84,7 +84,7 @@ export async function screenStudies(params: ScreenStudiesParams): Promise<Screen
   const concurrency = params.concurrency ?? 4;
   const start = Date.now();
 
-  const template = loadPrompt("screen.v2.md", { synonyms: synonyms.join(", ") });
+  const template = loadPrompt("screen.v3.md", { synonyms: synonyms.join(", ") });
   const schema = screenBatchSchema();
 
   const byId = new Map<string, Study>(studies.map((s) => [s.id, { ...s }]));
