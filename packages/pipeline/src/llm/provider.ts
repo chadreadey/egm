@@ -35,6 +35,7 @@ export interface ProviderEnv {
   ANTHROPIC_API_KEY?: string;
   EGM_ANTHROPIC_MODEL?: string;
   EGM_ANTHROPIC_OPUS_MODEL?: string;
+  EGM_ANTHROPIC_HAIKU_MODEL?: string;
   OPENAI_API_KEY?: string;
   EGM_OPENAI_MODEL?: string;
   EGM_MODEL?: string;
@@ -129,6 +130,20 @@ const CLAUDE_OPUS: ProfileDefinition = {
   throughput: { batch_size: 12, concurrency: 4 },
 };
 
+/** The cheap seat. Screening is a per-record lookup over thousands of abstracts — the stage
+ * where cost actually lives once retrieval is exhaustive — and it returns closed enums rather
+ * than prose. Whether Haiku reads those fields as well as Sonnet is an empirical question
+ * (ADR-024), which is why nothing routes here by default: set EGM_PROFILE_SCREEN=claude-haiku
+ * and compare the runs. */
+const CLAUDE_HAIKU: ProfileDefinition = {
+  id: "claude-haiku",
+  label: "Claude Haiku 4.5",
+  kind: "anthropic",
+  resolveModel: (env) => env.EGM_ANTHROPIC_HAIKU_MODEL ?? "claude-haiku-4-5",
+  keyEnvVar: "ANTHROPIC_API_KEY",
+  throughput: { batch_size: 12, concurrency: 4 },
+};
+
 const OPENAI: ProfileDefinition = {
   id: "openai",
   label: "OpenAI GPT-5",
@@ -151,7 +166,7 @@ const CUSTOM: ProfileDefinition = {
 
 /** Fixed, well-known profiles. `custom` is filtered out of `listProfiles`/lookup unless
  * `EGM_MODEL_BASE_URL` is set — see `knownProfiles`. */
-const ALL_PROFILES: ProfileDefinition[] = [KIMI_GROQ, CLAUDE, CLAUDE_OPUS, OPENAI, CUSTOM];
+const ALL_PROFILES: ProfileDefinition[] = [KIMI_GROQ, CLAUDE, CLAUDE_OPUS, CLAUDE_HAIKU, OPENAI, CUSTOM];
 
 /** Profiles considered "known" for this env: `custom` only appears once EGM_MODEL_BASE_URL is
  * configured (it has no identity of its own — base URL, model, key are all generic env vars —

@@ -130,6 +130,11 @@ export interface MapRun {
   pipeline_version?: string;
   model_id: string;
   prompt_hashes: Record<string, string>;
+  /** Which model actually produced each stage's output, when stages were routed to different
+   * models (ADR-024: provider per stage is measured, not assumed). `model_id` above stays the
+   * model the run was launched with; this says what really ran, per stage. Absent on a run where
+   * every stage used the same model. */
+  model_ids?: Record<string, string>;
   queries: ExecutedQuery[];
   candidates_count: number;
   included_count: number;

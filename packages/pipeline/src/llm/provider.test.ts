@@ -24,7 +24,7 @@ describe("providerLabelFor", () => {
 describe("listProfiles", () => {
   it("lists claude, openai (never groq, never custom) when no env is set — all unavailable", () => {
     const profiles = listProfiles({});
-    expect(profiles.map((p) => p.id)).toEqual(["claude", "claude-opus", "openai"]);
+    expect(profiles.map((p) => p.id)).toEqual(["claude", "claude-opus", "claude-haiku", "openai"]);
     for (const p of profiles) {
       expect(p.available).toBe(false);
       expect(typeof p.missing).toBe("string");
@@ -34,7 +34,7 @@ describe("listProfiles", () => {
   it("includes groq only when EGM_ENABLE_GROQ=1 is set (its free tier is far too slow for a default)", () => {
     expect(listProfiles({ GROQ_API_KEY: "k" }).some((p) => p.id === "groq")).toBe(false);
     const withGroq = listProfiles({ GROQ_API_KEY: "k", EGM_ENABLE_GROQ: "1" });
-    expect(withGroq.map((p) => p.id)).toEqual(["groq", "claude", "claude-opus", "openai"]);
+    expect(withGroq.map((p) => p.id)).toEqual(["groq", "claude", "claude-opus", "claude-haiku", "openai"]);
   });
 
   it("marks a profile available once its key env var is set, without ever including the key value", () => {
@@ -68,6 +68,21 @@ describe("listProfiles", () => {
     expect(custom?.model).toBe("some/model");
     expect(custom?.available).toBe(false); // EGM_MODEL_API_KEY unset
     expect(custom?.missing).toBe("EGM_MODEL_API_KEY");
+  });
+});
+
+describe("claude-haiku profile", () => {
+  it("resolves to Claude Haiku 4.5 on the same key as the other Claude profiles", () => {
+    const { model_id } = createProfileClient({ ANTHROPIC_API_KEY: "sk-ant-fake" }, "claude-haiku");
+    expect(model_id).toBe("claude-haiku-4-5");
+  });
+
+  it("takes an explicit model override", () => {
+    const { model_id } = createProfileClient(
+      { ANTHROPIC_API_KEY: "sk-ant-fake", EGM_ANTHROPIC_HAIKU_MODEL: "claude-haiku-4-5-20251001" },
+      "claude-haiku",
+    );
+    expect(model_id).toBe("claude-haiku-4-5-20251001");
   });
 });
 

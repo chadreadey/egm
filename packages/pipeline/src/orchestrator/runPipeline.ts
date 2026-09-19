@@ -58,6 +58,20 @@ export const M1_TAXONOMY_SUBJECT: TaxonomySubject = {
   has_substitutable_alternative: true,
 };
 
+/** The stages that call a model. Retrieval and the matrix are deterministic — no model, nothing
+ * to route. */
+export type ModelStage = "screen" | "classify" | "synthesize" | "research_agenda";
+
+/** One stage's model, when it differs from the run's. */
+export interface StageModel {
+  client: ModelClient;
+  /** Provenance label (profile-prefixed for compat endpoints — see provider.ts). */
+  modelId: string;
+  /** Pacing hints for THIS model, since batch size and concurrency belong to the profile that
+   * resolved it, not to the run. */
+  throughput?: ThroughputHints;
+}
+
 export interface RunPipelineDeps {
   http: HttpClient;
   cache: RetrievalCache;
@@ -82,6 +96,13 @@ export interface RunPipelineDeps {
    * `withTokenBucketPacing` — see apps/api/src/deps.ts) the tokens-per-minute budget it ran
    * under. Omit to keep each stage's own built-in default (12/4). */
   throughput?: ThroughputHints;
+  /** Per-stage model overrides. Screening is a per-record lookup over the whole corpus and is
+   * where cost lives once retrieval is exhaustive, so it is the stage worth routing to a cheaper
+   * model; synthesis is prose a researcher defends out loud and is worth the expensive one.
+   * Anything absent falls back to `modelClient` / `modelId` / `throughput`, so a run with no
+   * overrides behaves exactly as before. Whether a cheaper model reads the observation fields as
+   * well is measured, never assumed (ADR-024). */
+  stageModels?: Partial<Record<ModelStage, StageModel>>;
 }
 
 const NOOP_EVENT: OnPipelineEvent = () => {};
@@ -178,6 +199,25 @@ export async function runPipeline(
   }
 
   // --- 1. Retrieve ----------------------------------------------------------------------
+  // Resolve each model-calling stage to its client. Absent overrides fall back to the run's own
+  // model, so an unrouted run is byte-for-byte what it was before.
+  const modelFor = (stage: ModelStage): { client: ModelClient; modelId: string; throughput: ThroughputHints | undefined } => {
+    const override = deps.stageModels?.[stage];
+    return {
+      client: override?.client ?? deps.modelClient,
+      modelId: override?.modelId ?? deps.modelId ?? deps.modelClient.model,
+      throughput: override?.throughput ?? deps.throughput,
+    };
+  };
+  // Recorded for every stage, not only the routed ones: "which model produced this observation"
+  // must be answerable from the run alone, without knowing what the defaults were that day.
+  run.model_ids = {
+    screen: modelFor("screen").modelId,
+    classify: modelFor("classify").modelId,
+    synthesize: modelFor("synthesize").modelId,
+    research_agenda: modelFor("research_agenda").modelId,
+  };
+
   onEvent({ step: "retrieve", status: "started" });
   let candidates: Study[];
   let executed: ExecutedQuery[];
@@ -234,9 +274,11 @@ export async function runPipeline(
     studies: candidates,
     synonyms: synonymTerms,
     taxonomy: deps.taxonomy,
-    client: deps.modelClient,
+    client: modelFor("screen").client,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
-    ...(deps.throughput ? { batchSize: deps.throughput.batch_size, concurrency: deps.throughput.concurrency } : {}),
+    ...(modelFor("screen").throughput
+      ? { batchSize: modelFor("screen").throughput!.batch_size, concurrency: modelFor("screen").throughput!.concurrency }
+      : {}),
     onProgress: ({ done, total }) => onEvent({ step: "screen", status: "progress", counts: { done, total } }),
   });
   timings.screen = now() - screenStart;
@@ -286,9 +328,11 @@ export async function runPipeline(
     studies: screenResult.studies,
     taxonomy: deps.taxonomy,
     subject: M1_TAXONOMY_SUBJECT,
-    client: deps.modelClient,
+    client: modelFor("classify").client,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
-    ...(deps.throughput ? { batchSize: deps.throughput.batch_size, concurrency: deps.throughput.concurrency } : {}),
+    ...(modelFor("classify").throughput
+      ? { batchSize: modelFor("classify").throughput!.batch_size, concurrency: modelFor("classify").throughput!.concurrency }
+      : {}),
     onProgress: ({ done, total }) => onEvent({ step: "classify", status: "progress", counts: { done, total } }),
   });
   timings.classify = now() - classifyStart;
@@ -319,7 +363,7 @@ export async function runPipeline(
     matrix,
     studies: run.studies,
     taxonomy: deps.taxonomy,
-    client: deps.modelClient,
+    client: modelFor("synthesize").client,
     ...(input.analyst_note !== undefined ? { analystNote: input.analyst_note } : {}),
     // Every gap narrative is a claim of absence, and this is the corpus it is entitled to speak
     // for. synthesize() refuses to write narratives at all once too much of it went unread, and
@@ -364,8 +408,8 @@ export async function runPipeline(
   const agendaResult = await mineResearchAgenda({
     studies: run.studies,
     taxonomy: deps.taxonomy,
-    client: deps.modelClient,
-    ...(deps.throughput ? { concurrency: deps.throughput.concurrency } : {}),
+    client: modelFor("research_agenda").client,
+    ...(modelFor("research_agenda").throughput ? { concurrency: modelFor("research_agenda").throughput!.concurrency } : {}),
   });
   timings.research_agenda = now() - agendaStart;
   quarantinedBatches.push(...agendaResult.quarantined);

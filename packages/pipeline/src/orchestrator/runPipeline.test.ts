@@ -275,6 +275,76 @@ describe("runPipeline", () => {
     expect(run.status).toBe("partial");
   });
 
+  it("routes each stage to its own model and records which model produced what", async () => {
+    const esearchFixture = await readFixture("esearch-ustekinumab.json");
+    const efetchFixture = await readFixture("efetch-ustekinumab.xml");
+    const ctgovFixture = await readFixture("ctgov-ustekinumab.json");
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("esearch")) return new Response(esearchFixture, { status: 200 });
+      if (url.includes("efetch")) return new Response(efetchFixture, { status: 200 });
+      if (url.includes("/studies")) return new Response(ctgovFixture, { status: 200 });
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const http = createHttp({ fetch: fetchMock });
+    const cache = createCache({ dir: join(dir, "cache-routing") });
+    const taxonomy = await loadTinyTaxonomy();
+    const fixture = loadBiosimilarFixture();
+    const studyIds = ["30000001", "30000002", "30000003", "NCT05000001", "NCT05000002"];
+
+    // A separate fake per stage: whichever client receives a call identifies the stage that ran
+    // on it, so routing is observed rather than inferred.
+    const screenFake = createFakeAnthropicClient([
+      { text: JSON.stringify({ observations: studyIds.map((id) => screenObservation(id)) }) },
+    ]);
+    const classifyFake = createFakeAnthropicClient([
+      {
+        text: JSON.stringify({
+          classifications: studyIds.map((id) => ({ id, d: "DESIGN_A", o: ["OUT1"], pop: "adult", geo: "US", ind: "psa" })),
+        }),
+      },
+    ]);
+    const restFake = createFakeAnthropicClient([
+      { text: JSON.stringify({ gaps: [{ q: "q1", why: "w1", d: "d1" }, { q: "q2", why: "w2", d: "d2" }] }) },
+    ]);
+
+    const run = await runPipeline(
+      { subjects: ["ustekinumab"] },
+      {
+        http,
+        cache,
+        modelClient: createModelClient({ anthropic: restFake, model: "expensive-model" }),
+        modelId: "expensive-model",
+        taxonomy,
+        fixture,
+        pubmedConfig,
+        now: () => Date.parse("2026-09-07T12:00:00.000Z"),
+        idGen: () => "run_routed",
+        stageModels: {
+          screen: { client: createModelClient({ anthropic: screenFake, model: "cheap-model" }), modelId: "cheap-model" },
+          classify: { client: createModelClient({ anthropic: classifyFake, model: "middle-model" }), modelId: "middle-model" },
+        },
+      },
+      () => {},
+    );
+
+    expect(screenFake.calls).toHaveLength(1);
+    expect(classifyFake.calls).toHaveLength(1);
+    expect(restFake.calls).toHaveLength(1); // synthesis only — the agenda miner found nothing to mine
+    expect(screenFake.calls[0]!.model).toBe("cheap-model");
+    expect(classifyFake.calls[0]!.model).toBe("middle-model");
+    expect(restFake.calls[0]!.model).toBe("expensive-model");
+
+    // Provenance answers "which model produced this observation" without knowing the defaults.
+    expect(run.model_ids).toEqual({
+      screen: "cheap-model",
+      classify: "middle-model",
+      synthesize: "expensive-model",
+      research_agenda: "expensive-model",
+    });
+    expect(run.model_id).toBe("expensive-model");
+  });
+
   it("marks the run failed with error.class circuit_open on a forced NCBI breaker trip, with no guessed cause in the message", async () => {
     const http = { get: vi.fn(async () => { throw new RetrievalError("circuit_open", 'circuit open for host "eutils.ncbi.nlm.nih.gov"'); }) };
     const cache = createCache({ dir: join(dir, "cache2") });

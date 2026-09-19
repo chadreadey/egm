@@ -23,7 +23,10 @@ import {
   defaultProfileId,
   missingProviderEnvVar,
   withTokenBucketPacing,
+  type ModelClient,
+  type ModelStage,
   type RunPipelineDeps,
+  type StageModel,
 } from "@egm/pipeline";
 import { loadBiosimilarFixture } from "@egm/pipeline";
 import { loadTaxonomy, type Taxonomy } from "@egm/shared";
@@ -57,6 +60,53 @@ function loadDefaultTaxonomy(): Taxonomy {
  * without credentials fails here rather than deep inside the screen stage; the 503
  * short-circuit in the route handler exists so that failure happens at the API boundary
  * instead of mid-run. */
+/** Env var naming the provider profile for one stage, e.g. EGM_PROFILE_SCREEN=claude-haiku. */
+const STAGE_PROFILE_ENV: Record<ModelStage, string> = {
+  screen: "EGM_PROFILE_SCREEN",
+  classify: "EGM_PROFILE_CLASSIFY",
+  synthesize: "EGM_PROFILE_SYNTHESIZE",
+  research_agenda: "EGM_PROFILE_RESEARCH_AGENDA",
+};
+
+/** Builds one paced client per DISTINCT profile id, shared by every stage that names it. Sharing
+ * matters: the token bucket lives on the client (see withTokenBucketPacing), so two stages with
+ * their own client for the same profile would each pace to the full budget and together exceed
+ * it. */
+function stageModelFactory(): (profileId: string) => StageModel {
+  const built = new Map<string, StageModel>();
+  return (profileId: string): StageModel => {
+    const cached = built.get(profileId);
+    if (cached) return cached;
+    const { client, model, model_id, throughput } = createProfileClient(process.env, profileId);
+    const base = createModelClient({ anthropic: client, model });
+    const paced =
+      throughput.tokens_per_minute !== undefined
+        ? withTokenBucketPacing(base, { tokensPerMinute: throughput.tokens_per_minute })
+        : base;
+    const stageModel: StageModel = { client: paced, modelId: model_id, throughput };
+    built.set(profileId, stageModel);
+    return stageModel;
+  };
+}
+
+/** Reads the per-stage profile overrides from the environment. A stage naming the run's own
+ * profile is left out rather than duplicated — the pipeline falls back to the run's client, and
+ * provenance still records the model per stage either way.
+ *
+ * An override naming an unknown or unconfigured profile is NOT silently ignored:
+ * `createProfileClient` throws naming the bad id or the missing key, which surfaces at the API
+ * boundary like any other misconfiguration rather than halfway through a run. */
+function resolveStageModels(runProfileId: string): Partial<Record<ModelStage, StageModel>> {
+  const factory = stageModelFactory();
+  const stageModels: Partial<Record<ModelStage, StageModel>> = {};
+  for (const [stage, envVar] of Object.entries(STAGE_PROFILE_ENV) as Array<[ModelStage, string]>) {
+    const requested = process.env[envVar];
+    if (!requested || requested === runProfileId) continue;
+    stageModels[stage] = factory(requested);
+  }
+  return stageModels;
+}
+
 export function createRunPipelineDeps(taxonomy: Taxonomy = loadDefaultTaxonomy(), profileId?: string): RunPipelineDeps {
   const id = profileId ?? defaultProfileId(process.env);
   const { client, model, model_id, throughput } = createProfileClient(process.env, id);
@@ -81,7 +131,19 @@ export function createRunPipelineDeps(taxonomy: Taxonomy = loadDefaultTaxonomy()
     ...(process.env.NCBI_API_KEY ? { apiKey: process.env.NCBI_API_KEY } : {}),
   };
 
-  return { http, cache, modelClient, modelId: model_id, taxonomy, fixture, pubmedConfig, throughput };
+  const stageModels = resolveStageModels(id);
+
+  return {
+    http,
+    cache,
+    modelClient,
+    modelId: model_id,
+    taxonomy,
+    fixture,
+    pubmedConfig,
+    throughput,
+    ...(Object.keys(stageModels).length > 0 ? { stageModels } : {}),
+  };
 }
 
 export { loadDefaultTaxonomy };
