@@ -6,7 +6,7 @@ import type { Matrix, Study, Taxonomy } from "@egm/shared";
 import { createModelClient } from "../llm/client.js";
 import { createFakeAnthropicClient } from "../llm/testUtils.js";
 import { loadPrompt } from "./promptLoader.js";
-import { synthesize } from "./synthesize.js";
+import { MAX_UNSCREENED_SHARE_FOR_NARRATIVES, synthesize, type EvidenceBase } from "./synthesize.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturesDir = path.resolve(here, "../../fixtures/stages");
@@ -70,8 +70,8 @@ describe("synthesize", () => {
     expect(sentUser).toContain("PAYER GAP");
   });
 
-  it("the synthesize.v2.md prompt itself states the free-public-data constraint (ADR-015)", () => {
-    const { text } = loadPrompt("synthesize.v2.md", { gap_candidates: "", study_titles: "", analyst_note: "" });
+  it("the synthesize.v3.md prompt itself states the free-public-data constraint (ADR-015)", () => {
+    const { text } = loadPrompt("synthesize.v3.md", { gap_candidates: "", evidence_base: "", study_titles: "", analyst_note: "" });
     expect(text).toContain("MarketScan");
     expect(text).toContain("Optum");
     expect(text).toContain("IQVIA");
@@ -87,6 +87,9 @@ describe("synthesize", () => {
 
     expect(fake.calls).toHaveLength(0);
     expect(result).toMatchObject({ gaps: [], candidate_count: 0, skipped: true, retries: 0 });
+    // "Nothing to narrate" is a complete answer, not a suppressed one (see the incomplete-corpus
+    // cases below) — provenance has to be able to tell the two apart.
+    expect(result.skip_reason).toBe("no_candidates");
     expect(result.quarantined).toBeUndefined();
     // No call means no prompt hash to record — provenance must not imply synthesis ran.
     expect(result.prompt_hash).toBeUndefined();
@@ -120,5 +123,135 @@ describe("synthesize", () => {
     expect(result.gaps).toHaveLength(0);
     expect(result.quarantined).toBeDefined();
     expect(result.quarantined!.stage).toBe("synthesize");
+  });
+
+  // The motivating production run: 57 candidates, three quarantined screening batches, 36 records
+  // never read, a map built from 9 studies — and three confident payer-gap narratives, including
+  // "no claims-based evidence exists for verapamil's real-world effectiveness". These cases fix
+  // the boundary between a claim of absence the corpus supports and one it does not.
+  describe("evidence base completeness", () => {
+    /** 100 candidates makes the boundary exact for any threshold expressible in whole percent,
+     * so these cases stay honest if the domain partner re-rules the provisional number. */
+    const AT_THRESHOLD = Math.round(MAX_UNSCREENED_SHARE_FOR_NARRATIVES * 100);
+
+    function evidenceBase(unscreened: number, candidates = 100): EvidenceBase {
+      return {
+        candidates_count: candidates,
+        included_count: candidates - unscreened,
+        parked_count: 0,
+        unscreened_count: unscreened,
+      };
+    }
+
+    const threeGaps = {
+      text: JSON.stringify({
+        gaps: [
+          { q: "q1", why: "w1", d: "Survey of prescribers." },
+          { q: "q2", why: "w2", d: "Chart review at a single practice site." },
+          { q: "q3", why: "w3", d: "MEPS analysis." },
+        ],
+      }),
+    };
+
+    it("refuses to narrate any gap, with no model call, when the unscreened share is past the threshold", async () => {
+      const fake = createFakeAnthropicClient([]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+      // The real run's shape: 36 of 57 candidates never screened.
+      const base: EvidenceBase = { candidates_count: 57, included_count: 9, parked_count: 3, unscreened_count: 36 };
+
+      const result = await synthesize({ matrix, studies, taxonomy: taxonomyV1, client, evidenceBase: base });
+
+      expect(fake.calls).toHaveLength(0);
+      expect(result.gaps).toEqual([]);
+      // The gaps were found and counted — only the prose is withheld.
+      expect(result.candidate_count).toBe(3);
+      expect(result.skipped).toBe(true);
+      expect(result.skip_reason).toBe("evidence_base_incomplete");
+      // No call, so no prompt hash — same rule as the no-candidates skip; `skip_reason` is what
+      // separates a map with no gaps from a map whose gaps were suppressed.
+      expect(result.prompt_hash).toBeUndefined();
+      // The evidence for the suppression travels with the result.
+      expect(result.evidence_base).toEqual(base);
+      expect(result.quarantined).toBeUndefined();
+    });
+
+    it("still narrates when the unscreened share sits exactly at the threshold", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const result = await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: evidenceBase(AT_THRESHOLD),
+      });
+
+      expect(fake.calls).toHaveLength(1);
+      expect(result.gaps).toHaveLength(3);
+      expect(result.skip_reason).toBeUndefined();
+      expect(result.prompt_hash).toBeDefined();
+      expect(result.evidence_base).toEqual(evidenceBase(AT_THRESHOLD));
+    });
+
+    it("suppresses when the unscreened share is one record past the threshold", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const result = await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: evidenceBase(AT_THRESHOLD + 1),
+      });
+
+      expect(fake.calls).toHaveLength(0);
+      expect(result.skip_reason).toBe("evidence_base_incomplete");
+    });
+
+    it("sends the shortfall into the prompt, marked INCOMPLETE, when the corpus is short but under the threshold", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: evidenceBase(AT_THRESHOLD),
+      });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toContain("INCOMPLETE");
+      expect(sentUser).toContain(`${AT_THRESHOLD} of 100 candidate records`);
+      expect(sentUser).toMatch(/never screened/);
+      // The instruction the shortfall has to trigger.
+      expect(sentUser).toMatch(/absence MUST be\s+qualified/);
+    });
+
+    it("marks the prompt COMPLETE only when every retrieved candidate was screened", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      await synthesize({ matrix, studies, taxonomy: taxonomyV1, client, evidenceBase: evidenceBase(0) });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toContain("COMPLETE — every retrieved record was screened");
+      // The prompt's own instructions name INCOMPLETE as a case; the rendered verdict line is the
+      // only place it appears with a verdict dash, and it must not appear there.
+      expect(sentUser).not.toContain("INCOMPLETE —");
+    });
+
+    it("treats an absent evidence-base summary as UNREPORTED rather than complete, and still calls", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const result = await synthesize({ matrix, studies, taxonomy: taxonomyV1, client });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toContain("UNREPORTED");
+      // "We were not told" is not evidence that the corpus is incomplete, so it cannot suppress.
+      expect(result.gaps).toHaveLength(3);
+      expect(result.evidence_base).toBeUndefined();
+    });
+
+    it("the synthesize.v3.md prompt forbids unqualified absence language over an incomplete corpus", () => {
+      const { text } = loadPrompt("synthesize.v3.md", { gap_candidates: "", evidence_base: "", study_titles: "", analyst_note: "" });
+      expect(text).toContain("## How complete this evidence base is");
+      expect(text).toContain('NEVER "no claims-based evidence exists for X"');
+      expect(text).toMatch(/An unqualified absence claim over an incomplete corpus is a FAILED\s+OUTPUT/);
+    });
   });
 });

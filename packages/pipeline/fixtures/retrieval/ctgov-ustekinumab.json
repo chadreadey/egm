@@ -10,6 +10,29 @@
         "statusModule": {
           "overallStatus": "RECRUITING",
           "startDateStruct": { "date": "2023-05-15" }
+        },
+        "descriptionModule": {
+          "briefSummary": "This study evaluates the long-term efficacy and safety of ustekinumab\n\tin children and adolescents aged 6 to 17 years with active juvenile psoriatic arthritis who\n\tcompleted the double-blind randomized period.  Participants are re-randomized to continue\n\tustekinumab or to switch to adalimumab, and are followed for 52 weeks for ACR Pedi 30 response,\n\tdrug persistence and treatment discontinuation."
+        },
+        "conditionsModule": {
+          "conditions": ["Juvenile Psoriatic Arthritis", "Plaque Psoriasis"]
+        },
+        "armsInterventionsModule": {
+          "interventions": [
+            { "type": "BIOLOGICAL", "name": "Ustekinumab" },
+            { "type": "BIOLOGICAL", "name": "Adalimumab" },
+            { "type": "OTHER", "name": "Standard of care follow-up" }
+          ]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE3"],
+          "designInfo": {
+            "allocation": "RANDOMIZED",
+            "interventionModel": "PARALLEL",
+            "maskingInfo": { "masking": "NONE" }
+          },
+          "enrollmentInfo": { "count": 214, "type": "ESTIMATED" }
         }
       }
     },

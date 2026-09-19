@@ -198,6 +198,83 @@ describe("runPipeline", () => {
     expect(screenDone?.counts).toMatchObject({ included: 4, parked: 1 });
   });
 
+  it("ships no gap narratives when a quarantined screening batch left too much of the corpus unread", async () => {
+    // The production defect this guards: 57 candidates retrieved, three screening batches
+    // quarantined, 36 records never read, and the run still shipped "no claims-based evidence
+    // exists for X" from the 9 studies that did make it. `status: "partial"` was set and the
+    // narratives carried no trace of it. Here two of five candidates go unscreened (40%, past
+    // MAX_UNSCREENED_SHARE_FOR_NARRATIVES), so synthesis must refuse to narrate at all.
+    const esearchFixture = await readFixture("esearch-ustekinumab.json");
+    const efetchFixture = await readFixture("efetch-ustekinumab.xml");
+    const ctgovFixture = await readFixture("ctgov-ustekinumab.json");
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("esearch")) return new Response(esearchFixture, { status: 200 });
+      if (url.includes("efetch")) return new Response(efetchFixture, { status: 200 });
+      if (url.includes("/studies")) return new Response(ctgovFixture, { status: 200 });
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const http = createHttp({ fetch: fetchMock });
+    const cache = createCache({ dir: join(dir, "cache-unscreened") });
+    const taxonomy = await loadTinyTaxonomy();
+    const fixture = loadBiosimilarFixture();
+
+    // batch_size 2 / concurrency 1 splits the five candidates into three ordered batches, so the
+    // middle one can fail on its own while the others screen normally.
+    const firstBatch = ["30000001", "30000002"];
+    const lastBatch = ["NCT05000002"];
+    const fakeAnthropic = createFakeAnthropicClient([
+      { text: JSON.stringify({ observations: firstBatch.map((id) => screenObservation(id)) }) },
+      { text: "not json" }, // batch 2 (30000003, NCT05000001) — invalid...
+      { text: "still not json" }, // ...and invalid on the re-ask, so it quarantines unread
+      { text: JSON.stringify({ observations: lastBatch.map((id) => screenObservation(id)) }) },
+      // Classification of the three records that were screened, in two batches of 2 and 1.
+      {
+        text: JSON.stringify({
+          classifications: firstBatch.map((id) => ({ id, d: "DESIGN_A", o: ["OUT1"], pop: "adult", geo: "US", ind: "psoriatic arthritis" })),
+        }),
+      },
+      {
+        text: JSON.stringify({
+          classifications: lastBatch.map((id) => ({ id, d: "DESIGN_A", o: ["OUT1"], pop: "adult", geo: "US", ind: "psoriatic arthritis" })),
+        }),
+      },
+      // No synthesis response is queued: a call here would exhaust the queue and fail the test,
+      // which is the point — synthesis must not call the model at all.
+    ]);
+    const modelClient = createModelClient({ anthropic: fakeAnthropic, model: "fake-model" });
+
+    const events: Array<{ step: string; status: string; counts: Record<string, number> | undefined }> = [];
+    const run = await runPipeline(
+      { subjects: ["ustekinumab"] },
+      {
+        http, cache, modelClient, taxonomy, fixture, pubmedConfig,
+        throughput: { batch_size: 2, concurrency: 1 },
+        now: () => Date.parse("2026-09-07T12:00:00.000Z"),
+        idGen: () => "run_unscreened",
+      },
+      (e) => events.push({ step: e.step, status: e.status, counts: e.counts }),
+    );
+
+    expect(run.candidates_count).toBe(5);
+    expect(run.included_count).toBe(3);
+    const unscreened = run.studies.filter((s) => s.screen === undefined);
+    expect(unscreened).toHaveLength(2);
+
+    const screenDone = events.find((e) => e.step === "screen" && e.status === "done");
+    expect(screenDone?.counts).toMatchObject({ included: 3, parked: 0, unscreened: 2 });
+
+    // The refusal itself: candidate gap cells were found, none were narrated.
+    expect(run.gaps).toEqual([]);
+    const synthesizeDone = events.find((e) => e.step === "synthesize" && e.status === "done");
+    expect(synthesizeDone?.counts).toMatchObject({ gaps: 0, suppressed_incomplete_evidence: 1 });
+    expect(synthesizeDone?.counts?.candidates).toBeGreaterThan(0);
+    // No model call, so no synthesize prompt hash — provenance must not imply synthesis ran.
+    expect(run.prompt_hashes.synthesize).toBeUndefined();
+    expect(run.status).toBe("partial");
+  });
+
   it("marks the run failed with error.class circuit_open on a forced NCBI breaker trip, with no guessed cause in the message", async () => {
     const http = { get: vi.fn(async () => { throw new RetrievalError("circuit_open", 'circuit open for host "eutils.ncbi.nlm.nih.gov"'); }) };
     const cache = createCache({ dir: join(dir, "cache2") });

@@ -231,6 +231,154 @@ describe("callStructured", () => {
   });
 });
 
+// A live run lost 36 of 57 records to three batches quarantined on
+//   parse_error: Unexpected token '`', "```json\n{"
+// Claude Sonnet 5 fenced its JSON despite the prompt banning fences, and did it again on the
+// re-ask. These cover the ladder rungs that make that recoverable without a second call.
+describe("callStructured — fenced responses", () => {
+  it("accepts a ```json-fenced response on the first attempt, with no re-ask", async () => {
+    const payload = JSON.stringify({ observations: [screenObservation("s1"), screenObservation("s2")] });
+    const fake = createFakeAnthropicClient([{ text: `\`\`\`json\n${payload}\n\`\`\`` }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema: screenBatchSchema(),
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 1000,
+    });
+
+    expect(fake.calls).toHaveLength(1); // the fence is unwrapped in place — never a second ask
+    expect(result.ok).toBe(true);
+    if (result.ok && !result.partial) {
+      expect(result.value.observations.map((o) => o.id)).toEqual(["s1", "s2"]);
+    } else {
+      throw new Error("expected a full (non-partial) success");
+    }
+  });
+
+  it("accepts a bare ``` fence, with surrounding prose", async () => {
+    const payload = JSON.stringify({ observations: [screenObservation("s1")] });
+    const fake = createFakeAnthropicClient([
+      { text: `Here are the observations:\n\n\`\`\`\n${payload}\n\`\`\`\n\nLet me know if you need more.` },
+    ]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema: screenBatchSchema(),
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 1000,
+    });
+
+    expect(fake.calls).toHaveLength(1);
+    expect(result.ok).toBe(true);
+    if (result.ok && !result.partial) expect(result.value.observations).toHaveLength(1);
+  });
+
+  it("salvages a fenced response that was also truncated, reporting it as partial", async () => {
+    // Fence + max_tokens: the closing ``` never arrives, so the block runs to the end of the text.
+    const truncated =
+      `\`\`\`json\n{"observations":[${JSON.stringify(screenObservation("s1"))},${JSON.stringify(screenObservation("s2"))},{"id":"s3","record_ty`;
+    const fake = createFakeAnthropicClient([{ text: truncated, stop_reason: "max_tokens" }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema: screenBatchSchema(),
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 50,
+      salvage: { arrayKey: "observations", item: screenObservationItemSchema },
+    });
+
+    expect(fake.calls).toHaveLength(1);
+    expect(result.ok).toBe(true);
+    if (result.ok && result.partial) {
+      expect(result.value.observations?.map((o) => o.id)).toEqual(["s1", "s2"]);
+    } else {
+      throw new Error("expected a partial result");
+    }
+  });
+
+  it("salvages a fenced-but-complete response whose tail is unparseable, rather than quarantining it", async () => {
+    // The production shape that was lost: complete records inside a fence, with the document as a
+    // whole unparseable. Rung 3 recovers them on the first attempt.
+    const mangled = `\`\`\`json\n{"observations":[${JSON.stringify(screenObservation("s1"))}],,}\n\`\`\``;
+    const fake = createFakeAnthropicClient([{ text: mangled }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema: screenBatchSchema(),
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 1000,
+      salvage: { arrayKey: "observations", item: screenObservationItemSchema },
+    });
+
+    expect(fake.calls).toHaveLength(1);
+    expect(result.ok).toBe(true);
+    if (result.ok && result.partial) {
+      expect(result.value.observations?.map((o) => o.id)).toEqual(["s1"]);
+    } else {
+      throw new Error("expected a partial result");
+    }
+  });
+
+  it("still re-asks once and then quarantines genuinely invalid JSON that no rung can recover", async () => {
+    const junk = "```json\nnot json at all, fence or no fence\n```";
+    const fake = createFakeAnthropicClient([{ text: junk }, { text: junk }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema: screenBatchSchema(),
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 1000,
+      salvage: { arrayKey: "observations", item: screenObservationItemSchema },
+    });
+
+    expect(fake.calls).toHaveLength(2); // one re-ask, exactly as before
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.class).toBe("parse_error");
+      expect(result.quarantine).toBe(true);
+      expect(result.message).toMatch(/not valid JSON \(parse_error\)/);
+      // FM-7: the copy names the failure class and never blames the fence or a timeout.
+      expect(result.message).not.toMatch(/timeout/i);
+    }
+  });
+
+  it("re-asks (not salvages) a fenced response that parses whole but fails the schema", async () => {
+    const schema = classifyBatchSchema(tinyTaxonomy);
+    const invalid = JSON.stringify({
+      classifications: [{ id: "s1", d: "COHORT", o: ["OUT1"], pop: "adult", geo: "US", ind: "x" }],
+    });
+    const valid = JSON.stringify({
+      classifications: [{ id: "s1", d: "DESIGN_A", o: ["OUT1"], pop: "adult", geo: "US", ind: "x" }],
+    });
+    const fake = createFakeAnthropicClient([{ text: `\`\`\`json\n${invalid}\n\`\`\`` }, { text: valid }]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await callStructured({
+      client,
+      schema,
+      system: SYSTEM,
+      user: USER,
+      maxTokens: 1000,
+      salvage: { arrayKey: "classifications", item: schema.shape.classifications.element },
+    });
+
+    expect(fake.calls).toHaveLength(2);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.partial).not.toBe(true); // a full batch, not a salvaged prefix
+  });
+});
+
 describe("callStructured — retry on transient send failures", () => {
   function rateLimitError(message = "rate limited") {
     return new Anthropic.RateLimitError(

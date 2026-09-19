@@ -2,7 +2,17 @@
 // persisted status/run lives in SQLite (db.ts) so a restart can still answer GET /api/runs/:id
 // for a completed run (an in-flight run is lost on restart — acceptable for M1's single
 // in-process queue). SSE subscribers per run id replay events seen so far, then stream live.
-import type { MapRun, MapRunInput } from "@egm/shared";
+//
+// This is also where pipeline execution is LOGGED (see `RunLogger` below). Until this unit
+// logged, the deployed API emitted a detailed line per HTTP request and not one word about the
+// runs themselves: a production run that degraded to `status: "partial"` — three screening
+// batches quarantined, 36 of 57 records lost — left no trace outside the run's JSON blob in
+// SQLite, so diagnosing it meant opening the run in a browser and reading it by hand.
+// Reliability rules 4 and 6 (docs/03-engineering/reliability.md) already require the quarantine
+// path to "log the event" and to surface its class "distinctly in logs"; that obligation lands
+// here, because the queue is the one place that sees both the event stream and the finished
+// `MapRun` (which is where quarantine detail actually lives — see `logQuarantines`).
+import type { MapRun, MapRunInput, Study } from "@egm/shared";
 import type { PipelineEvent } from "@egm/pipeline";
 import type { Store } from "./db.js";
 
@@ -42,11 +52,69 @@ interface ProgressThrottleState {
   pending: { step: string; done: number; total: number } | undefined;
 }
 
-export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
+/** Per-run bookkeeping that exists only to make the log lines answerable. `startedAt` gives
+ * the run-finished line a wall-clock duration (the pipeline's own `timings` only cover the
+ * stages, not queue wait or the gaps between them); `loggedStages` bounds stage lines to one
+ * per stage per run; `failedStep` remembers which stage emitted the terminal `failed` event,
+ * because `MapRun.error` records a class and a message but not the stage it came from. */
+interface RunLogState {
+  startedAt: number;
+  loggedStages: Set<string>;
+  failedStep: string | undefined;
+}
+
+/** The slice of the Fastify (pino) logger this queue uses — structurally satisfied by
+ * `app.log`, which is what server.ts injects, so pipeline lines come out as the same
+ * structured JSON as the request lines Railway already ingests. Declared as an interface (and
+ * injected, never reached for as a module-level global) so a test can pass a capturing fake
+ * and assert on the objects logged instead of scraping stdout. */
+export interface RunLogger {
+  info(obj: Record<string, unknown>, msg?: string): void;
+  warn(obj: Record<string, unknown>, msg?: string): void;
+  error(obj: Record<string, unknown>, msg?: string): void;
+}
+
+/** Default so every existing `createQueue(store, fn)` call site — production wiring aside, all
+ * of the unit tests — keeps working unchanged and stays silent. */
+const NOOP_LOGGER: RunLogger = { info() {}, warn() {}, error() {} };
+
+/** Cap on any provider/validator message copied into a log line. A quarantine message can
+ * carry a whole zod issue list, which in turn quotes the values the model returned — for the
+ * screen/classify stages those values are derived from study text. Truncating keeps the line
+ * grep-able and small and keeps bulk source text out of the logs
+ * (docs/03-engineering/security-privacy.md: server logs are the only telemetry in M1–M3, and
+ * full abstracts are stored for processing, not republished). The failure CLASS is the field
+ * that identifies the fault; the message is context. */
+const LOG_MESSAGE_MAX = 300;
+
+/** Record ids (PMIDs / NCT ids — public identifiers, no PHI by construction) are logged in
+ * full only for a batch this size or smaller. The batched stages run at batch_size 12 by
+ * default (and split on a 413), so in practice every quarantine logs its ids and "which 36
+ * records did we lose" is answerable from the logs alone; the cap only exists so a future
+ * large-batch profile cannot turn one quarantine into a multi-kilobyte log line. `record_count`
+ * is always present, so the cost of a quarantine is never invisible. */
+const QUARANTINE_IDS_MAX = 20;
+
+function shortMessage(message: string): string {
+  return message.length <= LOG_MESSAGE_MAX ? message : `${message.slice(0, LOG_MESSAGE_MAX)}… (truncated)`;
+}
+
+/** Size of the needs-review tray at the end of the run. Mirrors the "parked, not excluded"
+ * idea in orchestrator/runPipeline.ts, but deliberately measured over the FINISHED run rather
+ * than copied from the screen stage's `parked` count: by the end, a classify quarantine has
+ * also parked its records for review, and the tray is what a human actually has to work
+ * through. `MapRun` has no parked/needs-review count field of its own (@egm/shared, not
+ * touched by this change), so it is derived here. */
+function countParkedForReview(studies: readonly Study[]): number {
+  return studies.filter((s) => s.needs_review === true).length;
+}
+
+export function createQueue(store: Store, runPipeline: RunPipelineFn, logger: RunLogger = NOOP_LOGGER): Queue {
   const jobs: Job[] = [];
   const listeners = new Map<string, Set<(event: PipelineEvent) => void>>();
   const history = new Map<string, PipelineEvent[]>();
   const progressThrottle = new Map<string, ProgressThrottleState>();
+  const runLogState = new Map<string, RunLogState>();
   let draining = false;
 
   // Persist the coarse stage so GET /api/runs/:id reflects an in-flight run — without this a
@@ -124,7 +192,59 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
         scheduleProgressWrite(runId, event.step, done, total);
       }
     }
+    // Deliberately NOT logged: "progress" (fires many times a second — the same reason the DB
+    // writes above are throttled; a progress bar is not a log) and "started" (it carries no
+    // counts, and the previous stage's done line plus this one's already bracket the stage).
+    // Stage "done"/"failed" IS logged, at most once per stage per run (`loggedStages`), because
+    // a stalled or degraded run's first question is "which stage, how long, how many" — the
+    // exact question the deployed API could not answer. Six stages means at most six lines per
+    // run: bounded, and cheap next to one request line per HTTP call.
+    if (event.status === "done" || event.status === "failed") {
+      const state = runLogState.get(runId);
+      if (state !== undefined && !state.loggedStages.has(event.step)) {
+        state.loggedStages.add(event.step);
+        if (event.status === "failed") state.failedStep = event.step;
+        logger.info(
+          {
+            event: "pipeline_stage",
+            run_id: runId,
+            stage: event.step,
+            outcome: event.status,
+            ...(event.ms !== undefined ? { ms: event.ms } : {}),
+            // Stage counts are the pipeline's own small numeric record (included / parked /
+            // quarantined / cells / items) — numbers only, never record text.
+            ...(event.counts !== undefined ? { counts: event.counts } : {}),
+          },
+          `pipeline stage ${event.step} ${event.status}`,
+        );
+      }
+    }
     for (const listener of listeners.get(runId) ?? []) listener(event);
+  }
+
+  /** One WARN line per quarantined batch (reliability rule 5 / ADR-003: quarantine, never a
+   * silent drop). This reads the finished `MapRun` rather than the event stream on purpose —
+   * `PipelineEvent` carries only a `quarantined` COUNT on a stage's done event, so the stage,
+   * class, message and record ids exist nowhere else in this process. That is exactly why the
+   * production "partial" run was invisible in the logs. */
+  function logQuarantines(runId: string, run: MapRun): void {
+    for (const q of run.quarantined_batches ?? []) {
+      logger.warn(
+        {
+          event: "pipeline_batch_quarantined",
+          run_id: runId,
+          stage: q.stage,
+          error_class: q.class,
+          message: shortMessage(q.message),
+          // The prompt hash, not the prompt: enough to correlate with the run's
+          // `prompt_hashes`, none of the prompt text itself.
+          prompt_hash: q.prompt_hash,
+          record_count: q.record_ids.length,
+          ...(q.record_ids.length <= QUARANTINE_IDS_MAX ? { record_ids: q.record_ids } : {}),
+        },
+        `pipeline batch quarantined in ${q.stage}`,
+      );
+    }
   }
 
   async function drain(): Promise<void> {
@@ -134,12 +254,75 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
       for (;;) {
         const job = jobs.shift();
         if (!job) return;
+        const logState: RunLogState = { startedAt: Date.now(), loggedStages: new Set(), failedStep: undefined };
+        runLogState.set(job.id, logState);
+        // Logged when the job actually starts executing, not when it was enqueued — with
+        // concurrency 1 the gap between the two is real, and this line is what dates the run in
+        // the log. `model_id` is resolved inside the pipeline (from the profile) and is still
+        // empty on the freshly inserted row here, so it is reported on the finish line instead;
+        // the profile id is what identifies the provider at this point.
+        logger.info(
+          {
+            event: "run_started",
+            run_id: job.id,
+            profile_id: job.profileId,
+            // Subjects are drug names (public molecules, no PHI by construction — see
+            // security-privacy.md). `context` and `analyst_note` are free text typed by the
+            // user, so only their shape is logged, never their content.
+            subjects: job.input.subjects,
+            subject_count: job.input.subjects.length,
+            context_chars: job.input.context?.length ?? 0,
+            has_analyst_note: job.input.analyst_note !== undefined,
+            queue_depth: jobs.length,
+          },
+          "run started",
+        );
         try {
           const run = await runPipeline(job.input, (event) => emit(job.id, event), job.profileId);
           // `runPipeline` generates its own id (or uses a caller-supplied `idGen`) — force it
           // back to the id already persisted by `POST /api/runs` so the update lands on the
           // right row regardless of what the pipeline (or a test fake) returned.
           store.updateRun({ ...run, id: job.id });
+
+          // Quarantines first, so the lines that explain a "partial" precede the line that
+          // reports it.
+          logQuarantines(job.id, run);
+          const finished = {
+            run_id: job.id,
+            status: run.status,
+            profile_id: job.profileId,
+            ...(run.model_id ? { model_id: run.model_id } : {}),
+            ms: Date.now() - logState.startedAt,
+            // The counts that decide whether a run was worth anything. `quarantined_batches`
+            // and `parked_for_review` are the two that turn a bare "partial" into a diagnosis.
+            candidates: run.candidates_count,
+            included: run.included_count,
+            parked_for_review: countParkedForReview(run.studies),
+            quarantined_batches: (run.quarantined_batches ?? []).length,
+            gaps: run.gaps.length,
+          };
+          if (run.status === "failed") {
+            // `runPipeline` reports a stage failure by RETURNING a failed run (it is documented
+            // never to throw), so this — not the catch below — is the path a real failed run
+            // takes. Same counts, plus the class/message and the stage that emitted the
+            // terminal event (FM-7: name the class, never guess a cause).
+            logger.error(
+              {
+                event: "run_failed",
+                ...finished,
+                error_class: run.error?.class ?? "unknown",
+                message: shortMessage(run.error?.message ?? ""),
+                ...(logState.failedStep !== undefined ? { stage: logState.failedStep } : {}),
+              },
+              "run failed",
+            );
+          } else if (run.status === "partial") {
+            // WARN, not INFO: a partial run silently dropped records and is the case that went
+            // unnoticed in production.
+            logger.warn({ event: "run_finished", ...finished }, "run finished (partial)");
+          } else {
+            logger.info({ event: "run_finished", ...finished }, "run finished");
+          }
         } catch (err) {
           // Belt-and-suspenders: runPipeline is documented to never throw, but a queue must
           // never lose a job silently if it somehow does.
@@ -168,11 +351,28 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn): Queue {
                 error: { class: "unknown", message },
               };
           store.updateRun(failed);
+          // The crash path: an exception out of `runPipeline` is a bug or a missing runtime
+          // file, not a pipeline-reported failure, so there are no counts to report — only the
+          // class (necessarily "unknown", matching the persisted row) and the message.
+          logger.error(
+            {
+              event: "run_failed",
+              run_id: job.id,
+              status: "failed",
+              profile_id: job.profileId,
+              ms: Date.now() - logState.startedAt,
+              error_class: "unknown",
+              message: shortMessage(message),
+              threw: true,
+            },
+            "run failed (pipeline threw)",
+          );
         } finally {
           // Drop any pending trailing-flush timer for this run now that its final status is
           // persisted — a late timer firing afterward would just re-merge a stale progress_*
           // value into the finished run's timings for no benefit.
           clearProgressThrottle(job.id);
+          runLogState.delete(job.id);
         }
       }
     } finally {

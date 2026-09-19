@@ -250,6 +250,13 @@ export async function runPipeline(
   // would overstate the evidence base behind every claim the map makes.
   const parkedAtScreen = screenResult.studies.filter((s) => s.screen?.include === true && s.needs_review === true).length;
   const includedAfterScreen = screenResult.studies.filter((s) => s.screen?.include === true && s.needs_review !== true).length;
+  // Candidates with no `screen` decision at all: their batch quarantined, so no model ever read
+  // them. This is a third state alongside included and excluded, and the only one an absence
+  // claim cannot account for — an excluded record was read and ruled out, an unscreened record
+  // is simply unknown. Counted from the absence of a decision rather than from
+  // `quarantined[].record_ids` so a batch that quarantines after a partial salvage cannot be
+  // double-counted, and so a record dropped by any future path is still counted here.
+  const unscreenedAtScreen = screenResult.studies.filter((s) => s.screen === undefined).length;
   const screenedAny = screenResult.studies.some((s) => s.screen !== undefined);
   if (!screenedAny && screenResult.quarantined.length > 0) {
     // Nothing was screened at all — every batch failed the same way (no credits, bad key,
@@ -261,7 +268,14 @@ export async function runPipeline(
   onEvent({
     step: "screen",
     status: "done",
-    counts: { included: includedAfterScreen, parked: parkedAtScreen, quarantined: screenResult.quarantined.length },
+    counts: {
+      included: includedAfterScreen,
+      parked: parkedAtScreen,
+      quarantined: screenResult.quarantined.length,
+      // Records nobody read. Reported next to the ones that were, because it is the number that
+      // decides whether this run may claim absence at all (see the synthesize step below).
+      unscreened: unscreenedAtScreen,
+    },
     ms: timings.screen,
   });
 
@@ -307,11 +321,23 @@ export async function runPipeline(
     taxonomy: deps.taxonomy,
     client: deps.modelClient,
     ...(input.analyst_note !== undefined ? { analystNote: input.analyst_note } : {}),
+    // Every gap narrative is a claim of absence, and this is the corpus it is entitled to speak
+    // for. synthesize() refuses to write narratives at all once too much of it went unread, and
+    // otherwise puts the shortfall in the prompt so absence is qualified to what was screened
+    // (see stages/synthesize.ts and prompts/synthesize.v3.md).
+    evidenceBase: {
+      candidates_count: run.candidates_count,
+      included_count: includedAfterScreen,
+      parked_count: parkedAtScreen,
+      unscreened_count: unscreenedAtScreen,
+    },
   });
   timings.synthesize = now() - synthesizeStart;
   if (synthesizeResult.quarantined) quarantinedBatches.push(synthesizeResult.quarantined);
-  // A skipped synthesis (no candidates) made no call, so it records no prompt hash — a hash here
-  // would be indistinguishable from one that actually produced narratives.
+  // A skipped synthesis (no candidates, or a corpus too incomplete to assert absence over) made
+  // no call, so it records no prompt hash — a hash here would be indistinguishable from one that
+  // actually produced narratives. Which of the two skips it was is in
+  // `synthesizeResult.skip_reason`, surfaced on the step event below.
   if (synthesizeResult.prompt_hash !== undefined) run.prompt_hashes.synthesize = synthesizeResult.prompt_hash;
   run.gaps = synthesizeResult.gaps;
   // synthesize.ts is one call, not a batched loop (out of scope for this change) — report a
@@ -325,6 +351,9 @@ export async function runPipeline(
       candidates: synthesizeResult.candidate_count,
       gaps: synthesizeResult.gaps.length,
       quarantined: synthesizeResult.quarantined ? 1 : 0,
+      // 1 only for the incomplete-corpus refusal, never for the no-candidates skip: a map with
+      // no gaps and a map whose gaps were withheld must not look the same in the run log.
+      suppressed_incomplete_evidence: synthesizeResult.skip_reason === "evidence_base_incomplete" ? 1 : 0,
     },
     ms: timings.synthesize,
   });

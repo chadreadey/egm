@@ -1,0 +1,94 @@
+{
+  "totalCount": 3,
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT05000003",
+          "briefTitle": "Long-Term Ustekinumab Exposure in Anti-TNF-Refractory Crohn Disease"
+        },
+        "statusModule": {
+          "overallStatus": "ACTIVE_NOT_RECRUITING",
+          "startDateStruct": {
+            "date": "2021-11-02"
+          }
+        },
+        "descriptionModule": {
+          "briefSummary": "This multicenter, open-label, single-arm study evaluates the pharmacokinetics, efficacy and safety of ustekinumab in adults with moderately to severely active Crohn disease who have previously failed one or more tumor necrosis factor antagonists.  Eligible participants receive a single weight-based intravenous induction dose at week 0 followed by subcutaneous maintenance dosing every eight weeks through week 44, with an optional extension to week 92 for participants who achieve clinical response at or before week 16.  The primary endpoint is clinical remission defined by the Crohn Disease Activity Index at week 8; secondary endpoints include clinical response at week 6, endoscopic improvement on the Simple Endoscopic Score for Crohn Disease at week 44, corticosteroid-free remission, and change from baseline in the Inflammatory Bowel Disease Questionnaire.  Exploratory objectives address treatment persistence, reasons for discontinuation, dose escalation patterns, and health care resource utilization captured through site-reported case report forms rather than through any claims or administrative data source.  Participants are stratified at entry by prior biologic exposure, baseline corticosteroid use, and disease location, and all endoscopic reads are performed by a central reader blinded to visit and to treatment duration.  Safety is assessed continuously by adverse event reporting, serious infection adjudication, injection site reaction grading, and laboratory monitoring including complete blood count, hepatic panel and quantiferon testing at screening and at study exit.  The study concludes with a final exploratory analysis of immunogenicity at week 52."
+        },
+        "conditionsModule": {
+          "conditions": [
+            "Crohn Disease"
+          ]
+        },
+        "armsInterventionsModule": {
+          "interventions": [
+            {
+              "type": "BIOLOGICAL",
+              "name": "Ustekinumab"
+            }
+          ]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": [
+            "PHASE2",
+            "PHASE3"
+          ],
+          "designInfo": {
+            "allocation": "NON_RANDOMIZED",
+            "interventionModel": "SINGLE_GROUP"
+          },
+          "enrollmentInfo": {
+            "count": 96,
+            "type": "ACTUAL"
+          }
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT05000004",
+          "briefTitle": "Registry Record With Empty Modules"
+        },
+        "statusModule": {
+          "overallStatus": "NOT_YET_RECRUITING"
+        },
+        "descriptionModule": {
+          "briefSummary": "   "
+        },
+        "conditionsModule": {
+          "conditions": []
+        },
+        "armsInterventionsModule": {
+          "interventions": [
+            {
+              "type": "DRUG"
+            },
+            {
+              "name": "Ustekinumab"
+            }
+          ]
+        },
+        "designModule": {
+          "studyType": "",
+          "designInfo": {
+            "maskingInfo": {}
+          },
+          "enrollmentInfo": {
+            "type": "ESTIMATED"
+          }
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT05000005",
+          "briefTitle": "Bare Registration, No Modules"
+        }
+      }
+    }
+  ]
+}

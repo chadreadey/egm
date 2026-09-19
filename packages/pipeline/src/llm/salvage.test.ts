@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { salvageJsonArray, salvageValidatedPrefix } from "./salvage.js";
+import { salvageJsonArray, salvageValidatedPrefix, unwrapJsonCodeFence } from "./salvage.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturesDir = path.resolve(here, "../../fixtures/llm");
@@ -55,5 +55,44 @@ describe("salvageValidatedPrefix", () => {
 
   it("returns every recovered item when all are valid", () => {
     expect(salvageValidatedPrefix(`{"gaps":[{"q":"a"},{"q":"b"},{"q"`, "gaps", item)).toEqual({ items: [{ q: "a" }, { q: "b" }] });
+  });
+});
+
+describe("unwrapJsonCodeFence", () => {
+  it("unwraps the exact production shape: ```json around a complete batch object", () => {
+    const text = '```json\n{"observations":[{"id":"s1"}]}\n```';
+    expect(unwrapJsonCodeFence(text)).toBe('{"observations":[{"id":"s1"}]}');
+  });
+
+  it("unwraps a bare ``` fence", () => {
+    expect(unwrapJsonCodeFence('```\n{"a":1}\n```')).toBe('{"a":1}');
+  });
+
+  it("ignores prose before and after the fence", () => {
+    const text = 'Here you go:\n\n```json\n{"a":1}\n```\n\nHope that helps!';
+    expect(unwrapJsonCodeFence(text)).toBe('{"a":1}');
+  });
+
+  it("returns the remainder when the closing fence never arrives (a truncated fenced response)", () => {
+    expect(unwrapJsonCodeFence('```json\n{"observations":[{"id":"s1"},{"id":"s2","rec')).toBe(
+      '{"observations":[{"id":"s1"},{"id":"s2","rec',
+    );
+  });
+
+  it("tolerates leading whitespace, an indented fence, and blank lines inside the block", () => {
+    expect(unwrapJsonCodeFence('\n\n   ```json\n\n  {"a":1}\n\n   ```\n')).toBe('{"a":1}');
+  });
+
+  it("returns null when there is no fence, so the caller parses the text as it stands", () => {
+    expect(unwrapJsonCodeFence('{"a":1}')).toBeNull();
+    expect(unwrapJsonCodeFence("plain prose with a single ` backtick")).toBeNull();
+  });
+
+  it("returns null for an empty fenced block rather than an empty string", () => {
+    expect(unwrapJsonCodeFence("```json\n\n```")).toBeNull();
+  });
+
+  it("unwraps only — it never repairs the JSON inside", () => {
+    expect(unwrapJsonCodeFence('```json\n{"a":1,,}\n```')).toBe('{"a":1,,}');
   });
 });

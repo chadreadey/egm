@@ -172,7 +172,7 @@ export function assertRuntimeFiles(): void {
   const required = [
     path.join(PROMPTS_DIR, "screen.v2.md"),
     path.join(PROMPTS_DIR, "classify.v1.md"),
-    path.join(PROMPTS_DIR, "synthesize.v2.md"),
+    path.join(PROMPTS_DIR, "synthesize.v3.md"),
     path.join(PROMPTS_DIR, "research-agenda.v1.md"),
     DEFAULT_TAXONOMY_PATH,
   ];
@@ -229,7 +229,13 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
     });
   }
 
-  const queue = createQueue(store, runPipelineFn);
+  // The queue logs the pipeline lifecycle (run started/finished/failed, and one line per
+  // quarantined batch) through Fastify's own logger, so those lines are the same structured
+  // JSON as the request lines Railway already ingests — the deployed API used to log every
+  // HTTP request in detail and nothing at all about the runs, which is what made a "partial"
+  // run diagnosable only by reading its JSON blob out of SQLite by hand. `app.log` is a
+  // no-op logger when `opts.logger` is false (the test default), so tests stay silent.
+  const queue = createQueue(store, runPipelineFn, app.log);
 
   void app.register(cors, { origin: true });
 

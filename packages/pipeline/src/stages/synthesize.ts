@@ -3,7 +3,19 @@
 // assigned deterministically by THIS module from the matrix, never trusted from the model —
 // GapNarrative carries no outcome/row field, so the only reliable way to know which row a
 // narrative concerns is to hand the model an already-ranked, fixed list of candidate cells and
-// require one narrative per candidate, in order (see prompts/synthesize.v1.md).
+// require one narrative per candidate, in order (see prompts/synthesize.v3.md).
+//
+// This stage is also where the product's central promise is kept or broken. A gap narrative is a
+// claim of absence, and prompt-contracts-v2.md ("Synthesis") rests the whole map on that claim
+// being defensible. It is only defensible over a corpus that was actually read, so the
+// orchestrator hands in an `EvidenceBase` and this module does two things with it: refuses to
+// generate anything once the unread share crosses MAX_UNSCREENED_SHARE_FOR_NARRATIVES, and
+// otherwise puts the shortfall in the prompt so the model qualifies its absence language. The
+// motivating run retrieved 57 candidates, quarantined three screening batches, mapped 9 studies,
+// and shipped "no claims-based evidence exists for verapamil's real-world effectiveness" — a
+// statement about the literature made from 16% of the corpus. `status: "partial"` was set and the
+// narratives read exactly as they would from a complete run, which is the failure: run-level
+// status does not travel with the sentence a researcher reads aloud.
 
 import type { GapNarrative, Matrix, MatrixCell, Study, Taxonomy } from "@egm/shared";
 import {
@@ -17,6 +29,59 @@ import {
 import { loadPrompt } from "./promptLoader.js";
 import type { QuarantinedBatch } from "./types.js";
 
+/**
+ * How much of the run's retrieved corpus was actually read, as counted by the orchestrator after
+ * screening. This is the scope of every claim a narrative makes, so it travels with the call and
+ * back out on the result rather than being recomputed from `studies` here: `studies` alone cannot
+ * distinguish "screened and excluded" from "never screened", and the difference is the whole
+ * point (a quarantined screening batch leaves records with no `screen` decision at all).
+ */
+export interface EvidenceBase {
+  /** Records retrieved for this run (`MapRun.candidates_count`). */
+  candidates_count: number;
+  /** Screened in and counted toward the matrix: `screen.include` and not parked for review. */
+  included_count: number;
+  /** Screened in but held in the review tray — read, but deliberately outside the matrix. */
+  parked_count: number;
+  /** Candidates with NO screen decision at all, because their screening batch quarantined.
+   * Nobody, model or human, has read these: they are the records an absence claim cannot see. */
+  unscreened_count: number;
+}
+
+/** Why synthesis returned no narratives without making a call. Two different facts, deliberately
+ * not one flag: `no_candidates` means the matrix found nothing to narrate (a complete, honest
+ * result — possibly a map with no gaps at all), while `evidence_base_incomplete` means the matrix
+ * did offer candidates and this module refused to narrate them because too much of the corpus was
+ * never read. A reader of run provenance must be able to tell a quiet map from a censored one. */
+export type SynthesizeSkipReason = "no_candidates" | "evidence_base_incomplete";
+
+/**
+ * Share of retrieved candidates that may go unread before this stage refuses to write gap
+ * narratives at all.
+ *
+ * PROVISIONAL (prompt-contracts-v2.md's sheet convention: provisional rows are binding until the
+ * domain partner rules). The number is engineering's, not hers, and the rationale is the failure
+ * it is built to catch rather than any clinical standard:
+ *
+ * The smallest unit of screening loss is one batch. At the default batch size of 12 records and
+ * the 40-70 candidates an M1 run retrieves, a single quarantined batch is ~17-30% of the corpus.
+ * A threshold above that band would let a whole lost batch pass silently, and a whole lost batch
+ * is exactly the production defect: 57 candidates, three batches quarantined, 36 records never
+ * read, and three confident "no claims-based evidence exists for X" narratives shipped anyway.
+ * 10% sits below one batch's share of any realistic run, so losing a batch always suppresses,
+ * while the sub-batch stragglers a split-and-retry can drop (one or two records out of ~57, ~3%)
+ * still produce a map — with the shortfall in the prompt and absence language qualified to it.
+ *
+ * At exactly the threshold the call proceeds; only a share strictly above it suppresses.
+ */
+export const MAX_UNSCREENED_SHARE_FOR_NARRATIVES = 0.1;
+
+/** Unread share of the corpus, 0 when nothing was retrieved (no corpus, no shortfall). */
+export function unscreenedShare(base: EvidenceBase): number {
+  if (base.candidates_count <= 0) return 0;
+  return base.unscreened_count / base.candidates_count;
+}
+
 export interface SynthesizeParams {
   matrix: Matrix;
   studies: Study[];
@@ -24,18 +89,31 @@ export interface SynthesizeParams {
   client: ModelClient;
   /** Free-text analyst note (ADR-015) — may widen the assumed-feasible design set. */
   analystNote?: string;
+  /** How complete this run's evidence base is. Optional only because callers other than the
+   * orchestrator (tests, one-off scripts) have no screening counts to give; an absent summary is
+   * treated as UNREPORTED, which qualifies absence language in the prompt but cannot suppress the
+   * call, since "we were not told" is not evidence that the corpus is incomplete. */
+  evidenceBase?: EvidenceBase;
   maxTokens?: number;
 }
 
 export interface SynthesizeResult {
   /** One narrative per ranked candidate when the call succeeds; fewer only on a salvaged partial
    * or a quarantine (in which case `quarantined` is set and the run must surface the shortfall,
-   * never fabricate). Empty, with no model call, when the matrix has no candidates. */
+   * never fabricate). Empty, with no model call, when the matrix has no candidates or when the
+   * evidence base was too incomplete to assert absence over (see `skip_reason`). */
   gaps: GapNarrative[];
-  /** How many candidate cells were ranked for narration (0–3). */
+  /** How many candidate cells were ranked for narration (0–3). Nonzero on a suppressed run: the
+   * gaps were found, they were just not narrated. */
   candidate_count: number;
-  /** True when there were no candidates, so no model call was made. */
+  /** True when no model call was made, whatever the reason. `skip_reason` names which. */
   skipped?: true;
+  /** Machine-readable reason for `skipped`. Always present when `skipped` is. */
+  skip_reason?: SynthesizeSkipReason;
+  /** The evidence base this run's claims were scoped to, echoed for provenance — present
+   * whenever the caller supplied one, including on the suppression path (it is the evidence FOR
+   * the suppression). */
+  evidence_base?: EvidenceBase;
   /** Absent when the call was skipped: no call, no prompt hash to record in provenance. */
   prompt_hash?: string;
   timing_ms: number;
@@ -102,6 +180,35 @@ function renderCandidate(c: GapCandidate, taxonomy: Taxonomy, index: number): st
   return `${label}\n   ${detail}`;
 }
 
+/** Renders the evidence-base shortfall for `{{evidence_base}}`. The verdict word (COMPLETE /
+ * INCOMPLETE / UNREPORTED) is what the prompt branches on, so it leads the line and is never
+ * left for the model to infer from the numbers. Percentages are rounded for reading, but the
+ * verdict is decided from the exact share, never from the rounded text. */
+function renderEvidenceBase(base: EvidenceBase | undefined): string {
+  if (base === undefined) {
+    return [
+      "UNREPORTED — the caller did not report how much of the retrieved corpus was screened,",
+      "so the scope of this evidence base is unknown. Treat it as incomplete.",
+    ].join("\n");
+  }
+  const share = unscreenedShare(base);
+  const pct = Math.round(share * 100);
+  const counts =
+    `${base.candidates_count} candidate record${base.candidates_count === 1 ? "" : "s"} were retrieved: ` +
+    `${base.included_count} screened in and counted toward the map, ` +
+    `${base.parked_count} parked for human review, ` +
+    `${base.unscreened_count} never screened at all.`;
+  if (base.unscreened_count === 0) {
+    return `COMPLETE — every retrieved record was screened. ${counts}`;
+  }
+  return [
+    `INCOMPLETE — ${base.unscreened_count} of ${base.candidates_count} candidate records (${pct}%) were never`,
+    "screened, because their screening batch failed. Nobody has read them, so nothing in this map",
+    "can speak for them.",
+    counts,
+  ].join("\n");
+}
+
 function renderStudyTitles(studies: Study[]): string {
   const titles = studies
     .filter((s) => s.screen?.include === true)
@@ -114,20 +221,51 @@ export async function synthesize(params: SynthesizeParams): Promise<SynthesizeRe
   const { matrix, studies, taxonomy, client } = params;
   const start = Date.now();
 
-  const candidates = rankCandidateGaps(matrix, 3);
-  const gapCandidatesText = candidates.length > 0
-    ? candidates.map((c, i) => renderCandidate(c, taxonomy, i)).join("\n")
-    : "";
+  const evidenceBase = params.evidenceBase;
+  const evidenceBaseEcho = evidenceBase !== undefined ? { evidence_base: evidenceBase } : {};
 
-  const template = loadPrompt("synthesize.v2.md", {
-    gap_candidates: gapCandidatesText,
+  const candidates = rankCandidateGaps(matrix, 3);
+
+  if (candidates.length === 0) {
+    // Nothing to narrate. This is a complete answer, not a suppressed one — keep it distinguishable
+    // from the incomplete-corpus path below, which has candidates it is deliberately not narrating.
+    return {
+      gaps: [],
+      candidate_count: 0,
+      skipped: true,
+      skip_reason: "no_candidates",
+      ...evidenceBaseEcho,
+      timing_ms: Date.now() - start,
+      retries: 0,
+    };
+  }
+
+  // The corpus is too unread for a claim of absence to mean anything. Suppress rather than
+  // qualify: past the threshold, no wording makes "no evidence exists" defensible, and a
+  // narrative hedged into meaninglessness still occupies the slot where the researcher expects a
+  // finding. The gaps stay countable in `candidate_count` (they are real cells, computed from the
+  // matrix, rows 2-3 of the seven questions) — only the generated prose is withheld, which is
+  // precisely the split prompt-contracts-v2.md draws between computed and generated rows.
+  // No model call means no `prompt_hash`, matching the no-candidates path: provenance never
+  // records a hash for a call that did not happen.
+  if (evidenceBase !== undefined && unscreenedShare(evidenceBase) > MAX_UNSCREENED_SHARE_FOR_NARRATIVES) {
+    return {
+      gaps: [],
+      candidate_count: candidates.length,
+      skipped: true,
+      skip_reason: "evidence_base_incomplete",
+      evidence_base: evidenceBase,
+      timing_ms: Date.now() - start,
+      retries: 0,
+    };
+  }
+
+  const template = loadPrompt("synthesize.v3.md", {
+    gap_candidates: candidates.map((c, i) => renderCandidate(c, taxonomy, i)).join("\n"),
+    evidence_base: renderEvidenceBase(evidenceBase),
     study_titles: renderStudyTitles(studies),
     analyst_note: params.analystNote ?? "",
   });
-
-  if (candidates.length === 0) {
-    return { gaps: [], candidate_count: 0, skipped: true, timing_ms: Date.now() - start, retries: 0 };
-  }
 
   // Floor the budget at three records' worth. Sizing purely by candidate count would hand a
   // one-candidate run ~308 tokens for a question, a rationale, and a named dataset — and unlike
@@ -155,6 +293,7 @@ export async function synthesize(params: SynthesizeParams): Promise<SynthesizeRe
       gaps: [],
       candidate_count: candidates.length,
       prompt_hash: template.prompt_hash,
+      ...evidenceBaseEcho,
       timing_ms: Date.now() - start,
       quarantined: {
         stage: "synthesize",
@@ -175,5 +314,12 @@ export async function synthesize(params: SynthesizeParams): Promise<SynthesizeRe
     return narrative;
   });
 
-  return { gaps, candidate_count: candidates.length, prompt_hash: template.prompt_hash, timing_ms: Date.now() - start, retries: result.retries };
+  return {
+    gaps,
+    candidate_count: candidates.length,
+    prompt_hash: template.prompt_hash,
+    ...evidenceBaseEcho,
+    timing_ms: Date.now() - start,
+    retries: result.retries,
+  };
 }

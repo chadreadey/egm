@@ -1,9 +1,27 @@
-// The uniform validation path (reliability rules 3, 4, 5, 6 / ADR-003):
-//   parse JSON -> validate with zod -> on failure, re-ask exactly once with the validator
-//   error appended to the user turn -> on second failure, quarantine (never throw, never
-//   silently drop). If stop_reason === "max_tokens", salvage before failing.
+// The uniform validation path (reliability rules 3, 4, 5, 6 / ADR-003). Every attempt walks one
+// recovery ladder, cheapest rung first, and only ever reports schema-valid data as success:
 //
-// Error copy must NAME the failure class, never guess a cause (FM-7).
+//   1. parse the response text as written, validate with zod                 -> success
+//   2. if that failed and the text is ```-fenced, parse the fence's contents -> success
+//   3. if nothing parsed whole, salvage the contiguous prefix of schema-valid records, when the
+//      caller declared a `salvage` spec (salvage.ts `salvageValidatedPrefix`)  -> partial
+//   4. re-ask exactly once, with the validator error appended to the user turn (rules 5)
+//   5. still failing -> quarantine (never throw, never silently drop)
+//
+// Rungs 2 and 3 are why the ladder is shaped this way. A live run lost 36 of 57 records to three
+// batches quarantined on `parse_error: Unexpected token '`', "```json\n{"`: the model fenced its
+// JSON (twice, re-ask included), and salvage was gated behind `stop_reason === "max_tokens"`, so
+// a fenced-but-COMPLETE response — a formatting failure, not a truncation — never reached the
+// one path that would have recovered every record in it. Salvage is therefore keyed on "did not
+// parse", not on "was truncated"; truncation is just the most common way to land there.
+//
+// Whole-document JSON that parses but fails the schema skips rung 3 and goes straight to the
+// re-ask: the model answered completely in the wrong shape, and the validator error can still
+// get the whole batch back — salvaging a prefix there would trade recoverable records for a
+// partial run.
+//
+// Error copy must NAME the failure class, never guess a cause (FM-7). An unwrapped fence is not
+// a failure and is never reported as one.
 //
 // Transient-failure handling (a live Groq free-tier run surfaced this): a 429/5xx/timeout on
 // `client.send()` is NOT a validation failure — quarantining it on first sight throws away a
@@ -21,7 +39,7 @@ import type { z } from "zod";
 import type { ErrorClass } from "@egm/shared";
 import type { ModelClient, ReasoningEffort, SendParams } from "./client.js";
 import { isProviderErrorShape, type InternalErrorClass } from "./providerError.js";
-import { salvageValidatedPrefix } from "./salvage.js";
+import { salvageValidatedPrefix, unwrapJsonCodeFence } from "./salvage.js";
 
 export interface SalvageSpec {
   arrayKey: string;
@@ -39,8 +57,10 @@ export interface CallStructuredParams<T> {
   maxTokens: number;
   /** Reasoning budget hint passed through to the model client (see client.ts). */
   effort?: ReasoningEffort;
-  /** Last-resort recovery for a max_tokens truncation: the batch array's key and the schema
-   * each recovered item must pass. Recovery keeps the contiguous prefix of valid items (see
+  /** Last-resort recovery for a response that would not parse as a whole document — a
+   * max_tokens truncation above all, but any unparseable response reaches it: the batch array's
+   * key and the schema each recovered item must pass. Recovery keeps the contiguous prefix of
+   * valid items (see
    * salvage.ts `salvageValidatedPrefix`); if none survive, the call is a parse_error. Declared as
    * data rather than a callback so no caller can return an unchecked object as success. */
   salvage?: SalvageSpec;
@@ -287,50 +307,71 @@ async function attempt<T>(
 
   const message = sent.message;
   const raw = extractText(message);
+  const retries = sent.retries;
+  const truncated = message.stop_reason === "max_tokens";
 
-  if (message.stop_reason === "max_tokens") {
-    let invalidNote = "";
-    if (salvage) {
-      const salvaged = salvageValidatedPrefix(raw, salvage.arrayKey, salvage.item);
-      if (salvaged.items.length > 0) {
-        const partialValue = { [salvage.arrayKey]: salvaged.items } as Partial<T>;
-        return { kind: "partial", partialValue, raw, errorMessage: "", retries: sent.retries };
-      }
-      if (salvaged.stoppedAt) invalidNote = ` The first recovered record failed schema validation: ${salvaged.stoppedAt.error}`;
+  // Rungs 1 and 2 of the ladder: parse the response as it stands, then — only if that failed and
+  // the response is fenced — parse the fence's contents. Unwrapping a fence is a formatting fix,
+  // not an error path: when the block inside is complete and valid, this is an ordinary success
+  // and nothing is reported (FM-7 — error copy is for actual failures).
+  const unfenced = unwrapJsonCodeFence(raw);
+  // A `max_tokens` response is truncated by definition and drops straight to salvage, exactly as
+  // before. It skips rungs 1 and 2 on purpose: if the cap happened to fall just past a closing
+  // brace, a short batch would parse and validate as a whole document, and reporting it as a full
+  // success would hide a truncated run that must be marked `partial`.
+  const candidates = truncated ? [] : unfenced === null ? [raw] : [raw, unfenced];
+  // The parse error carried forward is the LAST candidate's: with a fence present, the raw text's
+  // error is always about the backtick, while the block's own error is what actually stopped us.
+  let parseErrorMessage = "";
+
+  for (const candidate of candidates) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(candidate);
+    } catch (err) {
+      parseErrorMessage = err instanceof Error ? err.message : String(err);
+      continue;
     }
-    return {
-      kind: "parse_error",
-      raw,
-      errorMessage:
-        `Response hit the max_tokens limit (stop_reason: "max_tokens") and could not be salvaged into any complete, valid records — this is a parse_error, not a timeout.${invalidNote}`,
-      retries: sent.retries,
-    };
-  }
 
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (err) {
-    const errMessage = err instanceof Error ? err.message : String(err);
-    return {
-      kind: "parse_error",
-      raw,
-      errorMessage: `Response was not valid JSON (parse_error): ${errMessage}`,
-      retries: sent.retries,
-    };
-  }
-
-  const result = schema.safeParse(parsed);
-  if (!result.success) {
+    const result = schema.safeParse(parsed);
+    if (result.success) {
+      return { kind: "success", value: result.data, raw, errorMessage: "", retries };
+    }
+    // Whole-document JSON that does not match the schema stops here rather than dropping to
+    // salvage: the model returned a complete answer of the wrong shape, and the re-ask carrying
+    // the validator error (rung 4) can still get the whole batch back. Salvaging a prefix here
+    // would trade recoverable records for a partial run.
     return {
       kind: "validation_error",
       raw,
       errorMessage: `Response failed schema validation (validation_error): ${result.error.message}`,
-      retries: sent.retries,
+      retries,
     };
   }
 
-  return { kind: "success", value: result.data, raw, errorMessage: "", retries: sent.retries };
+  // Rung 3: nothing parsed as a whole document — a truncation (stop_reason "max_tokens") or a
+  // response mangled some other way. Recover the contiguous prefix of schema-valid records when
+  // the caller declared a salvage spec (reliability rule 4). A salvaged prefix is reported as
+  // `partial`, never as full success, and every record in it has passed `salvage.item`.
+  // Salvage reads the unwrapped block when there was one, so a fenced truncation salvages too.
+  let invalidNote = "";
+  if (salvage) {
+    const salvaged = salvageValidatedPrefix(unfenced ?? raw, salvage.arrayKey, salvage.item);
+    if (salvaged.items.length > 0) {
+      const partialValue = { [salvage.arrayKey]: salvaged.items } as Partial<T>;
+      return { kind: "partial", partialValue, raw, errorMessage: "", retries };
+    }
+    if (salvaged.stoppedAt) invalidNote = ` The first recovered record failed schema validation: ${salvaged.stoppedAt.error}`;
+  }
+
+  return {
+    kind: "parse_error",
+    raw,
+    errorMessage: truncated
+      ? `Response hit the max_tokens limit (stop_reason: "max_tokens") and could not be salvaged into any complete, valid records — this is a parse_error, not a timeout.${invalidNote}`
+      : `Response was not valid JSON (parse_error): ${parseErrorMessage}${invalidNote}`,
+    retries,
+  };
 }
 
 export async function callStructured<T>(params: CallStructuredParams<T>): Promise<StructuredResult<T>> {

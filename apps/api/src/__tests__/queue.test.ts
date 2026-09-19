@@ -5,9 +5,9 @@
 // 500ms per run, always keeping the most recent value. Uses an in-memory fake Store — never a
 // real DB file or the real pipeline.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MapRun, MapRunInput } from "@egm/shared";
+import type { MapRun, MapRunInput, Study } from "@egm/shared";
 import type { PipelineEvent } from "@egm/pipeline";
-import { createQueue, type RunPipelineFn } from "../queue.js";
+import { createQueue, type RunLogger, type RunPipelineFn } from "../queue.js";
 import type { FeedbackRow, RunListItem, Store } from "../db.js";
 
 function makeFakeStore(): Store {
@@ -211,5 +211,230 @@ describe("crash path", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(seen.some((e) => e.step === "pipeline" && e.status === "failed" && /ENOENT/.test(e.message ?? ""))).toBe(true);
     expect(runs.get("r1")?.status).toBe("failed");
+  });
+});
+
+// --- Pipeline lifecycle logging --------------------------------------------------------------
+// The deployed API logged every HTTP request in detail and nothing about pipeline execution: a
+// run that degraded to "partial" (three screening batches quarantined, 36 of 57 records lost)
+// left no trace in the server logs at all. createQueue now emits structured lines through the
+// injected logger — `app.log` in production (see server.ts), a capturing fake here, so these
+// tests assert on the logged OBJECTS rather than scraping stdout, and never touch a real
+// logger, the network, or the real pipeline.
+
+interface LogCall {
+  level: "info" | "warn" | "error";
+  obj: Record<string, unknown>;
+  msg: string | undefined;
+}
+
+function makeCapturingLogger(): { calls: LogCall[]; logger: RunLogger; withEvent(event: string): LogCall[] } {
+  const calls: LogCall[] = [];
+  const record = (level: LogCall["level"]) => (obj: Record<string, unknown>, msg?: string) => {
+    calls.push({ level, obj, msg });
+  };
+  return {
+    calls,
+    logger: { info: record("info"), warn: record("warn"), error: record("error") },
+    withEvent(event) {
+      return calls.filter((c) => c.obj.event === event);
+    },
+  };
+}
+
+/** A study in the needs_review tray — what a quarantined batch leaves behind (ADR-003). */
+function parkedStudy(id: string): Study {
+  return {
+    id,
+    title: "a title",
+    source: "pubmed",
+    source_tier: "indexed",
+    needs_review: true,
+    review_reason: "quarantined batch",
+    screen: { include: true, reason: "S-01 matched" },
+  };
+}
+
+describe("pipeline lifecycle logging", () => {
+  it("logs one line per quarantined batch naming the stage, error class and record count", async () => {
+    const store = makeFakeStore();
+    store.insertRun("run_q", { subjects: ["adalimumab"] }, "2026-09-07T00:00:00.000Z");
+
+    const recordIds = ["30000001", "30000002", "30000003"];
+    const runPipelineFn: RunPipelineFn = async (input, onEvent) => {
+      onEvent({ step: "screen", status: "started" });
+      onEvent({ step: "screen", status: "done", counts: { included: 21, parked: 0, quarantined: 2 } });
+      return {
+        ...doneRun("run_q", input.subjects),
+        status: "partial",
+        studies: recordIds.map(parkedStudy),
+        quarantined_batches: [
+          {
+            stage: "screen",
+            class: "parse_error",
+            message: "Response was not valid JSON (parse_error): Unexpected token",
+            prompt_hash: "abc123",
+            record_ids: recordIds,
+          },
+          {
+            stage: "classify",
+            class: "rate_limit",
+            message: "Rate limited by the provider after 5 attempts (rate_limit)",
+            prompt_hash: "def456",
+            record_ids: ["NCT05000001"],
+          },
+        ],
+      };
+    };
+
+    const { logger, withEvent } = makeCapturingLogger();
+    const queue = createQueue(store, runPipelineFn, logger);
+    queue.enqueue("run_q", { subjects: ["adalimumab"] }, "kimi-groq");
+    await new Promise((r) => setTimeout(r, 20));
+
+    const quarantines = withEvent("pipeline_batch_quarantined");
+    expect(quarantines).toHaveLength(2);
+    expect(quarantines[0]!.level).toBe("warn");
+    expect(quarantines[0]!.obj).toMatchObject({
+      run_id: "run_q",
+      stage: "screen",
+      error_class: "parse_error",
+      record_count: 3,
+      prompt_hash: "abc123",
+    });
+    // Small batches log their ids too, so "which records did we lose" is answerable from logs.
+    expect(quarantines[0]!.obj.record_ids).toEqual(recordIds);
+    expect(quarantines[0]!.obj.message).toContain("parse_error");
+    expect(quarantines[1]!.obj).toMatchObject({ stage: "classify", error_class: "rate_limit", record_count: 1 });
+  });
+
+  it("logs a completed run's final status and counts", async () => {
+    const store = makeFakeStore();
+    store.insertRun("run_done", { subjects: ["ustekinumab"] }, "2026-09-07T00:00:00.000Z");
+
+    const runPipelineFn: RunPipelineFn = async (input) => ({
+      ...doneRun("run_done", input.subjects),
+      candidates_count: 57,
+      included_count: 21,
+      studies: [parkedStudy("30000009")],
+      gaps: [{ q: "q1", why: "why1", d: "d1" }],
+    });
+
+    const { logger, withEvent } = makeCapturingLogger();
+    const queue = createQueue(store, runPipelineFn, logger);
+    queue.enqueue("run_done", { subjects: ["ustekinumab"] }, "kimi-groq");
+    await new Promise((r) => setTimeout(r, 20));
+
+    const started = withEvent("run_started");
+    expect(started).toHaveLength(1);
+    expect(started[0]!.obj).toMatchObject({ run_id: "run_done", profile_id: "kimi-groq", subjects: ["ustekinumab"] });
+
+    const finished = withEvent("run_finished");
+    expect(finished).toHaveLength(1);
+    expect(finished[0]!.level).toBe("info");
+    expect(finished[0]!.obj).toMatchObject({
+      run_id: "run_done",
+      status: "done",
+      model_id: "fake-model",
+      candidates: 57,
+      included: 21,
+      parked_for_review: 1,
+      quarantined_batches: 0,
+      gaps: 1,
+    });
+    expect(typeof finished[0]!.obj.ms).toBe("number");
+  });
+
+  it("logs a partial run at warn level with its quarantined-batch count", async () => {
+    const store = makeFakeStore();
+    store.insertRun("run_partial", { subjects: ["x"] }, "2026-09-07T00:00:00.000Z");
+
+    const runPipelineFn: RunPipelineFn = async (input) => ({
+      ...doneRun("run_partial", input.subjects),
+      status: "partial",
+      candidates_count: 57,
+      included_count: 21,
+      quarantined_batches: [
+        { stage: "screen", class: "parse_error", message: "m", prompt_hash: "h", record_ids: ["1", "2"] },
+      ],
+    });
+
+    const { logger, withEvent } = makeCapturingLogger();
+    const queue = createQueue(store, runPipelineFn, logger);
+    queue.enqueue("run_partial", { subjects: ["x"] }, "claude");
+    await new Promise((r) => setTimeout(r, 20));
+
+    const finished = withEvent("run_finished");
+    expect(finished).toHaveLength(1);
+    expect(finished[0]!.level).toBe("warn");
+    expect(finished[0]!.obj).toMatchObject({ status: "partial", quarantined_batches: 1 });
+  });
+
+  it("logs a pipeline-reported failure with its error class, message and stage, and never the run's context text", async () => {
+    const store = makeFakeStore();
+    const secret = "patient note the user typed";
+    store.insertRun("run_fail", { subjects: ["x"], context: secret }, "2026-09-07T00:00:00.000Z");
+
+    const runPipelineFn: RunPipelineFn = async (input, onEvent) => {
+      onEvent({ step: "retrieve", status: "failed" });
+      return {
+        ...doneRun("run_fail", input.subjects),
+        status: "failed",
+        error: { class: "circuit_open", message: "PubMed circuit open after 5 consecutive failures" },
+      };
+    };
+
+    const { logger, calls, withEvent } = makeCapturingLogger();
+    const queue = createQueue(store, runPipelineFn, logger);
+    queue.enqueue("run_fail", { subjects: ["x"], context: secret }, "claude");
+    await new Promise((r) => setTimeout(r, 20));
+
+    const failed = withEvent("run_failed");
+    expect(failed).toHaveLength(1);
+    expect(failed[0]!.level).toBe("error");
+    expect(failed[0]!.obj).toMatchObject({
+      run_id: "run_fail",
+      error_class: "circuit_open",
+      stage: "retrieve",
+      message: "PubMed circuit open after 5 consecutive failures",
+    });
+    // The run's `context` is free text typed by a user (security-privacy.md) — it is never
+    // logged verbatim, only its length.
+    expect(JSON.stringify(calls)).not.toContain(secret);
+    expect(withEvent("run_started")[0]!.obj).toMatchObject({ context_chars: secret.length });
+  });
+
+  it("logs no line per progress tick, and at most one line per stage per run", async () => {
+    const store = makeFakeStore();
+    store.insertRun("run_vol", { subjects: ["x"] }, "2026-09-07T00:00:00.000Z");
+
+    const runPipelineFn: RunPipelineFn = async (input, onEvent) => {
+      onEvent({ step: "screen", status: "started" });
+      for (let i = 1; i <= 50; i++) onEvent({ step: "screen", status: "progress", counts: { done: i, total: 50 } });
+      onEvent({ step: "screen", status: "done", counts: { included: 50 }, ms: 1234 });
+      // A second done event for the same stage must not double the line.
+      onEvent({ step: "screen", status: "done", counts: { included: 50 }, ms: 1234 });
+      return doneRun("run_vol", input.subjects);
+    };
+
+    const { logger, calls, withEvent } = makeCapturingLogger();
+    const queue = createQueue(store, runPipelineFn, logger);
+    queue.enqueue("run_vol", { subjects: ["x"] }, "claude");
+    await new Promise((r) => setTimeout(r, 20));
+
+    const stages = withEvent("pipeline_stage");
+    expect(stages).toHaveLength(1);
+    expect(stages[0]!.obj).toMatchObject({ stage: "screen", outcome: "done", ms: 1234 });
+    // run_started + one stage line + run_finished. 50 progress ticks contributed nothing.
+    expect(calls).toHaveLength(3);
+  });
+
+  it("stays silent (and working) when no logger is injected", async () => {
+    const store = makeFakeStore();
+    store.insertRun("run_noop", { subjects: ["x"] }, "2026-09-07T00:00:00.000Z");
+    const queue = createQueue(store, async (input) => doneRun("run_noop", input.subjects));
+    queue.enqueue("run_noop", { subjects: ["x"] }, "claude");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(store.getRun("run_noop")!.status).toBe("done");
   });
 });
