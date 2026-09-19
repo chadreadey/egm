@@ -429,6 +429,83 @@ describe("pipeline lifecycle logging", () => {
     expect(calls).toHaveLength(3);
   });
 
+  describe("concurrency", () => {
+    /** A pipeline fn that reports when each run starts and blocks until released, so a test can
+     * observe how many runs are in flight at once rather than inferring it from timing. */
+    function gatedPipeline() {
+      const started: string[] = [];
+      const release: Array<() => void> = [];
+      let peak = 0;
+      let inFlight = 0;
+      const fn: RunPipelineFn = async (input) => {
+        started.push(input.subjects[0] as string);
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        await new Promise<void>((resolve) => release.push(resolve));
+        inFlight -= 1;
+        return doneRun("x", input.subjects);
+      };
+      return { fn, started, releaseAll: () => { for (const r of release.splice(0)) r(); }, peak: () => peak };
+    }
+
+    const job = (n: number) => ({ id: `run_${n}`, input: { subjects: [`drug_${n}`] } as MapRunInput });
+
+    /** Lets every already-resolved promise settle. The queue starts jobs synchronously from
+     * `enqueue` but each one awaits, so the observable state only settles a few microtasks in. */
+    const flush = async (): Promise<void> => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    };
+
+    it("runs several jobs at once instead of one at a time", async () => {
+      const store = makeFakeStore();
+      const gate = gatedPipeline();
+      const queue = createQueue(store, gate.fn, undefined, { concurrency: 4 });
+
+      for (let n = 0; n < 4; n++) queue.enqueue(job(n).id, job(n).input, "claude");
+      await flush();
+
+      // All four are inside the pipeline before any of them has returned — under the old
+      // concurrency-1 queue only the first would have started.
+      expect(gate.started).toEqual(["drug_0", "drug_1", "drug_2", "drug_3"]);
+      gate.releaseAll();
+      await flush();
+    });
+
+    it("never exceeds the configured concurrency, and refills a lane as soon as one frees", async () => {
+      const store = makeFakeStore();
+      const gate = gatedPipeline();
+      const queue = createQueue(store, gate.fn, undefined, { concurrency: 2 });
+
+      for (let n = 0; n < 5; n++) queue.enqueue(job(n).id, job(n).input, "claude");
+      await flush();
+      expect(gate.started).toEqual(["drug_0", "drug_1"]); // FIFO: submission order still decides
+
+      gate.releaseAll();
+      await flush();
+      expect(gate.started).toEqual(["drug_0", "drug_1", "drug_2", "drug_3"]);
+
+      gate.releaseAll();
+      await flush();
+      expect(gate.started).toHaveLength(5);
+      expect(gate.peak()).toBeLessThanOrEqual(2);
+
+      gate.releaseAll();
+      await flush();
+    });
+
+    it("clamps a nonsensical concurrency to one lane rather than draining nothing", async () => {
+      const store = makeFakeStore();
+      const gate = gatedPipeline();
+      const queue = createQueue(store, gate.fn, undefined, { concurrency: 0 });
+
+      queue.enqueue("run_a", { subjects: ["drug_a"] } as MapRunInput, "claude");
+      await flush();
+      expect(gate.started).toEqual(["drug_a"]);
+      gate.releaseAll();
+      await flush();
+    });
+  });
+
   it("stays silent (and working) when no logger is injected", async () => {
     const store = makeFakeStore();
     store.insertRun("run_noop", { subjects: ["x"] }, "2026-09-07T00:00:00.000Z");

@@ -235,7 +235,12 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
   // HTTP request in detail and nothing at all about the runs, which is what made a "partial"
   // run diagnosable only by reading its JSON blob out of SQLite by hand. `app.log` is a
   // no-op logger when `opts.logger` is false (the test default), so tests stay silent.
-  const queue = createQueue(store, runPipelineFn, app.log);
+  // EGM_QUEUE_CONCURRENCY moves the lane count without a deploy — the right ceiling depends on
+  // the API account's rate limits, which are not knowable from here (see DEFAULT_QUEUE_CONCURRENCY).
+  const queueConcurrency = Number(process.env.EGM_QUEUE_CONCURRENCY);
+  const queue = createQueue(store, runPipelineFn, app.log, {
+    ...(Number.isFinite(queueConcurrency) && queueConcurrency > 0 ? { concurrency: queueConcurrency } : {}),
+  });
 
   void app.register(cors, { origin: true });
 

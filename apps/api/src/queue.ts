@@ -109,13 +109,40 @@ function countParkedForReview(studies: readonly Study[]): number {
   return studies.filter((s) => s.needs_review === true).length;
 }
 
-export function createQueue(store: Store, runPipeline: RunPipelineFn, logger: RunLogger = NOOP_LOGGER): Queue {
+/** How many runs execute at once. Concurrency 1 was defensible when a run was seconds long;
+ * exhaustive retrieval makes a run minutes long, and a second person's run then sits in
+ * "queued" for the whole of the first — which reads as a hung app and (observed on 18 September)
+ * makes people submit the same run again, adding load rather than waiting.
+ *
+ * The ceiling that matters is not this process: each run already fans out its own batches
+ * (throughput.concurrency, 4 on the claude profile), so N runs put up to 4N model calls in
+ * flight against one API account's rate limits. callStructured retries a 429 with backoff, so
+ * over-parallelising degrades into waiting rather than failing — but it degrades. 4 is a
+ * deliberate middle: two analysts each get a lane immediately, with headroom, and
+ * EGM_QUEUE_CONCURRENCY moves it without a deploy if the account's limits say otherwise. */
+export const DEFAULT_QUEUE_CONCURRENCY = 4;
+
+export interface QueueOptions {
+  /** Max runs executing at once. Default DEFAULT_QUEUE_CONCURRENCY. Values below 1 are clamped
+   * to 1 — a queue that drains nothing would silently swallow every run. */
+  concurrency?: number;
+}
+
+export function createQueue(
+  store: Store,
+  runPipeline: RunPipelineFn,
+  logger: RunLogger = NOOP_LOGGER,
+  options: QueueOptions = {},
+): Queue {
+  const concurrency = Math.max(1, Math.floor(options.concurrency ?? DEFAULT_QUEUE_CONCURRENCY));
   const jobs: Job[] = [];
   const listeners = new Map<string, Set<(event: PipelineEvent) => void>>();
   const history = new Map<string, PipelineEvent[]>();
   const progressThrottle = new Map<string, ProgressThrottleState>();
   const runLogState = new Map<string, RunLogState>();
-  let draining = false;
+  /** Runs currently executing. The queue is drained by up to `concurrency` of these at a time;
+   * `jobs` remains a plain FIFO, so submission order still decides who starts first. */
+  let active = 0;
 
   // Persist the coarse stage so GET /api/runs/:id reflects an in-flight run — without this a
   // paced run reads as "queued" for its entire duration (observed on the first live run).
@@ -247,143 +274,156 @@ export function createQueue(store: Store, runPipeline: RunPipelineFn, logger: Ru
     }
   }
 
-  async function drain(): Promise<void> {
-    if (draining) return;
-    draining = true;
+  async function runJob(job: Job): Promise<void> {
+    const logState: RunLogState = { startedAt: Date.now(), loggedStages: new Set(), failedStep: undefined };
+    runLogState.set(job.id, logState);
+    // Logged when the job actually starts executing, not when it was enqueued — with
+    // concurrency 1 the gap between the two is real, and this line is what dates the run in
+    // the log. `model_id` is resolved inside the pipeline (from the profile) and is still
+    // empty on the freshly inserted row here, so it is reported on the finish line instead;
+    // the profile id is what identifies the provider at this point.
+    logger.info(
+      {
+        event: "run_started",
+        run_id: job.id,
+        profile_id: job.profileId,
+        // Subjects are drug names (public molecules, no PHI by construction — see
+        // security-privacy.md). `context` and `analyst_note` are free text typed by the
+        // user, so only their shape is logged, never their content.
+        subjects: job.input.subjects,
+        subject_count: job.input.subjects.length,
+        context_chars: job.input.context?.length ?? 0,
+        has_analyst_note: job.input.analyst_note !== undefined,
+        queue_depth: jobs.length,
+      },
+      "run started",
+    );
     try {
-      for (;;) {
-        const job = jobs.shift();
-        if (!job) return;
-        const logState: RunLogState = { startedAt: Date.now(), loggedStages: new Set(), failedStep: undefined };
-        runLogState.set(job.id, logState);
-        // Logged when the job actually starts executing, not when it was enqueued — with
-        // concurrency 1 the gap between the two is real, and this line is what dates the run in
-        // the log. `model_id` is resolved inside the pipeline (from the profile) and is still
-        // empty on the freshly inserted row here, so it is reported on the finish line instead;
-        // the profile id is what identifies the provider at this point.
-        logger.info(
-          {
-            event: "run_started",
-            run_id: job.id,
-            profile_id: job.profileId,
-            // Subjects are drug names (public molecules, no PHI by construction — see
-            // security-privacy.md). `context` and `analyst_note` are free text typed by the
-            // user, so only their shape is logged, never their content.
-            subjects: job.input.subjects,
-            subject_count: job.input.subjects.length,
-            context_chars: job.input.context?.length ?? 0,
-            has_analyst_note: job.input.analyst_note !== undefined,
-            queue_depth: jobs.length,
-          },
-          "run started",
-        );
-        try {
-          const run = await runPipeline(job.input, (event) => emit(job.id, event), job.profileId);
-          // `runPipeline` generates its own id (or uses a caller-supplied `idGen`) — force it
-          // back to the id already persisted by `POST /api/runs` so the update lands on the
-          // right row regardless of what the pipeline (or a test fake) returned.
-          store.updateRun({ ...run, id: job.id });
+      const run = await runPipeline(job.input, (event) => emit(job.id, event), job.profileId);
+      // `runPipeline` generates its own id (or uses a caller-supplied `idGen`) — force it
+      // back to the id already persisted by `POST /api/runs` so the update lands on the
+      // right row regardless of what the pipeline (or a test fake) returned.
+      store.updateRun({ ...run, id: job.id });
 
-          // Quarantines first, so the lines that explain a "partial" precede the line that
-          // reports it.
-          logQuarantines(job.id, run);
-          const finished = {
-            run_id: job.id,
-            status: run.status,
-            profile_id: job.profileId,
-            ...(run.model_id ? { model_id: run.model_id } : {}),
-            ms: Date.now() - logState.startedAt,
-            // The counts that decide whether a run was worth anything. `quarantined_batches`
-            // and `parked_for_review` are the two that turn a bare "partial" into a diagnosis.
-            candidates: run.candidates_count,
-            included: run.included_count,
-            parked_for_review: countParkedForReview(run.studies),
-            quarantined_batches: (run.quarantined_batches ?? []).length,
-            gaps: run.gaps.length,
-          };
-          if (run.status === "failed") {
-            // `runPipeline` reports a stage failure by RETURNING a failed run (it is documented
-            // never to throw), so this — not the catch below — is the path a real failed run
-            // takes. Same counts, plus the class/message and the stage that emitted the
-            // terminal event (FM-7: name the class, never guess a cause).
-            logger.error(
-              {
-                event: "run_failed",
-                ...finished,
-                error_class: run.error?.class ?? "unknown",
-                message: shortMessage(run.error?.message ?? ""),
-                ...(logState.failedStep !== undefined ? { stage: logState.failedStep } : {}),
-              },
-              "run failed",
-            );
-          } else if (run.status === "partial") {
-            // WARN, not INFO: a partial run silently dropped records and is the case that went
-            // unnoticed in production.
-            logger.warn({ event: "run_finished", ...finished }, "run finished (partial)");
-          } else {
-            logger.info({ event: "run_finished", ...finished }, "run finished");
-          }
-        } catch (err) {
-          // Belt-and-suspenders: runPipeline is documented to never throw, but a queue must
-          // never lose a job silently if it somehow does.
-          const message = err instanceof Error ? err.message : String(err);
-          // Subscribers must learn about this — a DB-only failure leaves the UI's progress bar
-          // waiting forever (observed on the first hosted run).
-          emit(job.id, { step: "pipeline", status: "failed", counts: {}, message });
-          const existing = store.getRun(job.id);
-          const failed: MapRun = existing
-            ? { ...existing, status: "failed", error: { class: "unknown", message } }
-            : {
-                id: job.id,
-                created_at: new Date().toISOString(),
-                input: job.input,
-                taxonomy_version: "",
-                model_id: "",
-                prompt_hashes: {},
-                queries: [],
-                candidates_count: 0,
-                included_count: 0,
-                studies: [],
-                gaps: [],
-                research_agenda: [],
-                status: "failed",
-                timings: {},
-                error: { class: "unknown", message },
-              };
-          store.updateRun(failed);
-          // The crash path: an exception out of `runPipeline` is a bug or a missing runtime
-          // file, not a pipeline-reported failure, so there are no counts to report — only the
-          // class (necessarily "unknown", matching the persisted row) and the message.
-          logger.error(
-            {
-              event: "run_failed",
-              run_id: job.id,
-              status: "failed",
-              profile_id: job.profileId,
-              ms: Date.now() - logState.startedAt,
-              error_class: "unknown",
-              message: shortMessage(message),
-              threw: true,
-            },
-            "run failed (pipeline threw)",
-          );
-        } finally {
-          // Drop any pending trailing-flush timer for this run now that its final status is
-          // persisted — a late timer firing afterward would just re-merge a stale progress_*
-          // value into the finished run's timings for no benefit.
-          clearProgressThrottle(job.id);
-          runLogState.delete(job.id);
-        }
+      // Quarantines first, so the lines that explain a "partial" precede the line that
+      // reports it.
+      logQuarantines(job.id, run);
+      const finished = {
+        run_id: job.id,
+        status: run.status,
+        profile_id: job.profileId,
+        ...(run.model_id ? { model_id: run.model_id } : {}),
+        ms: Date.now() - logState.startedAt,
+        // The counts that decide whether a run was worth anything. `quarantined_batches`
+        // and `parked_for_review` are the two that turn a bare "partial" into a diagnosis.
+        candidates: run.candidates_count,
+        included: run.included_count,
+        parked_for_review: countParkedForReview(run.studies),
+        quarantined_batches: (run.quarantined_batches ?? []).length,
+        gaps: run.gaps.length,
+      };
+      if (run.status === "failed") {
+        // `runPipeline` reports a stage failure by RETURNING a failed run (it is documented
+        // never to throw), so this — not the catch below — is the path a real failed run
+        // takes. Same counts, plus the class/message and the stage that emitted the
+        // terminal event (FM-7: name the class, never guess a cause).
+        logger.error(
+          {
+            event: "run_failed",
+            ...finished,
+            error_class: run.error?.class ?? "unknown",
+            message: shortMessage(run.error?.message ?? ""),
+            ...(logState.failedStep !== undefined ? { stage: logState.failedStep } : {}),
+          },
+          "run failed",
+        );
+      } else if (run.status === "partial") {
+        // WARN, not INFO: a partial run silently dropped records and is the case that went
+        // unnoticed in production.
+        logger.warn({ event: "run_finished", ...finished }, "run finished (partial)");
+      } else {
+        logger.info({ event: "run_finished", ...finished }, "run finished");
       }
+    } catch (err) {
+      // Belt-and-suspenders: runPipeline is documented to never throw, but a queue must
+      // never lose a job silently if it somehow does.
+      const message = err instanceof Error ? err.message : String(err);
+      // Subscribers must learn about this — a DB-only failure leaves the UI's progress bar
+      // waiting forever (observed on the first hosted run).
+      emit(job.id, { step: "pipeline", status: "failed", counts: {}, message });
+      const existing = store.getRun(job.id);
+      const failed: MapRun = existing
+        ? { ...existing, status: "failed", error: { class: "unknown", message } }
+        : {
+            id: job.id,
+            created_at: new Date().toISOString(),
+            input: job.input,
+            taxonomy_version: "",
+            model_id: "",
+            prompt_hashes: {},
+            queries: [],
+            candidates_count: 0,
+            included_count: 0,
+            studies: [],
+            gaps: [],
+            research_agenda: [],
+            status: "failed",
+            timings: {},
+            error: { class: "unknown", message },
+          };
+      store.updateRun(failed);
+      // The crash path: an exception out of `runPipeline` is a bug or a missing runtime
+      // file, not a pipeline-reported failure, so there are no counts to report — only the
+      // class (necessarily "unknown", matching the persisted row) and the message.
+      logger.error(
+        {
+          event: "run_failed",
+          run_id: job.id,
+          status: "failed",
+          profile_id: job.profileId,
+          ms: Date.now() - logState.startedAt,
+          error_class: "unknown",
+          message: shortMessage(message),
+          threw: true,
+        },
+        "run failed (pipeline threw)",
+      );
     } finally {
-      draining = false;
+      // Drop any pending trailing-flush timer for this run now that its final status is
+      // persisted — a late timer firing afterward would just re-merge a stale progress_*
+      // value into the finished run's timings for no benefit.
+      clearProgressThrottle(job.id);
+      runLogState.delete(job.id);
+    }
+  }
+
+  /** Starts jobs until the concurrency ceiling is reached or the queue is empty. Each finished
+   * job pumps again, so a freed lane is refilled immediately rather than at the next enqueue.
+   * `runJob` never rejects (its own try/catch persists a failed run), but `.catch` is kept so a
+   * future throw cannot take the process down with an unhandled rejection and silently stop the
+   * queue draining. */
+  function pump(): void {
+    while (active < concurrency && jobs.length > 0) {
+      const job = jobs.shift() as Job;
+      active += 1;
+      void runJob(job)
+        .catch((err: unknown) => {
+          logger.error(
+            { event: "queue_worker_failed", run_id: job.id, message: err instanceof Error ? err.message : String(err) },
+            "queue worker failed",
+          );
+        })
+        .finally(() => {
+          active -= 1;
+          pump();
+        });
     }
   }
 
   return {
     enqueue(id, input, profileId) {
       jobs.push({ id, input, profileId });
-      void drain();
+      pump();
     },
     subscribe(runId, listener) {
       const set = listeners.get(runId) ?? new Set();
