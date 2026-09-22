@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pipeline Decision Boundary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Tokens mirror index.html so the two pages read as one site. */
+:root{
+  --ground:#F3F5F4; --surface:#FFFFFF; --ink:#1B2430; --muted:#5C6670; --line:#D6DBD9; --line-strong:#AEB8B4;
+  --teal:#1F7A78; --amber:#C27A12; --blue:#3B5B8C; --plum:#6B3E7A; --green:#2F6B3A;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono:"IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#151A21; --surface:#1C232C; --ink:#E6E9ED; --muted:#9AA3AE; --line:#2B333D; --line-strong:#3E4854;
+    --teal:#4FB3AF; --amber:#E0A040; --blue:#7FA6E0; --plum:#B98BC6; --green:#6FBF7F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#151A21; --surface:#1C232C; --ink:#E6E9ED; --muted:#9AA3AE; --line:#2B333D; --line-strong:#3E4854;
+  --teal:#4FB3AF; --amber:#E0A040; --blue:#7FA6E0; --plum:#B98BC6; --green:#6FBF7F;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:44px 28px 72px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h3{font-family:var(--sans);font-weight:600;font-size:15px;margin:0 0 6px}
+.lede{max-width:65ch;font-size:17px;margin:0 0 22px}
+p{max-width:68ch}
+section{margin-top:52px}
+.sub{color:var(--muted);max-width:68ch;margin:0 0 18px}
+
+nav.site{display:flex;gap:18px;align-items:center;margin:0 0 26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+nav.site a{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}
+nav.site a:hover{color:var(--ink)}
+nav.site a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--teal)}
+nav.site a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+
+.legend{display:flex;flex-wrap:wrap;gap:12px 26px;padding:16px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;line-height:1;padding:5px 8px;border-radius:3px;border:1px solid transparent;white-space:nowrap}
+.chip::before{content:"";width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+.c-model{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.c-model::before{background:var(--amber)}
+.c-code{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.c-code::before{background:var(--blue)}
+.c-artifact{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.c-artifact::before{background:var(--green);border-radius:50%}
+.c-unbuilt{color:var(--plum);border-color:color-mix(in srgb,var(--plum) 45%,transparent);background:color-mix(in srgb,var(--plum) 10%,transparent)}
+.c-unbuilt::before{background:transparent;border:1.5px dashed var(--plum)}
+
+/* Decision map: static SVG generated at build time (no library, no CDN, no script), with
+   every colour taken from the page tokens so it themes like the rest of the site. */
+.decision-map{display:block;width:100%;height:auto;min-width:940px;font-family:var(--sans)}
+.decision-map .dm-group{fill:none;stroke:var(--line);stroke-dasharray:3 4}
+.decision-map .dm-stage{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;fill:var(--muted)}
+.decision-map .dm-edge{stroke:var(--line-strong);stroke-width:1.4}
+.decision-map .dm-arrowhead{fill:var(--line-strong)}
+.decision-map .dm-node text{font-size:13px;fill:var(--ink)}
+.decision-map .dm-node rect{stroke-width:1.4}
+.decision-map .dm-model rect{fill:color-mix(in srgb,var(--amber) 12%,var(--surface));stroke:var(--amber)}
+.decision-map .dm-code rect{fill:color-mix(in srgb,var(--blue) 12%,var(--surface));stroke:var(--blue)}
+.decision-map .dm-artifact rect{fill:color-mix(in srgb,var(--green) 12%,var(--surface));stroke:var(--green)}
+.decision-map .dm-unbuilt rect{fill:color-mix(in srgb,var(--plum) 10%,var(--surface));stroke:var(--plum);stroke-dasharray:4 3}
+figure{margin:22px 0 0}
+.scroller{overflow-x:auto;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:18px 14px}
+figcaption{font-size:13.5px;color:var(--muted);max-width:75ch;margin:12px 2px 0}
+
+table{border-collapse:separate;border-spacing:0;width:100%;background:var(--surface);font-size:13.5px;line-height:1.45}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin-top:18px}
+table.wide{min-width:880px}
+th,td{text-align:left;vertical-align:top;padding:13px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--line-strong)}
+tr:last-child td{border-bottom:0}
+td code{font-family:var(--mono);font-size:12px}
+.stage-name{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2;margin:0 0 2px}
+.stage-sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+.muted{color:var(--muted)}
+
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px 30px;margin-top:20px}
+.panel{padding:16px 18px;border-left:3px solid var(--line-strong);background:var(--surface);border-radius:0 4px 4px 0}
+.panel.may{border-left-color:var(--amber)}
+.panel.maynot{border-left-color:var(--blue)}
+.panel h3{margin:0 0 8px}
+.panel ul{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.panel li{margin:0 0 6px}
+.panel li:last-child{margin-bottom:0}
+
+.changes{margin-top:28px;padding:18px 20px;border-left:3px solid var(--amber);background:color-mix(in srgb,var(--amber) 7%,transparent);border-radius:0 4px 4px 0}
+.changes h2{font-size:20px;margin-bottom:10px}
+.changes p{font-size:14px;margin:0 0 10px}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="site">
+  <a href="/">R&amp;D financing chain</a>
+  <a href="/decisions" aria-current="page">Pipeline decisions</a>
+</nav>
+
+<p class="eyebrow">Evidence Gap Mapper &middot; pipeline as built, 21 September 2026</p>
+<h1>What the model decides, and what it doesn&rsquo;t</h1>
+<p class="lede">Every judgment in a run, sorted by who makes it. The model reads records and writes prose. Code and versioned artifacts decide what enters the map, what counts as a gap, and whether a claim may be made at all.</p>
+
+<div class="legend">
+  <span class="chip c-model">Model judgment</span>
+  <span class="chip c-code">Code, deterministic</span>
+  <span class="chip c-artifact">Versioned artifact &mdash; the domain partner&rsquo;s</span>
+  <span class="chip c-unbuilt">Designed, not built</span>
+</div>
+
+<figure>
+  <div class="scroller">
+<svg class="decision-map" viewBox="0 0 980 850" role="img" aria-labelledby="dm-title dm-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dm-title">Decision boundary of an Evidence Gap Mapper run</title>
+<desc id="dm-desc">Six stages. Retrieval and the matrix are deterministic code. Screening and classification read records with a model and decide with a versioned sheet and taxonomy. Synthesis is gated by how much of the corpus was screened. Dashed nodes are designed but not built.</desc>
+<defs>
+<marker id="dm-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.5 L8 4 L0 7.5 z" class="dm-arrowhead"/></marker>
+</defs>
+<rect class="dm-group" x="20" y="34" width="428" height="184" rx="5"/>
+<text class="dm-stage" x="32" y="49">1 · Retrieve</text>
+<rect class="dm-group" x="20" y="248" width="428" height="268" rx="5"/>
+<text class="dm-stage" x="32" y="263">2 · Screen</text>
+<rect class="dm-group" x="20" y="546" width="428" height="268" rx="5"/>
+<text class="dm-stage" x="32" y="561">3 · Classify</text>
+<rect class="dm-group" x="532" y="34" width="428" height="201" rx="5"/>
+<text class="dm-stage" x="544" y="49">4 · Matrix</text>
+<rect class="dm-group" x="532" y="265" width="428" height="335" rx="5"/>
+<text class="dm-stage" x="544" y="280">5 · Synthesize</text>
+<rect class="dm-group" x="532" y="630" width="428" height="167" rx="5"/>
+<text class="dm-stage" x="544" y="645">6 · Research agenda</text>
+<line class="dm-edge" x1="234.0" y1="120" x2="234.0" y2="140" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="234.0" y1="204" x2="234.0" y2="270" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="234.0" y1="351" x2="234.0" y2="371" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="234.0" y1="435" x2="234.0" y2="455" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="234.0" y1="502" x2="234.0" y2="568" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="234.0" y1="649" x2="234.0" y2="669" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="234.0" y1="716" x2="234.0" y2="736" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="137" x2="746.0" y2="157" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="221" x2="746.0" y2="287" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="351" x2="746.0" y2="371" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="435" x2="746.0" y2="455" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="519" x2="746.0" y2="539" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="586" x2="746.0" y2="652" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="746.0" y1="716" x2="746.0" y2="736" marker-end="url(#dm-arrow)"/>
+<path class="dm-edge" d="M434 769 C490.0 769 490.0 98 543 98" fill="none" marker-end="url(#dm-arrow)"/>
+<g class="dm-node dm-code">
+<rect x="34" y="58" width="400" height="62" rx="4"/>
+<text x="234.0" y="83" text-anchor="middle">
+<tspan x="234.0" dy="0">Build queries</tspan>
+<tspan x="234.0" dy="17">drug synonyms AND taxonomy outcome labels</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="34" y="142" width="400" height="62" rx="4"/>
+<text x="234.0" y="167" text-anchor="middle">
+<tspan x="234.0" dy="0">Fetch PubMed + ClinicalTrials.gov</tspan>
+<tspan x="234.0" dy="17">capped at 20 records per query</tspan>
+</text></g>
+<g class="dm-node dm-model">
+<rect x="34" y="272" width="400" height="79" rx="4"/>
+<text x="234.0" y="297" text-anchor="middle">
+<tspan x="234.0" dy="0">Read 5 closed enums per record</tspan>
+<tspan x="234.0" dy="17">record_type · human_subjects · drug_role</tspan>
+<tspan x="234.0" dy="17">evidence_type · results</tspan>
+</text></g>
+<g class="dm-node dm-artifact">
+<rect x="34" y="373" width="400" height="62" rx="4"/>
+<text x="234.0" y="398" text-anchor="middle">
+<tspan x="234.0" dy="0">Screening sheet, first match wins</tspan>
+<tspan x="234.0" dy="17">S-01 … S-05, escape S-99</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="34" y="457" width="400" height="45" rx="4"/>
+<text x="234.0" y="482" text-anchor="middle">
+<tspan x="234.0" dy="0">◆ Include, exclude, or park for review</tspan>
+</text></g>
+<g class="dm-node dm-model">
+<rect x="34" y="570" width="400" height="79" rx="4"/>
+<text x="234.0" y="595" text-anchor="middle">
+<tspan x="234.0" dy="0">Choose design column, outcome rows,</tspan>
+<tspan x="234.0" dy="17">population, geography, indication,</tspan>
+<tspan x="234.0" dy="17">confidence 0–1</tspan>
+</text></g>
+<g class="dm-node dm-artifact">
+<rect x="34" y="671" width="400" height="45" rx="4"/>
+<text x="234.0" y="696" text-anchor="middle">
+<tspan x="234.0" dy="0">Taxonomy definitions and applies_to</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="34" y="738" width="400" height="62" rx="4"/>
+<text x="234.0" y="763" text-anchor="middle">
+<tspan x="234.0" dy="0">◆ Park below confidence 0.6</tspan>
+<tspan x="234.0" dy="17">or row inapplicable</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="546" y="58" width="400" height="79" rx="4"/>
+<text x="746.0" y="83" text-anchor="middle">
+<tspan x="746.0" dy="0">Count cells, score coverage,</tspan>
+<tspan x="746.0" dy="17">set evidence / partial / gap,</tspan>
+<tspan x="746.0" dy="17">flag payer gaps</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="546" y="159" width="400" height="62" rx="4"/>
+<text x="746.0" y="184" text-anchor="middle">
+<tspan x="746.0" dy="0">Rank candidates: payer, then partial,</tspan>
+<tspan x="746.0" dy="17">then empty. Assign gap_type</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="546" y="289" width="400" height="62" rx="4"/>
+<text x="746.0" y="314" text-anchor="middle">
+<tspan x="746.0" dy="0">◆ Gate: more than 10% of the corpus</tspan>
+<tspan x="746.0" dy="17">unscreened? Say nothing</tspan>
+</text></g>
+<g class="dm-node dm-model">
+<rect x="546" y="373" width="400" height="62" rx="4"/>
+<text x="746.0" y="398" text-anchor="middle">
+<tspan x="746.0" dy="0">Write the gap question, why it matters,</tspan>
+<tspan x="746.0" dy="17">and a study design that would fill it</tspan>
+</text></g>
+<g class="dm-node dm-unbuilt">
+<rect x="546" y="457" width="400" height="62" rx="4"/>
+<text x="746.0" y="482" text-anchor="middle">
+<tspan x="746.0" dy="0">Validator: reject absolute absence,</tspan>
+<tspan x="746.0" dy="17">a named study, a barred dataset</tspan>
+</text></g>
+<g class="dm-node dm-unbuilt">
+<rect x="546" y="541" width="400" height="45" rx="4"/>
+<text x="746.0" y="566" text-anchor="middle">
+<tspan x="746.0" dy="0">Claim sentence computed from counts</tspan>
+</text></g>
+<g class="dm-node dm-model">
+<rect x="546" y="654" width="400" height="62" rx="4"/>
+<text x="746.0" y="679" text-anchor="middle">
+<tspan x="746.0" dy="0">Pick the future-research quote</tspan>
+<tspan x="746.0" dy="17">and its section</tspan>
+</text></g>
+<g class="dm-node dm-code">
+<rect x="546" y="738" width="400" height="45" rx="4"/>
+<text x="746.0" y="763" text-anchor="middle">
+<tspan x="746.0" dy="0">Verbatim check against source text</tspan>
+</text></g>
+</svg>
+
+  </div>
+  <figcaption>Six stages. Four of them call a model; the rest is arithmetic over a versioned taxonomy. Dashed nodes are specified in <code>prompt-contracts-v2</code> and not yet built.</figcaption>
+</figure>
+
+<section>
+  <h2>The four things we ask the model to judge</h2>
+  <p class="sub">Every model call in a run falls into one of these. Three are reading tasks with closed answers; one is generative.</p>
+  <div class="tablewrap">
+    <table class="wide">
+      <thead><tr><th>Stage</th><th>What it returns</th><th>Answer space</th><th>What bounds it</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><p class="stage-name">Screen</p><span class="stage-sub">per record</span></td>
+          <td><code>record_type</code>, <code>human_subjects</code>, <code>drug_role</code>, <code>evidence_type</code>, <code>results</code></td>
+          <td class="muted">Closed enums, 3&ndash;12 values each. Every field accepts <code>unclear</code>. No verdict, no free text.</td>
+          <td class="muted">Schema rejects anything off-list. The sheet, not the model, decides inclusion.</td>
+        </tr>
+        <tr>
+          <td><p class="stage-name">Classify</p><span class="stage-sub">per study</span></td>
+          <td>One design column, one or more outcome rows, population, geography, indication, confidence</td>
+          <td class="muted">Codes validated against the <em>loaded</em> taxonomy, never a hardcoded list. Indication is free text; <code>unclear</code> preferred over a guess.</td>
+          <td class="muted">Taxonomy definitions. Confidence below 0.6 parks the record for a human.</td>
+        </tr>
+        <tr>
+          <td><p class="stage-name">Synthesize</p><span class="stage-sub">per candidate cell</span></td>
+          <td>The gap question, why it matters, and a study design that would fill it</td>
+          <td class="muted">Free prose &mdash; the one genuinely generative call. Exactly one narrative per ranked candidate; never picks its own cells.</td>
+          <td class="muted">Designs restricted to free public data. Absence language must be scoped to what was actually screened.</td>
+        </tr>
+        <tr>
+          <td><p class="stage-name">Agenda</p><span class="stage-sub">per review</span></td>
+          <td>A verbatim future-research quote and which section it came from</td>
+          <td class="muted">Quoted text plus one of three section labels.</td>
+          <td class="muted">Code drops any quote not literally present in the source.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Where the line sits</h2>
+  <div class="split">
+    <div class="panel may">
+      <h3>The model may</h3>
+      <ul>
+        <li>Report what an abstract says, field by field</li>
+        <li>Place a study in a row and column, applying the partner&rsquo;s definitions</li>
+        <li>Say it could not tell &mdash; on any field, at no penalty</li>
+        <li>Argue why a gap matters and propose a study to fill it</li>
+        <li>Quote another author&rsquo;s stated research gap</li>
+      </ul>
+    </div>
+    <div class="panel maynot">
+      <h3>The model may not</h3>
+      <ul>
+        <li>Decide whether a record enters the map &mdash; the sheet does, and a rule id travels with every verdict</li>
+        <li>Decide a cell is a gap &mdash; that is counted, not judged</li>
+        <li>Choose which gaps are worth narrating, or label one a payer gap</li>
+        <li>Assert absence when part of the corpus went unread &mdash; the gate silences it</li>
+        <li>Paraphrase a quote, or name a dataset the analyst cannot obtain</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Open for the domain partner</h2>
+  <p class="sub">Four decisions that are hers to make, and that bind runs today whether or not she has ruled on them.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Decision</th><th>Where it acts</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Exclude narrative reviews, non-human work, and records where the drug never appears; park a class-only mention</td><td class="muted">Screening sheet rows S-02 &ndash; S-05</td><td class="muted">Provisional, applying now</td></tr>
+        <tr><td>Persistence versus switch-back, where the taxonomy contradicts itself</td><td class="muted">Outcome rows PER and SWB</td><td class="muted">Open &mdash; currently empties the demo&rsquo;s core cell</td></tr>
+        <tr><td>What counts as a study &ldquo;reporting a result&rdquo; for an outcome</td><td class="muted">Classification, all rows</td><td class="muted">Open &mdash; today &ldquo;well tolerated&rdquo; can fill a safety cell</td></tr>
+        <tr><td>Whether a run covers one indication or the drug&rsquo;s whole label</td><td class="muted">Retrieval scope and coverage denominator</td><td class="muted">Open &mdash; blocks exhaustive retrieval</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="changes">
+  <h2>Read this as built, not as intended</h2>
+  <p>The retrieve stage shown here is the one that runs today: queries are the drug&rsquo;s synonyms ANDed with pairs of taxonomy outcome labels, capped at twenty records per query. Both are known defects. Filtering retrieval by outcome means an empty cell can be an artifact of the query rather than an absence in the literature, and the cap truncated the last ustekinumab run to 78 records out of 413 matched.</p>
+  <p>Neither changes the decision boundary above &mdash; they change how much evidence reaches it.</p>
+</div>
+
+<footer>
+  Sources: <code>prompt-contracts-v2.md</code>, <code>taxonomy_v1.json</code>, and the pipeline as deployed on 21 September 2026. <a href="/">Back to the R&amp;D financing chain</a>.
+</footer>
+
+</div>
+
+</body>
+</html>

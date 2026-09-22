@@ -1,6 +1,7 @@
-// Password-protected host for the EGM R&D financing chain map. No dependencies.
-// GET anything without a session -> login page. POST /login with the right password
-// (SITE_PASSWORD env var) -> signed session cookie for 30 days -> the map. /healthz is open.
+// Password-protected host for the EGM R&D financing chain map and the pipeline decision map.
+// No dependencies. GET anything without a session -> login page. POST /login with the right
+// password (SITE_PASSWORD env var) -> signed session cookie for 30 days -> the pages below.
+// /healthz is open.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +12,12 @@ const PASSWORD = process.env.SITE_PASSWORD || '';
 const COOKIE = 'egm_map_session';
 const MAX_AGE = 60 * 60 * 24 * 30;
 const SECURE = process.env.NODE_ENV !== 'development';
-const mapHtml = fs.readFileSync(path.join(__dirname, 'index.html'));
+// Both pages are read once at boot, as the map always was. Anything not named here falls back
+// to the financing chain, so existing links and bookmarks keep working.
+const pages = {
+  '/': fs.readFileSync(path.join(__dirname, 'index.html')),
+  '/decisions': fs.readFileSync(path.join(__dirname, 'decisions.html')),
+};
 const loginTemplate = fs.readFileSync(path.join(__dirname, 'login.html'), 'utf8');
 
 // Session token is derived from the password, so changing the password logs everyone out.
@@ -91,6 +97,8 @@ http.createServer(async (req, res) => {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   if (!hasSession(req)) return renderLogin(res, 200, '');
+  const key = url.pathname.replace(/\.html$/, '').replace(/(.)\/+$/, '$1');
+  const body = pages[key] || pages['/'];
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' });
-  res.end(req.method === 'HEAD' ? undefined : mapHtml);
+  res.end(req.method === 'HEAD' ? undefined : body);
 }).listen(PORT, '0.0.0.0', () => console.log('egm-rd-map listening on ' + PORT));
