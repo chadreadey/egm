@@ -28,6 +28,11 @@
   --teal:#4FB3AF; --amber:#E0A040; --blue:#7FA6E0; --plum:#B98BC6; --green:#6FBF7F;
   color-scheme: dark;
 }
+nav.site{display:flex;gap:18px;align-items:center;margin:0 0 24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+nav.site a{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}
+nav.site a:hover{color:var(--ink)}
+nav.site a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--teal)}
+nav.site a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1180px;margin:0 auto;padding:44px 28px 72px}
@@ -138,8 +143,12 @@ td li:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
-
 <div class="wrap">
+  <nav class="site">
+    <a href="/" aria-current="page">R&amp;D financing chain</a>
+    <a href="/decisions">Pipeline decisions</a>
+  </nav>
+
   <p class="eyebrow">Evidence Gap Mapper · working map · version 2.1 · verified, decisions recorded, September 14, 2026</p>
   <h1>R&amp;D Financing Chain</h1>
   <p class="lede">Where money enters drug development, and which kind of evidence work sits at each point. Built to pull apart <b>literature review</b>, <b>gap mapping</b>, <b>epidemiology</b>, and <b>HEOR</b> from the catch-all word <b>diligence</b>, and to show who is asking what before each cheque is written. Version 1 was drawn from the Rosalie interview. Version 2 is corrected against primary sources by three adversarial research passes over 27 claims.</p>

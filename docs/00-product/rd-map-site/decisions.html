@@ -61,7 +61,7 @@ nav.site a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border
 
 /* Decision map: static SVG generated at build time (no library, no CDN, no script), with
    every colour taken from the page tokens so it themes like the rest of the site. */
-.decision-map{display:block;width:100%;height:auto;min-width:940px;font-family:var(--sans)}
+.decision-map{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;font-family:var(--sans)}
 .decision-map .dm-group{fill:none;stroke:var(--line);stroke-dasharray:3 4}
 .decision-map .dm-stage{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;fill:var(--muted)}
 .decision-map .dm-edge{stroke:var(--line-strong);stroke-width:1.4}
@@ -124,135 +124,136 @@ footer a{color:var(--muted)}
 
 <figure>
   <div class="scroller">
-<svg class="decision-map" viewBox="0 0 980 850" role="img" aria-labelledby="dm-title dm-desc" xmlns="http://www.w3.org/2000/svg">
+<svg class="decision-map" viewBox="0 0 412 1333" role="img" aria-labelledby="dm-title dm-desc" xmlns="http://www.w3.org/2000/svg">
 <title id="dm-title">Decision boundary of an Evidence Gap Mapper run</title>
-<desc id="dm-desc">Six stages. Retrieval and the matrix are deterministic code. Screening and classification read records with a model and decide with a versioned sheet and taxonomy. Synthesis is gated by how much of the corpus was screened. Dashed nodes are designed but not built.</desc>
+<desc id="dm-desc">Six stages, read top to bottom. Retrieval and the matrix are deterministic code. Screening and classification read records with a model and decide with a versioned sheet and taxonomy. Synthesis is gated by how much of the corpus was screened. Dashed nodes are designed but not built.</desc>
 <defs>
 <marker id="dm-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.5 L8 4 L0 7.5 z" class="dm-arrowhead"/></marker>
 </defs>
-<rect class="dm-group" x="20" y="34" width="428" height="184" rx="5"/>
-<text class="dm-stage" x="32" y="49">1 · Retrieve</text>
-<rect class="dm-group" x="20" y="248" width="428" height="268" rx="5"/>
-<text class="dm-stage" x="32" y="263">2 · Screen</text>
-<rect class="dm-group" x="20" y="546" width="428" height="268" rx="5"/>
-<text class="dm-stage" x="32" y="561">3 · Classify</text>
-<rect class="dm-group" x="532" y="34" width="428" height="201" rx="5"/>
-<text class="dm-stage" x="544" y="49">4 · Matrix</text>
-<rect class="dm-group" x="532" y="265" width="428" height="335" rx="5"/>
-<text class="dm-stage" x="544" y="280">5 · Synthesize</text>
-<rect class="dm-group" x="532" y="630" width="428" height="167" rx="5"/>
-<text class="dm-stage" x="544" y="645">6 · Research agenda</text>
-<line class="dm-edge" x1="234.0" y1="120" x2="234.0" y2="140" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="234.0" y1="204" x2="234.0" y2="270" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="234.0" y1="351" x2="234.0" y2="371" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="234.0" y1="435" x2="234.0" y2="455" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="234.0" y1="502" x2="234.0" y2="568" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="234.0" y1="649" x2="234.0" y2="669" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="234.0" y1="716" x2="234.0" y2="736" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="137" x2="746.0" y2="157" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="221" x2="746.0" y2="287" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="351" x2="746.0" y2="371" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="435" x2="746.0" y2="455" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="519" x2="746.0" y2="539" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="586" x2="746.0" y2="652" marker-end="url(#dm-arrow)"/>
-<line class="dm-edge" x1="746.0" y1="716" x2="746.0" y2="736" marker-end="url(#dm-arrow)"/>
-<path class="dm-edge" d="M434 769 C490.0 769 490.0 98 543 98" fill="none" marker-end="url(#dm-arrow)"/>
+<rect class="dm-group" x="14" y="26" width="384" height="152" rx="5"/>
+<text class="dm-stage" x="26" y="39">1 · Retrieve</text>
+<rect class="dm-group" x="14" y="200" width="384" height="220" rx="5"/>
+<text class="dm-stage" x="26" y="213">2 · Screen</text>
+<rect class="dm-group" x="14" y="442" width="384" height="220" rx="5"/>
+<text class="dm-stage" x="26" y="455">3 · Classify</text>
+<rect class="dm-group" x="14" y="684" width="384" height="167" rx="5"/>
+<text class="dm-stage" x="26" y="697">4 · Matrix</text>
+<rect class="dm-group" x="14" y="873" width="384" height="273" rx="5"/>
+<text class="dm-stage" x="26" y="886">5 · Synthesize</text>
+<rect class="dm-group" x="14" y="1168" width="384" height="137" rx="5"/>
+<text class="dm-stage" x="26" y="1181">6 · Research agenda</text>
+<line class="dm-edge" x1="206.0" y1="99" x2="206.0" y2="113" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="167" x2="206.0" y2="219" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="288" x2="206.0" y2="302" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="356" x2="206.0" y2="370" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="409" x2="206.0" y2="461" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="530" x2="206.0" y2="544" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="583" x2="206.0" y2="597" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="651" x2="206.0" y2="703" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="772" x2="206.0" y2="786" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="840" x2="206.0" y2="892" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="946" x2="206.0" y2="960" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="1014" x2="206.0" y2="1028" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="1082" x2="206.0" y2="1096" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="1135" x2="206.0" y2="1187" marker-end="url(#dm-arrow)"/>
+<line class="dm-edge" x1="206.0" y1="1241" x2="206.0" y2="1255" marker-end="url(#dm-arrow)"/>
 <g class="dm-node dm-code">
-<rect x="34" y="58" width="400" height="62" rx="4"/>
-<text x="234.0" y="83" text-anchor="middle">
-<tspan x="234.0" dy="0">Build queries</tspan>
-<tspan x="234.0" dy="17">drug synonyms AND taxonomy outcome labels</tspan>
+<rect x="26" y="47" width="360" height="52" rx="4"/>
+<text x="206.0" y="68" text-anchor="middle">
+<tspan x="206.0" dy="0">Build queries</tspan>
+<tspan x="206.0" dy="15">drug synonyms AND taxonomy outcome labels</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="34" y="142" width="400" height="62" rx="4"/>
-<text x="234.0" y="167" text-anchor="middle">
-<tspan x="234.0" dy="0">Fetch PubMed + ClinicalTrials.gov</tspan>
-<tspan x="234.0" dy="17">capped at 20 records per query</tspan>
+<rect x="26" y="115" width="360" height="52" rx="4"/>
+<text x="206.0" y="136" text-anchor="middle">
+<tspan x="206.0" dy="0">Fetch PubMed + ClinicalTrials.gov</tspan>
+<tspan x="206.0" dy="15">capped at 20 records per query</tspan>
 </text></g>
 <g class="dm-node dm-model">
-<rect x="34" y="272" width="400" height="79" rx="4"/>
-<text x="234.0" y="297" text-anchor="middle">
-<tspan x="234.0" dy="0">Read 5 closed enums per record</tspan>
-<tspan x="234.0" dy="17">record_type · human_subjects · drug_role</tspan>
-<tspan x="234.0" dy="17">evidence_type · results</tspan>
+<rect x="26" y="221" width="360" height="67" rx="4"/>
+<text x="206.0" y="242" text-anchor="middle">
+<tspan x="206.0" dy="0">Read 5 closed enums per record</tspan>
+<tspan x="206.0" dy="15">record_type · human_subjects · drug_role</tspan>
+<tspan x="206.0" dy="15">evidence_type · results</tspan>
 </text></g>
 <g class="dm-node dm-artifact">
-<rect x="34" y="373" width="400" height="62" rx="4"/>
-<text x="234.0" y="398" text-anchor="middle">
-<tspan x="234.0" dy="0">Screening sheet, first match wins</tspan>
-<tspan x="234.0" dy="17">S-01 … S-05, escape S-99</tspan>
+<rect x="26" y="304" width="360" height="52" rx="4"/>
+<text x="206.0" y="325" text-anchor="middle">
+<tspan x="206.0" dy="0">Screening sheet, first match wins</tspan>
+<tspan x="206.0" dy="15">S-01 … S-05, escape S-99</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="34" y="457" width="400" height="45" rx="4"/>
-<text x="234.0" y="482" text-anchor="middle">
-<tspan x="234.0" dy="0">◆ Include, exclude, or park for review</tspan>
+<rect x="26" y="372" width="360" height="37" rx="4"/>
+<text x="206.0" y="393" text-anchor="middle">
+<tspan x="206.0" dy="0">◆ Include, exclude, or park for review</tspan>
 </text></g>
 <g class="dm-node dm-model">
-<rect x="34" y="570" width="400" height="79" rx="4"/>
-<text x="234.0" y="595" text-anchor="middle">
-<tspan x="234.0" dy="0">Choose design column, outcome rows,</tspan>
-<tspan x="234.0" dy="17">population, geography, indication,</tspan>
-<tspan x="234.0" dy="17">confidence 0–1</tspan>
+<rect x="26" y="463" width="360" height="67" rx="4"/>
+<text x="206.0" y="484" text-anchor="middle">
+<tspan x="206.0" dy="0">Choose design column, outcome rows,</tspan>
+<tspan x="206.0" dy="15">population, geography, indication,</tspan>
+<tspan x="206.0" dy="15">confidence 0–1</tspan>
 </text></g>
 <g class="dm-node dm-artifact">
-<rect x="34" y="671" width="400" height="45" rx="4"/>
-<text x="234.0" y="696" text-anchor="middle">
-<tspan x="234.0" dy="0">Taxonomy definitions and applies_to</tspan>
+<rect x="26" y="546" width="360" height="37" rx="4"/>
+<text x="206.0" y="567" text-anchor="middle">
+<tspan x="206.0" dy="0">Taxonomy definitions and applies_to</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="34" y="738" width="400" height="62" rx="4"/>
-<text x="234.0" y="763" text-anchor="middle">
-<tspan x="234.0" dy="0">◆ Park below confidence 0.6</tspan>
-<tspan x="234.0" dy="17">or row inapplicable</tspan>
+<rect x="26" y="599" width="360" height="52" rx="4"/>
+<text x="206.0" y="620" text-anchor="middle">
+<tspan x="206.0" dy="0">◆ Park below confidence 0.6</tspan>
+<tspan x="206.0" dy="15">or row inapplicable</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="546" y="58" width="400" height="79" rx="4"/>
-<text x="746.0" y="83" text-anchor="middle">
-<tspan x="746.0" dy="0">Count cells, score coverage,</tspan>
-<tspan x="746.0" dy="17">set evidence / partial / gap,</tspan>
-<tspan x="746.0" dy="17">flag payer gaps</tspan>
+<rect x="26" y="705" width="360" height="67" rx="4"/>
+<text x="206.0" y="726" text-anchor="middle">
+<tspan x="206.0" dy="0">Count cells, score coverage,</tspan>
+<tspan x="206.0" dy="15">set evidence / partial / gap,</tspan>
+<tspan x="206.0" dy="15">flag payer gaps</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="546" y="159" width="400" height="62" rx="4"/>
-<text x="746.0" y="184" text-anchor="middle">
-<tspan x="746.0" dy="0">Rank candidates: payer, then partial,</tspan>
-<tspan x="746.0" dy="17">then empty. Assign gap_type</tspan>
+<rect x="26" y="788" width="360" height="52" rx="4"/>
+<text x="206.0" y="809" text-anchor="middle">
+<tspan x="206.0" dy="0">Rank candidates: payer, then partial,</tspan>
+<tspan x="206.0" dy="15">then empty. Assign gap_type</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="546" y="289" width="400" height="62" rx="4"/>
-<text x="746.0" y="314" text-anchor="middle">
-<tspan x="746.0" dy="0">◆ Gate: more than 10% of the corpus</tspan>
-<tspan x="746.0" dy="17">unscreened? Say nothing</tspan>
+<rect x="26" y="894" width="360" height="52" rx="4"/>
+<text x="206.0" y="915" text-anchor="middle">
+<tspan x="206.0" dy="0">◆ Gate: more than 10% of the corpus</tspan>
+<tspan x="206.0" dy="15">unscreened? Say nothing</tspan>
 </text></g>
 <g class="dm-node dm-model">
-<rect x="546" y="373" width="400" height="62" rx="4"/>
-<text x="746.0" y="398" text-anchor="middle">
-<tspan x="746.0" dy="0">Write the gap question, why it matters,</tspan>
-<tspan x="746.0" dy="17">and a study design that would fill it</tspan>
+<rect x="26" y="962" width="360" height="52" rx="4"/>
+<text x="206.0" y="983" text-anchor="middle">
+<tspan x="206.0" dy="0">Write the gap question, why it matters,</tspan>
+<tspan x="206.0" dy="15">and a study design that would fill it</tspan>
 </text></g>
 <g class="dm-node dm-unbuilt">
-<rect x="546" y="457" width="400" height="62" rx="4"/>
-<text x="746.0" y="482" text-anchor="middle">
-<tspan x="746.0" dy="0">Validator: reject absolute absence,</tspan>
-<tspan x="746.0" dy="17">a named study, a barred dataset</tspan>
+<rect x="26" y="1030" width="360" height="52" rx="4"/>
+<text x="206.0" y="1051" text-anchor="middle">
+<tspan x="206.0" dy="0">Validator: reject absolute absence,</tspan>
+<tspan x="206.0" dy="15">a named study, a barred dataset</tspan>
 </text></g>
 <g class="dm-node dm-unbuilt">
-<rect x="546" y="541" width="400" height="45" rx="4"/>
-<text x="746.0" y="566" text-anchor="middle">
-<tspan x="746.0" dy="0">Claim sentence computed from counts</tspan>
+<rect x="26" y="1098" width="360" height="37" rx="4"/>
+<text x="206.0" y="1119" text-anchor="middle">
+<tspan x="206.0" dy="0">Claim sentence computed from counts</tspan>
 </text></g>
 <g class="dm-node dm-model">
-<rect x="546" y="654" width="400" height="62" rx="4"/>
-<text x="746.0" y="679" text-anchor="middle">
-<tspan x="746.0" dy="0">Pick the future-research quote</tspan>
-<tspan x="746.0" dy="17">and its section</tspan>
+<rect x="26" y="1189" width="360" height="52" rx="4"/>
+<text x="206.0" y="1210" text-anchor="middle">
+<tspan x="206.0" dy="0">Pick the future-research quote</tspan>
+<tspan x="206.0" dy="15">and its section</tspan>
 </text></g>
 <g class="dm-node dm-code">
-<rect x="546" y="738" width="400" height="45" rx="4"/>
-<text x="746.0" y="763" text-anchor="middle">
-<tspan x="746.0" dy="0">Verbatim check against source text</tspan>
+<rect x="26" y="1257" width="360" height="37" rx="4"/>
+<text x="206.0" y="1278" text-anchor="middle">
+<tspan x="206.0" dy="0">Verbatim check against source text</tspan>
 </text></g>
 </svg>
+
 
   </div>
   <figcaption>Six stages. Four of them call a model; the rest is arithmetic over a versioned taxonomy. Dashed nodes are specified in <code>prompt-contracts-v2</code> and not yet built.</figcaption>
