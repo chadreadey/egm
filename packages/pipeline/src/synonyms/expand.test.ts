@@ -27,7 +27,7 @@ function ustekinumabRxnormFetch() {
 }
 
 describe("expandDrug — EGM-7 acceptance", () => {
-  it('expanding "ustekinumab" includes Stelara, Wezlana, ustekinumab-auub, and ABP 654', async () => {
+  it('expanding "ustekinumab" includes Stelara, Wezlana, and ustekinumab-auub', async () => {
     const syn = await expandDrug("ustekinumab", {
       fixture,
       rxnorm: { fetch: ustekinumabRxnormFetch() },
@@ -37,7 +37,6 @@ describe("expandDrug — EGM-7 acceptance", () => {
     expect(syn.brands).toEqual(expect.arrayContaining(["Stelara", "Wezlana"]));
     expect(syn.generics).toEqual(expect.arrayContaining(["ustekinumab-auub"]));
     expect(syn.biosimilar_suffixed).toEqual(expect.arrayContaining(["ustekinumab-auub"]));
-    expect(syn.codes).toEqual(expect.arrayContaining(["ABP 654"]));
   });
 
   it('expanding "ustekinumab" also carries the fixture-curated biosimilars (fixture-only, no RxNorm)', async () => {
@@ -47,8 +46,6 @@ describe("expandDrug — EGM-7 acceptance", () => {
     expect(syn.generics).toEqual(
       expect.arrayContaining(["ustekinumab", "ustekinumab-ttwe", "ustekinumab-stba", "ustekinumab-kfca"]),
     );
-    // ABP 654 comes from the hand-curated code map, independent of RxNorm being called.
-    expect(syn.codes).toEqual(["ABP 654"]);
   });
 });
 
@@ -83,6 +80,57 @@ describe("expandDrug — input resolution", () => {
   });
 });
 
+describe("expandDrug — every family is treated alike (fixture-only)", () => {
+  it("expands each family to exactly the names its fixture rows hold, nothing hand-added", async () => {
+    const lower = (s: string) => s.toLowerCase();
+    const unexpected: Array<{ base: string; extra: string[]; missing: string[] }> = [];
+
+    for (const base of new Set(fixture.entries.map((e) => e.base))) {
+      const family = fixture.entries.filter((e) => e.base === base);
+      const held = new Set([base, ...family.map((e) => e.generic), ...family.map((e) => e.brand)].map(lower));
+
+      const clause = toPubMedClause(await expandDrug(base, { fixture }));
+      const terms = clause.slice(1, -1).split(" OR ").map((t) => lower(t.slice(1, -1)));
+
+      const extra = terms.filter((t) => !held.has(t));
+      const missing = [...held].filter((h) => !terms.includes(h));
+      if (extra.length > 0 || missing.length > 0) unexpected.push({ base, extra, missing });
+    }
+
+    expect(unexpected).toEqual([]);
+  });
+});
+
+describe("expandDrug — fixture generic spellings (fixture-only)", () => {
+  // A brand whose fixture row carried a misspelled generic built its PubMed clause from the
+  // misspelling, so the clause never contained the real generic and found 1-4% of the records.
+  it.each([
+    ["Dupixent", "dupilumab", "dupilbumab"],
+    ["Repatha", "evolocumab", "evolovumab"],
+    ["Cyramza", "ramucirumab", "ramucircumab"],
+    ["Emgality", "galcanezumab", "glacanezumab"],
+  ])('brand "%s" yields a clause with "%s", not "%s"', async (brand, generic, misspelling) => {
+    const clause = toPubMedClause(await expandDrug(brand, { fixture }));
+
+    expect(clause).toContain(`"${generic}"`);
+    expect(clause).toContain(`"${brand}"`);
+    expect(clause).not.toContain(misspelling);
+  });
+
+  it('the correctly spelled generic "dupilumab" finds its brand', async () => {
+    const syn = await expandDrug("dupilumab", { fixture });
+    expect(syn.brands).toContain("Dupixent");
+  });
+
+  it("a misspelled row joins the correctly spelled family already in the fixture", async () => {
+    // "eptinzumab-jjmr" and "eptinezumab" were two families for the one drug.
+    const syn = await expandDrug("eptinezumab", { fixture });
+    expect(syn.brands).toEqual(["Vyepti"]);
+    expect(syn.generics).toEqual(expect.arrayContaining(["eptinezumab", "eptinezumab-jjmr"]));
+    expect(syn.biosimilar_suffixed).toEqual(["eptinezumab-jjmr"]);
+  });
+});
+
 describe("toPubMedClause", () => {
   it("quotes every term, dedupes, and puts the base first", async () => {
     const syn = await expandDrug("ustekinumab", {
@@ -110,7 +158,6 @@ describe("toPubMedClause", () => {
     expect(clause).toContain('"Stelara"');
     expect(clause).toContain('"Wezlana"');
     expect(clause).toContain('"ustekinumab-auub"');
-    expect(clause).toContain('"ABP 654"');
   });
 
   it("never produces a duplicate term even when brand/generic overlap case-insensitively", async () => {

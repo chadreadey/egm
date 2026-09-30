@@ -160,8 +160,8 @@
     },
     {
       "brand": "Alecensa",
-      "generic": "alecitinib hcl",
-      "base": "alecitinib hcl",
+      "generic": "alectinib hcl",
+      "base": "alectinib hcl",
       "suffix": null
     },
     {
@@ -495,12 +495,6 @@
       "suffix": null
     },
     {
-      "brand": "Qutenza",
-      "generic": "capaicin",
-      "base": "capaicin",
-      "suffix": null
-    },
-    {
       "brand": "Xeloda",
       "generic": "capecitabine",
       "base": "capecitabine",
@@ -525,6 +519,12 @@
       "suffix": null
     },
     {
+      "brand": "Qutenza",
+      "generic": "capsaicin",
+      "base": "capsaicin",
+      "suffix": null
+    },
+    {
       "brand": "Rytary",
       "generic": "carbidopa/levodopa",
       "base": "carbidopa/levodopa",
@@ -544,8 +544,8 @@
     },
     {
       "brand": "Libtayo",
-      "generic": "cemiplimabr-rwlc",
-      "base": "cemiplimabr",
+      "generic": "cemiplimab-rwlc",
+      "base": "cemiplimab",
       "suffix": "rwlc"
     },
     {
@@ -586,8 +586,8 @@
     },
     {
       "brand": "Cotellic",
-      "generic": "cobimetinib fumurate",
-      "base": "cobimetinib fumurate",
+      "generic": "cobimetinib fumarate",
+      "base": "cobimetinib fumarate",
       "suffix": null
     },
     {
@@ -688,8 +688,14 @@
     },
     {
       "brand": "Inqovi",
-      "generic": "decitabine/cedazurine",
-      "base": "decitabine/cedazurine",
+      "generic": "decitabine/cedazuridine",
+      "base": "decitabine/cedazuridine",
+      "suffix": null
+    },
+    {
+      "brand": "Exjade",
+      "generic": "deferasirox",
+      "base": "deferasirox",
       "suffix": null
     },
     {
@@ -702,12 +708,6 @@
       "brand": "Ferriprox",
       "generic": "deferiprone",
       "base": "deferiprone",
-      "suffix": null
-    },
-    {
-      "brand": "Exjade",
-      "generic": "defersairox",
-      "base": "defersairox",
       "suffix": null
     },
     {
@@ -808,8 +808,8 @@
     },
     {
       "brand": "Tecfidera",
-      "generic": "dimethyl fumurate",
-      "base": "dimethyl fumurate",
+      "generic": "dimethyl fumarate",
+      "base": "dimethyl fumarate",
       "suffix": null
     },
     {
@@ -837,15 +837,15 @@
       "suffix": null
     },
     {
-      "brand": "Delstrigo",
-      "generic": "doravine/lamivudine/tenofovir",
-      "base": "doravine/lamivudine/tenofovir",
-      "suffix": null
-    },
-    {
       "brand": "Pifeltro",
       "generic": "doravirine",
       "base": "doravirine",
+      "suffix": null
+    },
+    {
+      "brand": "Delstrigo",
+      "generic": "doravirine/lamivudine/tenofovir",
+      "base": "doravirine/lamivudine/tenofovir",
       "suffix": null
     },
     {
@@ -862,8 +862,8 @@
     },
     {
       "brand": "Dupixent",
-      "generic": "dupilbumab",
-      "base": "dupilbumab",
+      "generic": "dupilumab",
+      "base": "dupilumab",
       "suffix": null
     },
     {
@@ -892,8 +892,8 @@
     },
     {
       "brand": "Radicava ORS",
-      "generic": "edavarone",
-      "base": "edavarone",
+      "generic": "edaravone",
+      "base": "edaravone",
       "suffix": null
     },
     {
@@ -940,8 +940,8 @@
     },
     {
       "brand": "Trikafta",
-      "generic": "elexacaftor/ivacaftor/tezecaftor",
-      "base": "elexacaftor/ivacaftor/tezecaftor",
+      "generic": "elexacaftor/ivacaftor/tezacaftor",
+      "base": "elexacaftor/ivacaftor/tezacaftor",
       "suffix": null
     },
     {
@@ -957,15 +957,15 @@
       "suffix": null
     },
     {
-      "brand": "Promacta",
-      "generic": "eltombopag olamine",
-      "base": "eltombopag olamine",
-      "suffix": null
-    },
-    {
       "brand": "Alvaiz",
       "generic": "eltrombopag",
       "base": "eltrombopag",
+      "suffix": null
+    },
+    {
+      "brand": "Promacta",
+      "generic": "eltrombopag olamine",
+      "base": "eltrombopag olamine",
       "suffix": null
     },
     {
@@ -1084,8 +1084,8 @@
     },
     {
       "brand": "Vyepti",
-      "generic": "eptinzumab-jjmr",
-      "base": "eptinzumab",
+      "generic": "eptinezumab-jjmr",
+      "base": "eptinezumab",
       "suffix": "jjmr"
     },
     {
@@ -1156,8 +1156,8 @@
     },
     {
       "brand": "Repatha",
-      "generic": "evolovumab",
-      "base": "evolovumab",
+      "generic": "evolocumab",
+      "base": "evolocumab",
       "suffix": null
     },
     {
@@ -1228,12 +1228,6 @@
     },
     {
       "brand": "Gonal-f",
-      "generic": "follitriptin alfa",
-      "base": "follitriptin alfa",
-      "suffix": null
-    },
-    {
-      "brand": "Gonal-f",
       "generic": "follitropin alfa",
       "base": "follitropin alfa",
       "suffix": null
@@ -1270,8 +1264,8 @@
     },
     {
       "brand": "Fruzaqla",
-      "generic": "fruquitinib",
-      "base": "fruquitinib",
+      "generic": "fruquintinib",
+      "base": "fruquintinib",
       "suffix": null
     },
     {
@@ -1290,6 +1284,12 @@
       "brand": "Lytgobi",
       "generic": "futibatinib",
       "base": "futibatinib",
+      "suffix": null
+    },
+    {
+      "brand": "Emgality",
+      "generic": "galcanezumab",
+      "base": "galcanezumab",
       "suffix": null
     },
     {
@@ -1326,12 +1326,6 @@
       "brand": "Givlaari",
       "generic": "givosiran sodium",
       "base": "givosiran sodium",
-      "suffix": null
-    },
-    {
-      "brand": "Emgality",
-      "generic": "glacanezumab",
-      "base": "glacanezumab",
       "suffix": null
     },
     {
@@ -1480,20 +1474,14 @@
     },
     {
       "brand": "Primaxin",
-      "generic": "imipenem/cilastin",
-      "base": "imipenem/cilastin",
+      "generic": "imipenem/cilastatin",
+      "base": "imipenem/cilastatin",
       "suffix": null
     },
     {
       "brand": "Inluriyo",
       "generic": "imlunestrant",
       "base": "imlunestrant",
-      "suffix": null
-    },
-    {
-      "brand": "Hyqvia",
-      "generic": "immune globin",
-      "base": "immune globin",
       "suffix": null
     },
     {
@@ -1780,8 +1768,8 @@
     },
     {
       "brand": "Skytrofa",
-      "generic": "lonpegsomatropin",
-      "base": "lonpegsomatropin",
+      "generic": "lonapegsomatropin",
+      "base": "lonapegsomatropin",
       "suffix": null
     },
     {
@@ -1924,8 +1912,8 @@
     },
     {
       "brand": "Ojjaara",
-      "generic": "momelotinib dihydochloride",
-      "base": "momelotinib dihydochloride",
+      "generic": "momelotinib dihydrochloride",
+      "base": "momelotinib dihydrochloride",
       "suffix": null
     },
     {
@@ -2062,8 +2050,8 @@
     },
     {
       "brand": "Nuzyra",
-      "generic": "omadacyline",
-      "base": "omadacyline",
+      "generic": "omadacycline",
+      "base": "omadacycline",
       "suffix": null
     },
     {
@@ -2248,8 +2236,8 @@
     },
     {
       "brand": "Nuplazid",
-      "generic": "pimavenserin",
-      "base": "pimavenserin",
+      "generic": "pimavanserin",
+      "base": "pimavanserin",
       "suffix": null
     },
     {
@@ -2326,8 +2314,8 @@
     },
     {
       "brand": "Cyramza",
-      "generic": "ramucircumab",
-      "base": "ramucircumab",
+      "generic": "ramucirumab",
+      "base": "ramucirumab",
       "suffix": null
     },
     {
@@ -2338,20 +2326,14 @@
     },
     {
       "brand": "Ovidrel",
-      "generic": "recombinant human chironic gonadotropin",
-      "base": "recombinant human chironic gonadotropin",
-      "suffix": null
-    },
-    {
-      "brand": "Ovidrel",
       "generic": "recombinant human chorionic gonadotropin",
       "base": "recombinant human chorionic gonadotropin",
       "suffix": null
     },
     {
       "brand": "Stivarga",
-      "generic": "regirafenib",
-      "base": "regirafenib",
+      "generic": "regorafenib",
+      "base": "regorafenib",
       "suffix": null
     },
     {
@@ -2482,8 +2464,8 @@
     },
     {
       "brand": "Besremi",
-      "generic": "ropegintergeron alfa-2b-njft",
-      "base": "ropegintergeron alfa-2b",
+      "generic": "ropeginterferon alfa-2b-njft",
+      "base": "ropeginterferon alfa-2b",
       "suffix": "njft"
     },
     {
@@ -2506,8 +2488,8 @@
     },
     {
       "brand": "Jakafi",
-      "generic": "ruxolitinib phsophate",
-      "base": "ruxolitinib phsophate",
+      "generic": "ruxolitinib phosphate",
+      "base": "ruxolitinib phosphate",
       "suffix": null
     },
     {
@@ -2686,8 +2668,8 @@
     },
     {
       "brand": "Odomzo",
-      "generic": "sonidegib phopshate",
-      "base": "sonidegib phopshate",
+      "generic": "sonidegib phosphate",
+      "base": "sonidegib phosphate",
       "suffix": null
     },
     {
@@ -2740,8 +2722,8 @@
     },
     {
       "brand": "Ibtrozi",
-      "generic": "taletrecitinib",
-      "base": "taletrecitinib",
+      "generic": "taletrectinib",
+      "base": "taletrectinib",
       "suffix": null
     },
     {
@@ -2772,12 +2754,6 @@
       "brand": "Xermelo",
       "generic": "telotristat etiprate",
       "base": "telotristat etiprate",
-      "suffix": null
-    },
-    {
-      "brand": "Imjudo",
-      "generic": "temelimumab",
-      "base": "temelimumab",
       "suffix": null
     },
     {
@@ -2836,8 +2812,8 @@
     },
     {
       "brand": "Symdeko",
-      "generic": "texacaftor/ivacaftor",
-      "base": "texacaftor/ivacaftor",
+      "generic": "tezacaftor/ivacaftor",
+      "base": "tezacaftor/ivacaftor",
       "suffix": null
     },
     {
@@ -2949,6 +2925,12 @@
       "suffix": null
     },
     {
+      "brand": "Imjudo",
+      "generic": "tremelimumab",
+      "base": "tremelimumab",
+      "suffix": null
+    },
+    {
       "brand": "Remodulin",
       "generic": "treprostinil",
       "base": "treprostinil",
@@ -2974,8 +2956,8 @@
     },
     {
       "brand": "Triptodue",
-      "generic": "triptolerin",
-      "base": "triptolerin",
+      "generic": "triptorelin",
+      "base": "triptorelin",
       "suffix": null
     },
     {

@@ -16,7 +16,7 @@ Normalize to the `Study` record (see `data-model.md`). Dedup keys, in order: PMI
 
 ## Synonym expansion
 
-Drug names are the recall trap: ustekinumab = Stelara = Wezlana = ABP 654 = ustekinumab-auub... Use RxNorm API for brand/generic expansion and FDA Purple Book data for biosimilar families. This is ticket EGM-7 and is expected to be a top-3 source of recall gains — verify against Rosalie's gold set, which should deliberately include studies findable only under a synonym.
+Drug names are the recall trap: ustekinumab = Stelara = Wezlana = ABP 654 = ustekinumab-auub... Use RxNorm API for brand/generic expansion and FDA Purple Book data for biosimilar families. Company development codes (ABP 654) are not expanded: no general source supplies them, and hand-adding them per drug is ruled out (ADR-025). This is ticket EGM-7 and is expected to be a top-3 source of recall gains — verify against Rosalie's gold set, which should deliberately include studies findable only under a synonym.
 
 ## Budget & caching
 

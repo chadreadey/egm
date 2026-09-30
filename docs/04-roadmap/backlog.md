@@ -25,7 +25,7 @@ Studies endpoint client; NCT records normalized with `source_tier: "trials_regis
 PMID/DOI/NCT/fuzzy-title dedup; `supersedes` linking for abstract→paper. AC: fixture set with 6 known dupes collapses correctly; abstract+paper counts once in matrix.
 
 **EGM-7 · ✅ Synonym expansion (RxNorm + Purple Book) · M**
-Brand/generic/biosimilar-suffix expansion feeding query generation. AC: query set for "ustekinumab biosimilar" includes Stelara, Wezlana, ABP 654, ustekinumab-auub; gold-set synonym-only studies retrieved (verify in M2).
+Brand/generic/biosimilar-suffix expansion feeding query generation. AC: query set for "ustekinumab biosimilar" includes Stelara, Wezlana, ustekinumab-auub; gold-set synonym-only studies retrieved (verify in M2). Company development codes (ABP 654) are not expanded — ADR-025.
 
 **EGM-8 · ✅ Screening step · M**
 Batched include/exclude with reasons; asymmetric uncertainty prompt; schema-validated; quarantine path. AC: every excluded candidate shows a reason in provenance; deliberately truncated fixture exercises salvage → partial run, not failure.

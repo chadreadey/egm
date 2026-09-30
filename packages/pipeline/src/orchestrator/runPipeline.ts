@@ -234,7 +234,7 @@ export async function runPipeline(
       });
       const clause = toPubMedClause(syn);
       allQueries.push(...buildQueriesForSubject(clause, deps.taxonomy));
-      allSynonymTerms.push(syn.base, ...syn.generics, ...syn.brands, ...syn.codes);
+      allSynonymTerms.push(syn.base, ...syn.generics, ...syn.brands);
     }
     synonymTerms = dedupeCaseInsensitive(allSynonymTerms);
 

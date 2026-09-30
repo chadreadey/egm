@@ -310,3 +310,23 @@ weighting, bootstrap intervals, at least five repeats per configuration, an effo
 prompt-sensitive than higher levels, so the effort sweep is not optional and minimal may lose to
 low on recall. The pricing table in the evidence file is dated 2026-09-14 and must be re-read
 before any cost claim is repeated.
+
+## ADR-025 · No hand-added drug names; the gold-set drugs get no help other drugs lack
+**Context:** `expandDrug` carried a hand-written table of company development codes with two
+entries: "ABP 501" for adalimumab and "ABP 654" for ustekinumab. Those are the gold-set
+molecules (`02-evaluation/gold-set-spec.md`: case 1 is ustekinumab, case 2 adalimumab or
+infliximab), and the EGM-7 acceptance criterion named "ABP 654", so the table is what made that
+criterion pass. No other drug among the ~440 in the
+fixture had a code. Every score on the gold set therefore described the pipeline plus help that
+a user searching any other drug does not get. **Decision:** the table and the `codes` field are
+removed. Fixture-only expansion returns exactly the names the fixture holds for a family, for
+every family, and a test asserts that over the whole fixture rather than over named drugs. A
+name may enter expansion only from a source that covers all drugs alike (the fixture, RxNorm).
+**Consequences:** ustekinumab and adalimumab queries, and the name list given to screening, no
+longer contain the codes. Measured on PubMed on 2026-09-30: "ABP 654" matches 7 records, all of
+which also name ustekinumab; "ABP 501" matches 52, of which 1 does not name adalimumab — so
+retrieval loses at most one record. The EGM-7 acceptance criterion drops "ABP 654". Any gold-set
+run made before this change included the codes and is not comparable term-for-term with runs
+after it. **Revisit condition:** the eval diff report attributes a miss to a record that names a
+drug only by its development code — then add codes from a source covering every drug, never by
+hand for the drugs under test.

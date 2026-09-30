@@ -31,6 +31,15 @@ Per-sheet layout notes (column order and header presence vary):
 
 Rows are skipped when brand or generic is missing, or when the generic value is not a
 usable name (e.g. a single stray bracket character from a corrupted cell).
+
+Spelling corrections: the spreadsheet misspells some generic names ("dupilbumab"), and a
+misspelled generic becomes a PubMed search term that finds almost nothing. The reviewed map
+in `spelling-corrections.json` (misspelled base -> correct base) is applied to every row, so
+a regeneration cannot bring a misspelling back. It corrects spelling only — never add a drug,
+brand, salt form or synonym there. To add a correction, verify both spellings against RxNorm
+(https://rxnav.nlm.nih.gov/REST/rxcui.json?name=<name>&search=2), add the pair, regenerate.
+
+Tests (no spreadsheet needed): `python3 -m unittest test_extract`, run from this directory.
 """
 from __future__ import annotations
 
@@ -40,7 +49,7 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-import openpyxl
+CORRECTIONS_PATH = Path(__file__).parent / "spelling-corrections.json"
 
 # (sheet name, brand_col_idx, generic_col_idx, header_row) — 0-based col idx, header_row is
 # the 1-based row number of the header if present, else None (row 1 is already data).
@@ -103,10 +112,48 @@ def is_usable_name(s: str) -> bool:
     return True
 
 
+def load_corrections(path: Path = CORRECTIONS_PATH) -> dict[str, str]:
+    """Load the reviewed map of misspelled base generic name -> correct spelling."""
+    return json.loads(path.read_text())["corrections"]
+
+
+def build_entries(pairs: list[tuple[str, str]], corrections: dict[str, str]) -> list[dict]:
+    """Turn raw (brand, generic) cell pairs into the fixture's sorted, de-duplicated entries,
+    respelling any base generic name found in `corrections`."""
+    seen: set[tuple[str, str]] = set()
+    entries = []
+    for raw_brand, raw_generic in pairs:
+        brand = title_case(raw_brand)
+        generic_lower = raw_generic.lower()
+        base, suffix = split_base_suffix(generic_lower)
+        if base in corrections:
+            base = corrections[base]
+            generic_lower = f"{base}-{suffix}" if suffix else base
+        # Keyed after correction: a respelled row may now repeat a correctly spelled one.
+        key = (brand, generic_lower)
+        if key in seen:
+            continue
+        seen.add(key)
+        entries.append(
+            {
+                "brand": brand,
+                "generic": generic_lower,
+                "base": base,
+                "suffix": suffix,
+            }
+        )
+
+    entries.sort(key=lambda e: (e["base"], e["brand"]))
+    return entries
+
+
 def extract() -> dict:
     if len(sys.argv) < 2:
         print("usage: extract.py /path/to/spreadsheet.xlsx", file=sys.stderr)
         sys.exit(1)
+
+    # Imported here so the name handling above can be imported and tested without openpyxl.
+    import openpyxl
 
     xlsx_path = Path(sys.argv[1])
     wb = openpyxl.load_workbook(xlsx_path, data_only=True)
@@ -141,31 +188,10 @@ def extract() -> dict:
                     continue
                 pairs.append((brand, generic))
 
-    seen: set[tuple[str, str]] = set()
-    entries = []
-    for raw_brand, raw_generic in pairs:
-        brand = title_case(raw_brand)
-        generic_lower = raw_generic.lower()
-        base, suffix = split_base_suffix(generic_lower)
-        key = (brand, generic_lower)
-        if key in seen:
-            continue
-        seen.add(key)
-        entries.append(
-            {
-                "brand": brand,
-                "generic": generic_lower,
-                "base": base,
-                "suffix": suffix,
-            }
-        )
-
-    entries.sort(key=lambda e: (e["base"], e["brand"]))
-
     return {
         "source": "pharmacist-curated brand/generic list, names only",
         "extracted": date.today().isoformat(),
-        "entries": entries,
+        "entries": build_entries(pairs, load_corrections()),
     }
 
 

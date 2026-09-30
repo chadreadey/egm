@@ -1,7 +1,11 @@
 // Drug synonym expansion — EGM-7 (docs/01-architecture/retrieval-layer.md "Synonym expansion",
 // docs/02-evaluation/failure-modes.md FM-1). Feeds PubMed query generation so a search for one
-// name of a drug does not silently miss papers indexed only under a biosimilar's brand,
-// suffixed generic, or development code.
+// name of a drug does not silently miss papers indexed only under a biosimilar's brand or
+// suffixed generic.
+//
+// Every name comes from the fixture or from RxNorm. Nothing is hand-added per drug: a name
+// typed in here for one drug is help no other drug gets, and the drugs most likely to be given
+// it are the ones the gold set scores (docs/05-process/decision-log.md ADR-025).
 
 import type { BiosimilarFixture } from "./purpleBook";
 import { lookupFamily } from "./purpleBook";
@@ -15,8 +19,6 @@ export interface DrugSynonyms {
   brands: string[];
   /** Subset of `generics` that carry an FDA-style biosimilar suffix (base excluded). */
   biosimilar_suffixed: string[];
-  /** Development/company codes (e.g. "ABP 654"). Only ones we're confident of — never invented. */
-  codes: string[];
 }
 
 export interface ExpandDrugOptions {
@@ -24,16 +26,6 @@ export interface ExpandDrugOptions {
   rxnorm?: RxNormOptions;
   fixture: BiosimilarFixture;
 }
-
-/**
- * Hand-curated development codes, keyed by base generic name. Small and deliberately
- * conservative: only codes that are a matter of public regulatory record (FDA approval
- * letters / BLA filings), never guessed. Extend cautiously.
- */
-const DEV_CODES: Record<string, string[]> = {
-  adalimumab: ["ABP 501"], // Amjevita (Amgen)
-  ustekinumab: ["ABP 654"], // Wezlana (Amgen)
-};
 
 function norm(s: string): string {
   return s.trim().toLowerCase();
@@ -84,15 +76,12 @@ export async function expandDrug(name: string, options: ExpandDrugOptions): Prom
     return gl !== base.toLowerCase() && gl.startsWith(`${base.toLowerCase()}-`);
   });
 
-  const codes = DEV_CODES[base.toLowerCase()] ?? [];
-
   return {
     input,
     base,
     generics: dedupeCaseInsensitive(generics),
     brands: dedupeCaseInsensitive(brands),
     biosimilar_suffixed: dedupeCaseInsensitive(biosimilarSuffixed),
-    codes: [...codes],
   };
 }
 
@@ -103,11 +92,7 @@ function stripSuffix(generic: string): string {
 
 /** Boolean PubMed OR-clause: every term quoted, deduped, base first. */
 export function toPubMedClause(syn: DrugSynonyms): string {
-  const rest = [
-    ...syn.generics.filter((g) => g.toLowerCase() !== syn.base.toLowerCase()),
-    ...syn.brands,
-    ...syn.codes,
-  ];
+  const rest = [...syn.generics.filter((g) => g.toLowerCase() !== syn.base.toLowerCase()), ...syn.brands];
   const terms = dedupeCaseInsensitive([syn.base, ...rest]);
   return `(${terms.map((t) => `"${t}"`).join(" OR ")})`;
 }

@@ -124,7 +124,7 @@ export const demoQueries: ExecutedQuery[] = [
   {
     source: "PubMed",
     query_string:
-      '("ustekinumab"[tiab] OR "Stelara"[tiab] OR "Wezlana"[tiab] OR "ABP 654"[tiab] OR "ustekinumab-auub"[tiab]) AND ("switch"[tiab] OR "switching"[tiab] OR "interchangeab*"[tiab])',
+      '("ustekinumab"[tiab] OR "Stelara"[tiab] OR "Wezlana"[tiab] OR "ustekinumab-auub"[tiab]) AND ("switch"[tiab] OR "switching"[tiab] OR "interchangeab*"[tiab])',
     hit_count: 214,
     executed_at: "2026-08-14T09:12:00Z",
   },
