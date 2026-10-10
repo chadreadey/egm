@@ -39,7 +39,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMatrix, loadTaxonomy, type MapRun, type Study, type Taxonomy, type TaxonomySubject } from "../packages/shared/src/index.js";
+import { retrievalCoverage, buildMatrix, loadTaxonomy, type MapRun, type Study, type Taxonomy, type TaxonomySubject } from "../packages/shared/src/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -48,11 +48,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
  * built on the wrong one would silently mis-state which rows apply. */
 const M1_SUBJECT: TaxonomySubject = { modality: "biosimilar", has_substitutable_alternative: true };
 
-/** PubMed records fetched per query (retrieval/pubmed.ts DEFAULT_RETMAX) and ClinicalTrials.gov
- * page size. A run records each query's `hit_count` but NOT how many of those it actually
- * fetched, so truncation has to be inferred from this constant. Reporting `fetched_count` in
- * provenance would make the inference unnecessary — noted in the report itself. */
-const FETCH_CAP = 20;
+/** The single-page ceiling retrieval had before EGM-37 (20 PMIDs per esearch, 20 per
+ * ClinicalTrials.gov page). Runs recorded since carry `fetched_count` and `cap` per query and are
+ * reported from those; this constant only stands in for older runs, which recorded `hit_count`
+ * alone, so their truncation is inferred rather than measured — the report says which. */
+const LEGACY_FETCH_CAP = 20;
 
 /** Reads `KEY=value` lines out of the repo's .env without adding a dependency, and without
  * overriding anything already exported in the environment. Values are not logged. */
@@ -191,23 +191,52 @@ function reportHeader(run: MapRun): void {
 function reportRetrieval(run: MapRun): void {
   heading("Retrieval");
   let matched = 0;
-  let truncatedQueries = 0;
+  let cappedQueries = 0;
+  let unreadTotal = 0;
+  let inferredQueries = 0;
+  let cap: number | undefined;
   for (const q of run.queries ?? []) {
     matched += q.hit_count;
-    const truncated = q.hit_count > FETCH_CAP;
-    if (truncated) truncatedQueries += 1;
-    const flag = truncated ? `  ← fetched ~${FETCH_CAP} of ${q.hit_count}` : "";
+    cap ??= q.cap;
+    let flag = "";
+    if (q.fetched_count !== undefined) {
+      // EGM-37 runs measure what was fetched. Capped and unread are different causes with
+      // different remedies and are never reported as each other (FM-7).
+      const { capped, unread } = retrievalCoverage(q);
+      if (capped) cappedQueries += 1;
+      unreadTotal += unread;
+      const parts: string[] = [];
+      if (capped) parts.push(`capped: fetched ${q.fetched_count} of ${q.hit_count}`);
+      if (unread > 0) parts.push(`${unread} matched but not read`);
+      if (parts.length > 0) flag = `  ← ${parts.join("; ")}`;
+    } else if (q.hit_count > LEGACY_FETCH_CAP) {
+      // Older runs only counted matches; what they fetched is inferred from the old ceiling.
+      inferredQueries += 1;
+      flag = `  ← fetched ~${LEGACY_FETCH_CAP} of ${q.hit_count}`;
+    }
     console.log(`${String(q.hit_count).padStart(5)}  ${q.source.padEnd(20)} ${q.query_string.slice(0, 80)}${flag}`);
   }
   console.log(`\nmatched across queries   ${matched}`);
   console.log(`candidates in the run    ${run.candidates_count}`);
-  if (truncatedQueries > 0) {
-    const unseen = matched - run.candidates_count;
+  const conditioned = `Every "no evidence exists" claim below is conditioned on that.`;
+  if (cappedQueries > 0) {
     console.log(
-      `\n!  ${truncatedQueries} quer${truncatedQueries === 1 ? "y" : "ies"} matched more than the ${FETCH_CAP}-record fetch cap.\n` +
-        `   Roughly ${unseen} matched records never entered this run. Every "no evidence exists"\n` +
-        `   claim below is conditioned on that truncation. (A run does not record fetched_count\n` +
-        `   per query, so this is inferred from the cap, not measured.)`,
+      `\n!  ${cappedQueries} quer${cappedQueries === 1 ? "y" : "ies"} matched more than the ${cap}-record retrieval cap;\n` +
+        `   records beyond it never entered this run. ${conditioned}`,
+    );
+  }
+  if (unreadTotal > 0) {
+    console.log(
+      `\n!  ${unreadTotal} matched record${unreadTotal === 1 ? "" : "s"} inside the cap could not be read from the source and never\n` +
+        `   entered this run. Raising the cap will not recover them. ${conditioned}`,
+    );
+  }
+  if (inferredQueries > 0) {
+    console.log(
+      `\n!  ${inferredQueries} quer${inferredQueries === 1 ? "y" : "ies"} matched more than the ${LEGACY_FETCH_CAP}-record single-page fetch.\n` +
+        `   Roughly ${matched - run.candidates_count} matched records never entered this run. ${conditioned}\n` +
+        `   (This run predates fetched_count in provenance, so the fetched figures are inferred\n` +
+        `   from the old single-page ceiling, not measured.)`,
     );
   }
 }

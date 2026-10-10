@@ -330,3 +330,24 @@ run made before this change included the codes and is not comparable term-for-te
 after it. **Revisit condition:** the eval diff report attributes a miss to a record that names a
 drug only by its development code — then add codes from a source covering every drug, never by
 hand for the drugs under test.
+
+## ADR-026 · Retrieval cap is a fixed, logged input, not a model decision
+**Context:** Retrieval fetched one page of 20 per query and reported the page as the result set;
+the stored ustekinumab run matched 214/122/52 on PubMed and 290 on ClinicalTrials.gov and
+screened 20 of each, with the panel showing "20" for the registry query because `totalCount`
+was never requested. Results were also unordered (CTG) or most-recent-first (PubMed), so the 20
+were not even the best 20. The question raised in design was whether an agent should choose the
+ceiling per query or per run. **Decision:** A fixed per-query cap (default 300,
+`EGM_RETRIEVAL_CAP`), relevance sort on both sources, and `fetched_count` + `cap` recorded on
+every `ExecutedQuery`. Two causes of a short fetch are derived, never stored, and never
+reported as each other (FM-7): *capped* (`hit_count > cap`) and *unread* (matched inside the
+cap but not readable into a Study); both are shown in text on the provenance panel. No model in the loop: a model-chosen cap makes the candidate set
+unreproducible from the logged queries, cannot be swept against the gold set, and has no
+pre-fetch signal `hit_count` does not already carry. **Consequences:** Screening cost scales
+with real match counts (~250 candidates for the demo case, ~15 s at current throughput).
+The number is a guess until EGM-39 sweeps it against the gold set. Adaptive stopping by
+screening yield — the principled "decide per query" — is EGM-38, gated on M2, and would merge
+the retrieve/screen boundary this ADR leaves intact. Pre-EGM-37 runs render Fetched as "—";
+pre-EGM-37 cache entries refetch once. Verified 2026-09-29 against ground truth taken directly
+from both sources for natalizumab and tocilizumab (exact id sets); the first pass found NCBI
+Bookshelf records (`<PubmedBookArticle>` — HTA reports) dropped at parse, now read.

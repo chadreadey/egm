@@ -79,7 +79,15 @@ export interface Study {
 export interface ExecutedQuery {
   source: string;
   query_string: string;
+  /** Records the source reported as matching the query. */
   hit_count: number;
+  /** Records actually pulled into the run (EGM-37). Absent on runs recorded before the retrieval
+   * cap existed; a renderer treats absent as unknown, never as 0. Whether the query was capped,
+   * and how many matched records went unread, are derived by `retrievalCoverage` — deliberately
+   * not stored. */
+  fetched_count?: number;
+  /** Per-query retrieval ceiling in force (EGM-37, ADR-026). Absent on pre-cap runs. */
+  cap?: number;
   /** ISO-8601. */
   executed_at: string;
 }

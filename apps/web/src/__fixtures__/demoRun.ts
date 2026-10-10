@@ -126,18 +126,24 @@ export const demoQueries: ExecutedQuery[] = [
     query_string:
       '("ustekinumab"[tiab] OR "Stelara"[tiab] OR "Wezlana"[tiab] OR "ustekinumab-auub"[tiab]) AND ("switch"[tiab] OR "switching"[tiab] OR "interchangeab*"[tiab])',
     hit_count: 214,
+    fetched_count: 214,
+    cap: 300,
     executed_at: "2026-08-14T09:12:00Z",
   },
   {
     source: "PubMed",
     query_string: '("ustekinumab"[tiab]) AND ("immunogenicity"[tiab] OR "anti-drug antibod*"[tiab])',
     hit_count: 41,
+    fetched_count: 41,
+    cap: 300,
     executed_at: "2026-08-14T09:12:04Z",
   },
   {
     source: "ClinicalTrials.gov",
     query_string: 'cond=ulcerative colitis&intr=ustekinumab&term=switch',
     hit_count: 18,
+    fetched_count: 18,
+    cap: 300,
     executed_at: "2026-08-14T09:12:11Z",
   },
 ];
@@ -156,7 +162,7 @@ export const demoExclusions: Exclusion[] = [
 ];
 
 export const demoPipeline: PipelineStep[] = [
-  { name: "Retrieve", state: "done", count: demoQueries.reduce((n, q) => n + q.hit_count, 0) },
+  { name: "Retrieve", state: "done", count: demoQueries.reduce((n, q) => n + (q.fetched_count ?? 0), 0) },
   { name: "Screen", state: "done", count: demoStudies.length + demoExclusions.length },
   { name: "Classify", state: "done", count: demoStudies.length },
   { name: "Synthesize", state: "active" },

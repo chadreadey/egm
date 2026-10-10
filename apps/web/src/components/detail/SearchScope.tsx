@@ -19,7 +19,13 @@ export function SearchScope({ queries, tentativeCount, quarantinedCount }: Searc
           return (
             <li key={i} className="flex gap-2 justify-between">
               <span className="truncate" title={text}>{text}</span>
-              <span className="shrink-0">{q.hit_count}</span>
+              {/* What entered the run, not only what the source matched (EGM-37): a capped or
+                  partly unread query reads "300 of 705" so absence below is not mistaken for
+                  absence at the source. A pre-cap run has no fetched_count and shows its match
+                  count alone. */}
+              <span className="shrink-0">
+                {q.fetched_count !== undefined && q.fetched_count < q.hit_count ? `${q.fetched_count} of ${q.hit_count}` : q.hit_count}
+              </span>
             </li>
           );
         })}

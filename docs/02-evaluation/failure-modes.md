@@ -7,7 +7,7 @@ classification F1 score (see `eval-framework.md`). Cite failure modes as FM-1 �
 
 ## FM-1 — Confident false gap (CRITICAL)
 
-Tool marks a cell GAP; published studies exist there. User cites it; a reviewer knows the missed papers. **Detection:** gap-claim precision in eval; in production, "report a missed study" affordance on every cell drawer. **Mitigation:** retrieval synonym expansion (EGM-7), multi-query union, grey-lit pass; UI language stays "candidate gap — verify before citing" until eval clears the domain. Layer: retrieval + screening.
+Tool marks a cell GAP; published studies exist there. User cites it; a reviewer knows the missed papers. **Detection:** gap-claim precision in eval; in production, "report a missed study" affordance on every cell drawer. **Mitigation:** retrieval synonym expansion (EGM-7), multi-query union, grey-lit pass; per-query retrieval cap of 300 relevance-ordered records instead of a single page of 20, with `fetched_count` in provenance and, per query, a "capped" flag and an "N not read" count plus warning lines on the panel, so a reader can tell "no evidence exists" from "the run stopped fetching" from "the run could not read what matched" (EGM-37, ADR-026); NCBI Bookshelf records (HTA reports) read rather than dropped at parse; UI language stays "candidate gap — verify before citing" until eval clears the domain. Layer: retrieval + screening.
 
 ## FM-2 — Hallucinated study (CRITICAL, lower likelihood at M1)
 

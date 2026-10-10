@@ -88,6 +88,9 @@ export interface RunPipelineDeps {
   pubmedConfig: PubmedConfig;
   ctgovConfig?: CtgovConfig;
   rateLimiters?: Partial<Record<RetrievalQuery["source"], RateLimiter>>;
+  /** Per-query retrieval ceiling (EGM-37, ADR-026). Omit for retrieval's DEFAULT_RETRIEVAL_CAP.
+   * Recorded on every ExecutedQuery, so the run states the ceiling it ran under. */
+  retrievalCap?: number;
   now?: () => number;
   idGen?: () => string;
   /** This run's provider profile pacing (see provider.ts's `ThroughputHints` /
@@ -245,6 +248,7 @@ export async function runPipeline(
       pubmedConfig: deps.pubmedConfig,
       ...(deps.ctgovConfig ? { ctgovConfig: deps.ctgovConfig } : {}),
       ...(deps.rateLimiters ? { rateLimiters: deps.rateLimiters } : {}),
+      ...(deps.retrievalCap !== undefined ? { cap: deps.retrievalCap } : {}),
       now,
     });
     candidates = result.candidates;

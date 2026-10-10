@@ -15,19 +15,7 @@
 // required env var is present. Route handlers check it before queuing a pipeline and return 503
 // otherwise (see server.ts); a request naming a different (unavailable) profile is checked
 // per-profile in server.ts itself via `missingProviderEnvVar(process.env, id)`.
-import {
-  createHttp,
-  createCache,
-  createModelClient,
-  createProfileClient,
-  defaultProfileId,
-  missingProviderEnvVar,
-  withTokenBucketPacing,
-  type ModelClient,
-  type ModelStage,
-  type RunPipelineDeps,
-  type StageModel,
-} from "@egm/pipeline";
+import { createHttp, createCache, createModelClient, createProfileClient, defaultProfileId, missingProviderEnvVar, withTokenBucketPacing, type ModelClient, type ModelStage, type RunPipelineDeps, type StageModel, parseRetrievalCap } from "@egm/pipeline";
 import { loadBiosimilarFixture } from "@egm/pipeline";
 import { loadTaxonomy, type Taxonomy } from "@egm/shared";
 import { readFileSync } from "node:fs";
@@ -132,10 +120,14 @@ export function createRunPipelineDeps(taxonomy: Taxonomy = loadDefaultTaxonomy()
   };
 
   const stageModels = resolveStageModels(id);
+  // EGM_RETRIEVAL_CAP: per-query ceiling on records pulled from each source (EGM-37, ADR-026).
+  // Malformed or non-positive keeps the default, like EGM_BATCH_SIZE.
+  const retrievalCap = parseRetrievalCap(process.env);
 
   return {
     http,
     cache,
+    retrievalCap,
     modelClient,
     modelId: model_id,
     taxonomy,

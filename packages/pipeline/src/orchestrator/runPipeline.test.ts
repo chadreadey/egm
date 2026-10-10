@@ -363,3 +363,48 @@ describe("runPipeline", () => {
     expect(run.error?.message.toLowerCase()).not.toContain("timeout");
   });
 });
+
+// EGM-37: the run states the retrieval ceiling it ran under, per query, so a candidate set can
+// be re-derived from the stored run alone (ADR-026).
+describe("runPipeline — retrieval cap", () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "egm-orchestrator-cap-test-"));
+  });
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("passes deps.retrievalCap to retrieval and records it on every executed query", async () => {
+    const esearchFixture = await readFixture("esearch-ustekinumab.json");
+    const efetchFixture = await readFixture("efetch-ustekinumab.xml");
+    const ctgovFixture = await readFixture("ctgov-ustekinumab.json");
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("esearch")) return new Response(esearchFixture, { status: 200 });
+      if (url.includes("efetch")) return new Response(efetchFixture, { status: 200 });
+      if (url.includes("/studies")) return new Response(ctgovFixture, { status: 200 });
+      throw new Error(`unexpected url ${url}`);
+    });
+    const http = createHttp({ fetch: fetchMock });
+    const cache = createCache({ dir: join(dir, "cache") });
+    const taxonomy = await loadTinyTaxonomy();
+    const fixture = loadBiosimilarFixture();
+    // No model responses: every LLM stage quarantines, which is fine — retrieval provenance is
+    // recorded before any of them run.
+    const modelClient = createModelClient({ anthropic: createFakeAnthropicClient([]), model: "fake-model" });
+
+    const run = await runPipeline(
+      { subjects: ["ustekinumab"] },
+      { http, cache, modelClient, taxonomy, fixture, pubmedConfig, retrievalCap: 50, idGen: () => "run_cap" },
+      () => {},
+    );
+
+    expect(run.queries.length).toBeGreaterThan(0);
+    for (const q of run.queries) {
+      expect(q.cap).toBe(50);
+      expect(typeof q.fetched_count).toBe("number");
+    }
+    const esearchUrl = fetchMock.mock.calls.map(([u]) => u).find((u) => u.includes("esearch"))!;
+    expect(new URL(esearchUrl).searchParams.get("retmax")).toBe("50");
+  });
+});

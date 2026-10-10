@@ -16,10 +16,10 @@ Vite+React+TS web app, Fastify API, shared package, CI (typecheck, lint, test). 
 `POST /runs`, `GET /runs/:id`, SSE step events, SQLite persistence of MapRun. AC: tracker in UI driven by real server events; run re-renderable offline from stored MapRun (provenance contract test passes).
 
 **EGM-4 · ✅ PubMed retrieval (E-utilities) · M**
-esearch/efetch client, API key, rate limiting, 7-day query cache, query strings logged to run. AC: ustekinumab demo returns >= 20 candidates; identical repeat run hits cache; queries visible in provenance panel.
+esearch/efetch client, API key, rate limiting, 7-day query cache, query strings logged to run. AC: ustekinumab demo returns >= 20 candidates; identical repeat run hits cache; queries visible in provenance panel. *Addendum (2026-09-22):* the AC was satisfiable by a single unsorted page of 20, which is what shipped; the 214-hit demo query fetched 20. Fixed by EGM-37.
 
 **EGM-5 · ✅ ClinicalTrials.gov v2 retrieval · S**
-Studies endpoint client; NCT records normalized with `source_tier: "trials_registry"`. AC: in-progress ustekinumab trials appear as candidates; dedup vs PubMed by NCT id works.
+Studies endpoint client; NCT records normalized with `source_tier: "trials_registry"`. AC: in-progress ustekinumab trials appear as candidates; dedup vs PubMed by NCT id works. *Addendum (2026-09-22):* one page of 20, unordered, and `hit_count` fell back to the page length because `countTotal` was never requested — the panel showed 20 for a 290-trial query. Fixed by EGM-37.
 
 **EGM-6 · ✅ Dedup & normalization · M**
 PMID/DOI/NCT/fuzzy-title dedup; `supersedes` linking for abstract→paper. AC: fixture set with 6 known dupes collapses correctly; abstract+paper counts once in matrix.
@@ -111,6 +111,15 @@ Run the 2026-09-14 prompt audit experiment: prompt {v1, v2} × effort {minimal, 
 
 **EGM-36 · Audit code fixes with no model risk · M**
 From `02-evaluation/prompt-audit/README.md`: multinational must not count as US coverage; synthesis gaps length = candidate count and skip at zero; salvage still validates; renderer emits counts, needs_review, row review counts, coverage flags, scope; lenient screening reason truncation; reject empty decisions; pass PublicationType; first-id-wins with review_reason; plumb full_text; sentence-boundary verbatim check; cap analyst_note; "CANDIDATE GAP, verify before citing" eyebrow. AC: each item has a failing test first; the adversarial records that do not need a model (renderer, schema, matrix) pass.
+
+**EGM-37 · ✅ Retrieval cap + relevance sort · M**
+Fixed per-query ceiling (default 300, `EGM_RETRIEVAL_CAP`) on both sources; PubMed `sort=relevance` with chunked efetch; ClinicalTrials.gov `countTotal=true`, `sort=@relevance`, `nextPageToken` loop; `fetched_count` + `cap` on every `ExecutedQuery`; cache entries keyed on the sort and cap they were fetched under; Matched/Fetched columns on the provenance panel with capped and unread named separately in text (`retrievalCoverage`); NCBI Bookshelf records (`<PubmedBookArticle>`, mostly HTA reports) parsed instead of dropped. Spec: `docs/superpowers/specs/2026-09-22-retrieval-cap-design.md`; ADR-026. AC: ustekinumab run fetches all 214 of its broadest PubMed query and the CTG query reports its true total; a capped query is visible on the panel without color; stale 20-record cache entries refetch with no manual clearing; a pre-cap stored run still renders. Verified 2026-09-29 against ground truth from both sources for natalizumab (208 PubMed + 165 CTG, exact id sets) and tocilizumab (239 PubMed exact; CTG 705 capped at 300).
+
+**EGM-38 · ⬜ Adaptive retrieval stop by screening yield · L — gated on M2**
+Interleave fetch → screen per page (relevance-ordered) and stop when the include rate on two consecutive pages falls under a threshold, so broad drugs spend more and narrow ones less without a model choosing a number. Merges the retrieve/screen stage boundary (tracker, timings, SSE events all assume they are separate). AC: threshold set from gold-set recall curves, not by feel; the stopping decision is logged per query as a deterministic function of screening output; ADR entry superseding the fixed cap for the stages it replaces. Blocked by: eval harness (EGM-12+), gold set (29 Sep).
+
+**EGM-39 · ⬜ Cap sweep in `egm eval` · S — gated on M2**
+Run the gold case at `EGM_RETRIEVAL_CAP` 100 / 200 / 300 / 500 and report retrieval recall per cap, so the default stops being a guess. AC: one table in `results.jsonl` per sweep; the chosen default is re-ratified in ADR-026's successor with the number that reached recall ≥ 0.90.
 
 ## M3 — Shareable App
 

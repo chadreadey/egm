@@ -151,3 +151,68 @@ describe("clinicaltrials.gov retrieval", () => {
     expect(url).toContain("pageSize=");
   });
 });
+
+// EGM-37: the v2 API returns results UNSORTED by default and only reports `totalCount` when
+// asked. The live ustekinumab query matches 290 trials; before this the run fetched 20
+// arbitrary ones and logged hit_count 20 because the count fell back to studies.length.
+describe("clinicaltrials.gov retrieval — cap, paging and honest counts", () => {
+  function page(nctIds: string[], extra: Record<string, unknown> = {}) {
+    return {
+      studies: nctIds.map((nctId) => ({ protocolSection: { identificationModule: { nctId, briefTitle: `Trial ${nctId}` } } })),
+      ...extra,
+    };
+  }
+  function ncts(prefix: string, n: number): string[] {
+    return Array.from({ length: n }, (_, i) => `NCT${prefix}${String(i).padStart(4, "0")}`);
+  }
+
+  it("asks for a total count, relevance order, and the cap as the page size", async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify(page(["NCT00000001"], { totalCount: 1 })), { status: 200 }));
+    const http = createHttp({ fetch: fetchMock });
+    await retrieveCtgov("ustekinumab", { http });
+    const url = new URL(fetchMock.mock.calls[0]![0] as string);
+    expect(url.searchParams.get("countTotal")).toBe("true");
+    expect(url.searchParams.get("sort")).toBe("@relevance");
+    expect(url.searchParams.get("pageSize")).toBe("300");
+    expect(url.searchParams.get("pageToken")).toBeNull();
+  });
+
+  it("follows nextPageToken with a reduced pageSize until the cap is reached, concatenating pages", async () => {
+    const first = ncts("1", 200);
+    const second = ncts("2", 100);
+    const fetchMock = vi.fn(async (url: string) => {
+      const token = new URL(url).searchParams.get("pageToken");
+      const body = token === null ? page(first, { totalCount: 290, nextPageToken: "tok-2" }) : page(second, { nextPageToken: "tok-3" });
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    const http = createHttp({ fetch: fetchMock });
+    const result = await retrieveCtgov("ustekinumab", { http, cap: 300 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const secondUrl = new URL(fetchMock.mock.calls[1]![0] as string);
+    expect(secondUrl.searchParams.get("pageToken")).toBe("tok-2");
+    expect(secondUrl.searchParams.get("pageSize")).toBe("100");
+    expect(result.studies.map((s) => s.nct_id)).toEqual([...first, ...second]);
+    expect(result.hit_count).toBe(290);
+  });
+
+  it("stops at the cap even when the server offers another page", async () => {
+    // The fake serves exactly the page size it is asked for, so an over-large request shows up
+    // as an over-large result — not masked by a fixture that only ever had five records.
+    const fetchMock = vi.fn(async (url: string) => {
+      const size = Number(new URL(url).searchParams.get("pageSize"));
+      return new Response(JSON.stringify(page(ncts("1", size), { totalCount: 40, nextPageToken: "more" })), { status: 200 });
+    });
+    const http = createHttp({ fetch: fetchMock });
+    const result = await retrieveCtgov("ustekinumab", { http, cap: 5 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.studies).toHaveLength(5);
+    expect(result.hit_count).toBe(40);
+  });
+
+  it("reports a first page without totalCount as a parse_error rather than guessing from the page", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(page(ncts("1", 3))), { status: 200 }));
+    const http = createHttp({ fetch: fetchMock });
+    await expect(retrieveCtgov("ustekinumab", { http })).rejects.toMatchObject({ name: "RetrievalError", class: "parse_error" });
+  });
+});

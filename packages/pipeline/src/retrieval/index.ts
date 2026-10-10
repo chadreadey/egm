@@ -5,10 +5,11 @@ import { dedupe } from "./dedup";
 import type { RetrievalCache } from "./cache";
 import type { HttpClient } from "./http";
 import type { PubmedConfig } from "./pubmed";
-import { retrievePubmed } from "./pubmed";
+import { PUBMED_SORT, retrievePubmed } from "./pubmed";
 import type { CtgovConfig } from "./ctgov";
-import { retrieveCtgov } from "./ctgov";
+import { CTGOV_SORT, retrieveCtgov } from "./ctgov";
 import type { RateLimiter } from "./rateLimit";
+import { DEFAULT_RETRIEVAL_CAP } from "./cap";
 
 export * from "./errors";
 export * from "./http";
@@ -18,6 +19,7 @@ export * from "./pubmed";
 export * from "./ctgov";
 export * from "./dedup";
 export * from "./xml";
+export * from "./cap";
 
 export interface RetrievalQuery {
   source: "pubmed" | "clinicaltrials.gov";
@@ -30,7 +32,10 @@ export interface RetrieveOptions {
   cache: RetrievalCache;
   pubmedConfig: PubmedConfig;
   ctgovConfig?: CtgovConfig;
-  retmax?: number;
+  /** Per-query ceiling on records fetched from each source (EGM-37). Default
+   * DEFAULT_RETRIEVAL_CAP. Recorded on every ExecutedQuery so the run states the ceiling it ran
+   * under. */
+  cap?: number;
   rateLimiters?: Partial<Record<RetrievalQuery["source"], RateLimiter>>;
   now?: () => number;
 }
@@ -40,11 +45,18 @@ export interface RetrieveResult {
   executed: ExecutedQuery[];
 }
 
+const SORT_FOR: Record<RetrievalQuery["source"], string> = {
+  pubmed: PUBMED_SORT,
+  "clinicaltrials.gov": CTGOV_SORT,
+};
+
 async function runOneQuery(
   q: RetrievalQuery,
+  cap: number,
   opts: RetrieveOptions,
 ): Promise<{ studies: Study[]; hit_count: number }> {
-  const cached = await opts.cache.get(q.source, q.query_string);
+  const sort = SORT_FOR[q.source];
+  const cached = await opts.cache.get(q.source, q.query_string, { cap, sort });
   if (cached) {
     return { studies: cached.hits, hit_count: cached.hit_count };
   }
@@ -57,7 +69,7 @@ async function runOneQuery(
     const res = await retrievePubmed(q.query_string, {
       http: opts.http,
       config: opts.pubmedConfig,
-      ...(opts.retmax !== undefined ? { retmax: opts.retmax } : {}),
+      retmax: cap,
       ...(rateLimit ? { rateLimit } : {}),
     });
     studies = res.studies;
@@ -65,6 +77,7 @@ async function runOneQuery(
   } else {
     const res = await retrieveCtgov(q.query_string, {
       http: opts.http,
+      cap,
       ...(opts.ctgovConfig ? { config: opts.ctgovConfig } : {}),
       ...(rateLimit ? { rateLimit } : {}),
     });
@@ -72,7 +85,7 @@ async function runOneQuery(
     hit_count = res.hit_count;
   }
 
-  await opts.cache.set(q.source, q.query_string, { hits: studies, hit_count });
+  await opts.cache.set(q.source, q.query_string, { hits: studies, hit_count, sort, cap });
   return { studies, hit_count };
 }
 
@@ -82,15 +95,18 @@ async function runOneQuery(
  */
 export async function retrieve(opts: RetrieveOptions): Promise<RetrieveResult> {
   const now = opts.now ?? Date.now;
+  const cap = opts.cap ?? DEFAULT_RETRIEVAL_CAP;
   const executed: ExecutedQuery[] = [];
   const allStudies: Study[] = [];
 
   for (const q of opts.queries) {
-    const { studies, hit_count } = await runOneQuery(q, opts);
+    const { studies, hit_count } = await runOneQuery(q, cap, opts);
     executed.push({
       source: q.source,
       query_string: q.query_string,
       hit_count,
+      fetched_count: studies.length,
+      cap,
       executed_at: new Date(now()).toISOString(),
     });
     allStudies.push(...studies);

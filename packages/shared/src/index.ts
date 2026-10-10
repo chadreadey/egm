@@ -5,3 +5,4 @@ export * from "./types";
 export * from "./taxonomy";
 export * from "./matrix";
 export * from "./badges";
+export * from "./retrievalCoverage";

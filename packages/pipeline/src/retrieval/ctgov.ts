@@ -48,6 +48,7 @@ import type { Study } from "@egm/shared";
 import { RetrievalError } from "./errors";
 import type { HttpClient } from "./http";
 import type { RateLimiter } from "./rateLimit";
+import { DEFAULT_RETRIEVAL_CAP } from "./cap";
 
 export interface CtgovConfig {
   baseUrl?: string;
@@ -57,11 +58,18 @@ export interface CtgovRetrieveOptions {
   http: HttpClient;
   config?: CtgovConfig;
   rateLimit?: RateLimiter;
-  pageSize?: number;
+  /** Per-query ceiling on records fetched across pages (EGM-37). Default DEFAULT_RETRIEVAL_CAP. */
+  cap?: number;
 }
 
 const DEFAULT_BASE_URL = "https://clinicaltrials.gov/api/v2";
-const DEFAULT_PAGE_SIZE = 20;
+/** The v2 API's `pageSize` ceiling. Larger values are clamped silently, not rejected — which is
+ * why retrieveCtgov keeps following `nextPageToken` rather than trusting one request. */
+const CTGOV_PAGE_SIZE_MAX = 1000;
+/** The literal `sort` value sent. "@relevance" is the API's query-relevance sort; without a sort
+ * the API returns studies in no order at all ("for a performance reason", per its spec). Exported
+ * so the cache can key on the same string (cache.ts). */
+export const CTGOV_SORT = "@relevance";
 
 /** Cap on the free-text brief summary: ~250 words, deliberately in the range of a PubMed abstract
  * (see the header note on batch budget). Applied to the summary alone, not to the whole composed
@@ -114,6 +122,7 @@ type CtgovProtocolSection = NonNullable<CtgovStudyJson["protocolSection"]>;
 interface CtgovResponse {
   studies?: CtgovStudyJson[];
   totalCount?: number;
+  nextPageToken?: string;
 }
 
 function parseYear(dateStr: string | undefined): number | undefined {
@@ -238,38 +247,57 @@ export interface CtgovRetrieveResult {
   hit_count: number;
 }
 
-/** Runs a single ClinicalTrials.gov v2 /studies search for one query string. */
+/** Runs one ClinicalTrials.gov v2 /studies search for one query string, following
+ * `nextPageToken` until `cap` records are in hand or the server runs out. `hit_count` is the
+ * API's `totalCount`, which it returns on the first page only and only when asked
+ * (`countTotal=true`); a first page without it is a parse_error, never a guess from the page —
+ * guessing is how the panel came to show "20" for a 290-trial query. */
 export async function retrieveCtgov(query: string, opts: CtgovRetrieveOptions): Promise<CtgovRetrieveResult> {
   const baseUrl = opts.config?.baseUrl ?? DEFAULT_BASE_URL;
-  const pageSize = opts.pageSize ?? DEFAULT_PAGE_SIZE;
-  // No `fields` mask, deliberately. The v2 /studies endpoint returns the full protocolSection when
-  // `fields` is omitted, and narrowing it is what would break composeAbstract: a mask is a second
-  // place that has to list descriptionModule, conditionsModule, armsInterventionsModule and
-  // designModule, and the failure when it does not is silent — the request still succeeds, the
-  // modules are simply absent, and every registry record quietly reverts to a status line. That
-  // is the defect this file was rewritten to fix. If response size ever forces a mask, it belongs
-  // next to composeAbstract's field list, with a test that a masked response still composes.
-  const params = new URLSearchParams({
-    "query.term": query,
-    pageSize: String(pageSize),
-    format: "json",
-  });
-  await opts.rateLimit?.acquire();
-  const res = await opts.http.get(`${baseUrl}/studies?${params.toString()}`, {
-    headers: { "User-Agent": "egm-pipeline/retrieval" },
-  });
-  let body: CtgovResponse;
-  try {
-    body = (await res.json()) as CtgovResponse;
-  } catch (err) {
-    throw new RetrievalError("parse_error", `Failed to parse ClinicalTrials.gov JSON: ${(err as Error).message}`);
-  }
-  const rawStudies = body.studies ?? [];
+  const cap = opts.cap ?? DEFAULT_RETRIEVAL_CAP;
   const studies: Study[] = [];
-  for (const raw of rawStudies) {
-    const study = normalizeStudy(raw);
-    if (study) studies.push(study);
+  let hit_count: number | undefined;
+  let pageToken: string | undefined;
+
+  while (studies.length < cap) {
+    // No `fields` mask, deliberately. The v2 /studies endpoint returns the full protocolSection when
+    // `fields` is omitted, and narrowing it is what would break composeAbstract: a mask is a second
+    // place that has to list descriptionModule, conditionsModule, armsInterventionsModule and
+    // designModule, and the failure when it does not is silent — the request still succeeds, the
+    // modules are simply absent, and every registry record quietly reverts to a status line. That
+    // is the defect this file was rewritten to fix. If response size ever forces a mask, it belongs
+    // next to composeAbstract's field list, with a test that a masked response still composes.
+    const params = new URLSearchParams({
+      "query.term": query,
+      pageSize: String(Math.min(cap - studies.length, CTGOV_PAGE_SIZE_MAX)),
+      sort: CTGOV_SORT,
+      format: "json",
+      ...(pageToken === undefined ? { countTotal: "true" } : { pageToken }),
+    });
+    await opts.rateLimit?.acquire();
+    const res = await opts.http.get(`${baseUrl}/studies?${params.toString()}`, {
+      headers: { "User-Agent": "egm-pipeline/retrieval" },
+    });
+    let body: CtgovResponse;
+    try {
+      body = (await res.json()) as CtgovResponse;
+    } catch (err) {
+      throw new RetrievalError("parse_error", `Failed to parse ClinicalTrials.gov JSON: ${(err as Error).message}`);
+    }
+    if (hit_count === undefined) {
+      if (typeof body.totalCount !== "number") {
+        throw new RetrievalError("parse_error", "ClinicalTrials.gov response has no totalCount (countTotal=true was requested)");
+      }
+      hit_count = body.totalCount;
+    }
+    const rawStudies = body.studies ?? [];
+    for (const raw of rawStudies) {
+      const study = normalizeStudy(raw);
+      if (study) studies.push(study);
+    }
+    if (body.nextPageToken === undefined || rawStudies.length === 0) break;
+    pageToken = body.nextPageToken;
   }
-  const hit_count = body.totalCount ?? studies.length;
-  return { studies, hit_count };
+
+  return { studies: studies.slice(0, cap), hit_count: hit_count ?? 0 };
 }
