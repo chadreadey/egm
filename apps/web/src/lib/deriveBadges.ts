@@ -33,12 +33,11 @@ export function deriveBadges(cell: MatrixCell, totalIndications?: number): strin
   return badges.slice(0, 3);
 }
 
-/** Which of the four count buckets a filled cell falls into (evidence teal-alpha scale). */
-export type CountBucket = "1" | "2-3" | "4-7" | "8+";
+/** Which of the three ramp steps a filled cell falls into (Journal evidence ramp). */
+export type CountBucket = "1" | "2-4" | "5+";
 
 export function countBucket(count: number): CountBucket {
   if (count <= 1) return "1";
-  if (count <= 3) return "2-3";
-  if (count <= 7) return "4-7";
-  return "8+";
+  if (count <= 4) return "2-4";
+  return "5+";
 }

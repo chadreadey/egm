@@ -14,4 +14,13 @@ describe("GapCards", () => {
     expect(screen.getByText("PAYER GAP")).toBeInTheDocument();
     expect(screen.getAllByText("GAP")).toHaveLength(2);
   });
+  it("labels every gap card as AI-generated and unverified", () => {
+    render(<GapCards gaps={[{ q: "Q1", why: "W", d: "D" }, { q: "Q2", why: "W", d: "D" }]} />);
+    expect(screen.getAllByText("CANDIDATE GAP · AI-GENERATED · VERIFY BEFORE CITING")).toHaveLength(2);
+  });
+
+  it("stamps each card with model and run date when given", () => {
+    render(<GapCards gaps={[{ q: "Q1", why: "W", d: "D" }]} stamp="model-x · run 2026-10-06" />);
+    expect(screen.getByText("model-x · run 2026-10-06")).toBeInTheDocument();
+  });
 });

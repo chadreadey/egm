@@ -64,7 +64,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
   return (
     <form onSubmit={handleSubmit} className="font-sans text-sm text-ink space-y-3" aria-label="Start a new run">
       <div>
-        <label htmlFor="egm-drug" className="block text-xs uppercase tracking-wide text-ink/60 mb-1">
+        <label htmlFor="egm-drug" className="block text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">
           Drug
         </label>
         <input
@@ -75,12 +75,12 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
           onChange={(e) => setDrug(e.target.value)}
           disabled={disabled}
           placeholder="e.g. ustekinumab"
-          className="w-full border border-line rounded px-2 py-1.5 disabled:opacity-60"
+          className="w-full border border-line rounded-sm px-2 py-1.5 disabled:opacity-60"
         />
       </div>
 
       <div>
-        <label htmlFor="egm-context" className="block text-xs uppercase tracking-wide text-ink/60 mb-1">
+        <label htmlFor="egm-context" className="block text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">
           Context (optional)
         </label>
         <textarea
@@ -90,15 +90,15 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
           onChange={(e) => setContext(e.target.value)}
           disabled={disabled}
           rows={2}
-          className="w-full border border-line rounded px-2 py-1.5 disabled:opacity-60"
+          className="w-full border border-line rounded-sm px-2 py-1.5 disabled:opacity-60"
         />
-        <div className={`font-mono text-[11px] mt-1 ${contextTooLong ? "text-red-600" : "text-ink/50"}`}>
+        <div className={`font-mono text-[11px] mt-1 ${contextTooLong ? "text-error" : "text-muted"}`}>
           {context.length}/{CONTEXT_MAX} — do not enter patient information
         </div>
       </div>
 
       <div>
-        <label htmlFor="egm-provider" className="block text-xs uppercase tracking-wide text-ink/60 mb-1">
+        <label htmlFor="egm-provider" className="block text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">
           Model
         </label>
         <select
@@ -106,7 +106,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
           value={provider}
           onChange={(e) => setProvider(e.target.value)}
           disabled={disabled}
-          className="w-full border border-line rounded px-2 py-1.5 disabled:opacity-60"
+          className="w-full border border-line rounded-sm px-2 py-1.5 disabled:opacity-60"
         >
           {providers.map((p) => (
             <option key={p.id} value={p.id} disabled={!p.available}>
@@ -115,7 +115,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
             </option>
           ))}
         </select>
-        <p className="text-[11px] text-ink/50 mt-1">The model you pick is recorded in the run's provenance.</p>
+        <p className="text-[11px] text-muted mt-1">The model you pick is recorded in the run's provenance.</p>
       </div>
 
       <div>
@@ -123,11 +123,11 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
           type="button"
           onClick={() => setNoteOpen((v) => !v)}
           aria-expanded={noteOpen}
-          className="font-mono text-[11px] uppercase tracking-wide text-ink/60 hover:text-ink"
+          className="text-[10px] uppercase tracking-[.08em] text-muted font-semibold hover:text-ink"
         >
           {noteOpen ? "Hide" : "Show"} analyst note (optional)
         </button>
-        <p className="text-[11px] text-ink/50 mt-1">
+        <p className="text-[11px] text-muted mt-1">
           Defaults to free public data only unless you add sources here (ADR-015).
         </p>
         {noteOpen && (
@@ -138,7 +138,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
             onChange={(e) => setAnalystNote(e.target.value)}
             disabled={disabled}
             rows={2}
-            className="w-full border border-line rounded px-2 py-1.5 mt-2 disabled:opacity-60"
+            className="w-full border border-line rounded-sm px-2 py-1.5 mt-2 disabled:opacity-60"
           />
         )}
       </div>
@@ -146,7 +146,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="font-sans text-sm bg-ink text-porcelain rounded px-3 py-1.5 disabled:opacity-50"
+        className="font-sans text-sm bg-ink text-paper rounded-sm px-3 py-1.5 disabled:opacity-50"
       >
         {disabled ? "Running…" : "Run map"}
       </button>

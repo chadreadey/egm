@@ -67,6 +67,7 @@ const designSchema = z
     primary_evidence: z.boolean(),
     suppresses_gap: z.boolean().optional(),
     payer_relevant: z.boolean().optional(),
+    synthesis: z.boolean().optional(),
   })
   .passthrough();
 
@@ -157,6 +158,7 @@ function toDesign(raw: ParsedDesign): TaxonomyDesign {
   if (raw.boundary !== undefined) out.boundary = raw.boundary;
   if (raw.suppresses_gap !== undefined) out.suppresses_gap = raw.suppresses_gap;
   if (raw.payer_relevant !== undefined) out.payer_relevant = raw.payer_relevant;
+  if (raw.synthesis !== undefined) out.synthesis = raw.synthesis;
   return out;
 }
 
@@ -207,6 +209,12 @@ function crossValidate(parsed: ParsedTaxonomy): string[] {
     if (design.payer_relevant === true && !listed) {
       issues.push(
         `designs[${i}] (${design.code}): payer_relevant requires membership in gap_rules.primary_evidence_columns`,
+      );
+    }
+    // Ruling 3: a synthesis column summarizes primary evidence; it cannot be primary evidence.
+    if (design.synthesis === true && listed) {
+      issues.push(
+        `designs[${i}] (${design.code}): synthesis requires a column outside gap_rules.primary_evidence_columns`,
       );
     }
   }
@@ -285,6 +293,11 @@ export function rowApplies(outcome: TaxonomyOutcome, subject: TaxonomySubject): 
  */
 export function isPrimaryEvidence(taxonomy: Taxonomy, designCode: DesignCode): boolean {
   return taxonomy.gap_rules.primary_evidence_columns.includes(designCode);
+}
+
+/** Design codes whose column holds evidence syntheses, read from the taxonomy's `synthesis` flag. */
+export function synthesisColumns(taxonomy: Taxonomy): DesignCode[] {
+  return taxonomy.designs.filter((d) => d.synthesis === true).map((d) => d.code);
 }
 
 export function isValidOutcome(taxonomy: Taxonomy, code: OutcomeCode): boolean {

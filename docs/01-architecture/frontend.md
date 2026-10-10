@@ -1,32 +1,76 @@
 # Frontend Spec
 
-Carry the M0 design system forward — it's validated with the design partner.
+The web app is a three-pane "Journal" workbench: a quiet, paper-white, print-like surface in
+which the gap signal is the most salient element. Authority for the full design is
+`docs/superpowers/specs/2026-10-07-ui-revamp-design.md`.
 
-## Design language (from M0)
+## Design language ("Journal")
 
-- Palette: porcelain `#F6F8F6` bg, ink `#16262E`, teal `#0E7C7B` (evidence), amber `#B96D00` on `#FFF7EA` (gaps), line `#DCE4E0`.
-- Type: IBM Plex Serif (display), IBM Plex Sans (body), IBM Plex Mono (data/labels).
-- Signature: **gap-first matrix** — filled cells recede in teal alpha scaled by count; empty cells carry amber diagonal hatch + "GAP". Never invert this.
+- Palette (CSS variables mapped into `tailwind.config`; no colors outside the token file):
+  paper `#FFFFFF`, hairline `#D9D9D6`, row selection `#F1F1EF`; ink `#111111` / `#3A3A3A` /
+  `#86868A`; evidence ramp by count 1 `#EEF3EE`, 2-4 `#C5D9C8`, 5+ `#5F8F69` (white text);
+  gap amber `#B45309` (hatch + 1.5px outline); AI-content surface `#FFFBEB`. The only action
+  color is solid black buttons. No shadows; radius 2px on controls, 0 on matrix cells.
+- Type: IBM Plex Serif 600 (wordmark, run title, panel headings), IBM Plex Sans (13px body,
+  12px dense lists), IBM Plex Mono (counts, design codes, PMIDs, NCT ids); `tabular-nums`
+  globally. Self-hosted via `@fontsource`.
+- Signature: **gap-first matrix**. Evidence cells recede in a green ramp with the count always
+  printed; empty cells carry amber diagonal hatch and the word "gap". Never invert this.
 - **Three cell states, not two** (ADR-009). Between full evidence and full gap sits *partial
   coverage*: studies exist, but only for some populations (adult-only, pediatric-only, US-only,
-  ex-US-only). Rendered as the teal evidence cell plus corner badges naming what is covered —
-  population, geography and indication (`ADULT` / `PEDS` / `US` / `EX-US` / indication counts such
-  as `4/11 IND`, in Plex Mono micro-caps; three facets is the readability ceiling) and a partial amber
-  edge — visually closer to evidence than to gap, so gap primacy survives the addition. The
-  badge text, not the edge color, is what carries the meaning; the edge is reinforcement.
-  A cell with no studies stays fully hatched regardless of coverage.
-- Agent pipeline tracker (Retrieve → Screen → Classify → Synthesize) with live-pulse state is a product feature, not chrome: it makes the multistep reasoning legible in demos. Wire it to real server step events in M1.
+  ex-US-only). Rendered as the evidence cell plus a dashed outline and corner badges naming what
+  is covered (`ADULT` / `PEDS` / `US` / `EX-US` / indication counts such as `4/11 IND`, in Plex
+  Mono micro-caps; three facets is the readability ceiling). The badge text, not the outline,
+  carries the meaning. A cell with no studies stays fully hatched regardless of coverage.
+- Corner badges (each with a tooltip and a legend entry): synthesis gap, trial in progress,
+  grey literature only.
+- Primary / synthesis split: a vertical rule separates the taxonomy's
+  `gap_rules.primary_evidence_columns` from the non-suppressing columns. Read from the loaded
+  taxonomy, never hardcoded.
+- **`synthesis` taxonomy flag:** a design may carry `synthesis: true` in the taxonomy (v1: SLR
+  only; ECON is a model, not a synthesis). The synthesis-gap badge appears on a primary-evidence
+  cell with `count > 0` when its row has no study in any synthesis-flagged column. Validation
+  rejects `synthesis: true` on a primary-evidence column.
+- AI-generated content uses the pale amber surface with the eyebrow "CANDIDATE GAP ·
+  AI-GENERATED · VERIFY BEFORE CITING", plus model id and run date; never styled like
+  deterministic counts.
+- Motion: 120ms fades and panel slides only; none under `prefers-reduced-motion`. Dark mode is
+  out of scope.
+- The agent pipeline tracker (Retrieve -> Screen -> Classify -> Synthesize) with live-pulse
+  state is a product feature, not chrome: it makes the multistep reasoning legible.
+
+## Layout
+
+Full-viewport shell with no page scroll; each pane scrolls independently.
+
+- **Left rail (~240px):** wordmark, **+ New run**, run library, pipeline tracker, and
+  `RunProgress` while a run is in flight.
+- **Center (flex):** run header, `RunStatus` banner when failed or partial, tabs, legend under
+  the matrix, disclosure line pinned to the bottom. Tabs are Matrix / Gaps / Provenance for all
+  runs; Review (n) and Research agenda appear only on live runs (agenda only for live runs).
+  "+ New run" swaps the center for the input form; submitting returns to the Matrix tab.
+- **Right detail panel (~420px):** selected-cell detail (header with state tag, coverage facets,
+  studies grouped by source tier, search scope for gap/partial cells); empty state when nothing
+  is selected.
+- **Breakpoints:** below 1280px the detail panel becomes a dialog sheet opened on selection (Esc
+  closes it and returns focus to the cell); below 900px the rail collapses behind a "Menu"
+  button. Mobile is usable, not tuned.
+- **URL state** (`useSelection`, no router): `?run=<id>&cell=<OUTCOME>.<DESIGN>&tab=<matrix|gaps|provenance|review|agenda>`.
+  Loading a URL restores run, cell and tab; unknown cell/tab codes are ignored. Cell and tab
+  changes use `replaceState`; switching runs uses `pushState` and clears `cell`. The demo has no
+  `run` param.
+- **Keyboard (W3C APG grid):** `role="grid"` with roving tabindex; arrows move focus,
+  Home/End go to row ends, Ctrl+Home/End to grid corners. Focus alone does not select; Enter or
+  click selects. Esc clears selection (or closes the sheet). `[` / `]` select the previous /
+  next gap cell in row-major order.
 
 ## Views
 
-**Demo ordering (C2):** matrix first, then **"here are the exact searches I ran"**, then the
-proposed research questions. Provenance outranks the gap narratives — for this audience the
-searches are what make the gaps believable, so the provenance panel is a demo-critical surface,
-not an inspector's detail tucked behind a disclosure triangle. Order the run view accordingly.
-
-1. **Run view** (exists in M0): input rail, matrix, cell drawer, provenance panel, gap cards. M1 additions: provenance panel (queries issued + hit counts, screening exclusions with reasons), `needs_review` tray, grey-literature visual treatment (dashed cell ring), trial-in-progress badge.
-2. **Map library** (M3): saved runs, re-run with current taxonomy, diff vs previous run ("2 new studies since March").
-3. **Share view** (M3): read-only link, no auth to view; export PNG (matrix), CSV (studies), and a formatted "background paragraph + citation list" copy block for proposal writing.
+1. **Run view:** the three-pane workbench above: matrix, detail panel, provenance panel (queries
+   issued + hit counts, screening exclusions with reasons), gap cards, `needs_review` tray.
+2. **Map library** (M3): saved runs, re-run with current taxonomy, diff vs previous run.
+3. **Share view** (M3): read-only link, no auth to view; export PNG (matrix), CSV (studies), and
+   a formatted "background paragraph + citation list" copy block.
 
 ## States & accessibility
 
@@ -34,4 +78,6 @@ Legend must name all three states explicitly — an unlabeled third state reads 
 
 ## Stack note
 
-M0 is a single-file React artifact with inline styles. M1 migrates to Vite + React + Tailwind, componentized: `<Matrix>`, `<Cell>`, `<Drawer>`, `<PipelineTracker>`, `<GapCards>`, `<ProvenancePanel>`. Visual parity with M0 is an explicit acceptance criterion — the artifact is the design reference.
+Vite + React + Tailwind, componentized: `AppShell`, `Matrix`, `Legend`, `DetailPanel`,
+`PipelineTracker`, `RunLibrary`, `GapCards`, `ProvenancePanel`, `NeedsReviewTray`,
+`ResearchAgendaPanel`, `RunStatus`, `InputRail`; Radix primitives where accessibility is hard.

@@ -85,12 +85,12 @@ export function RunProgress({ percent, stageLabel, stageDone, stageTotal, elapse
         className="h-2 w-full rounded-full bg-line overflow-hidden"
       >
         <div
-          className="h-full bg-teal transition-[width] duration-300 ease-out motion-reduce:transition-none"
+          className="h-full bg-ev-3 transition-[width] duration-300 ease-out motion-reduce:transition-none"
           style={{ width: `${percent}%` }}
         />
       </div>
 
-      <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-ink/60">
+      <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted">
         <span>Elapsed {formatElapsed(elapsedMs)}</span>
         {stageDone !== undefined && stageTotal !== undefined && (
           <span>

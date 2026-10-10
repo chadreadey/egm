@@ -12,6 +12,8 @@ export interface PipelineStep {
 
 export interface PipelineTrackerProps {
   steps: PipelineStep[];
+  /** Stack the steps in a column (the left rail) instead of a wrapping row. */
+  vertical?: boolean;
 }
 
 /**
@@ -19,35 +21,41 @@ export interface PipelineTrackerProps {
  * A product feature, not chrome (frontend.md): it makes multistep reasoning
  * legible in demos. No bare spinners — state is always named.
  */
-export function PipelineTracker({ steps }: PipelineTrackerProps) {
+export function PipelineTracker({ steps, vertical = false }: PipelineTrackerProps) {
   return (
-    <ol className="flex flex-wrap gap-6 font-sans text-xs text-ink" aria-label="Agent pipeline progress">
-      {steps.map((step, i) => (
+    <ol className={`flex font-sans text-xs text-ink ${vertical ? "flex-col gap-2" : "flex-wrap gap-6"}`} aria-label="Agent pipeline progress">
+      {steps.map((step) => (
         <li
           key={step.name}
-          className={`flex items-center gap-2 ${step.state === "active" ? "egm-step--active" : ""}`}
+          className={`flex items-center justify-between gap-2 ${step.state === "active" ? "egm-step--active" : ""}`}
         >
-          <span className="font-mono text-ink/40">{i + 1}</span>
-          <span
-            className={`egm-step__dot inline-block w-2 h-2 rounded-full ${
-              step.state === "done"
-                ? "bg-teal"
-                : step.state === "active"
-                  ? "bg-amber"
-                  : step.state === "failed"
-                    ? "bg-red-600"
-                    : "bg-line"
-            }`}
-            aria-hidden="true"
-          />
-          <span className="font-medium">{step.name}</span>
-          <span className="text-ink/60" aria-label={`state: ${step.state}`}>
-            {step.state === "queued" && "queued"}
-            {step.state === "active" && "in progress"}
-            {step.state === "done" && "done"}
-            {step.state === "failed" && "failed"}
+          <span className="flex items-center gap-2">
+            <span
+              className={`egm-step__dot inline-block w-2 h-2 rounded-full ${
+                step.state === "done"
+                  ? "bg-ev-3"
+                  : step.state === "active"
+                    ? "bg-gap"
+                    : step.state === "failed"
+                      ? "bg-error"
+                      : "bg-line"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-semibold">
+              {step.name}
+              {step.state === "done" && <span aria-hidden="true"> ✓</span>}
+            </span>
           </span>
-          {step.count !== undefined && <span className="font-mono text-ink/60">({step.count})</span>}
+          <span className="flex items-center gap-2 font-mono text-[11px] text-muted">
+            <span aria-label={`state: ${step.state}`}>
+              {step.state === "queued" && "queued"}
+              {step.state === "active" && "in progress"}
+              {step.state === "done" && "done"}
+              {step.state === "failed" && "failed"}
+            </span>
+            {step.count !== undefined && <span>({step.count})</span>}
+          </span>
         </li>
       ))}
     </ol>

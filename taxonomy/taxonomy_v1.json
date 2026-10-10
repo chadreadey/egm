@@ -153,6 +153,7 @@
       "label": "Systematic review / meta-analysis",
       "definition": "Systematic reviews, meta-analyses, and pooled analyses of previously published studies.",
       "primary_evidence": false,
+      "synthesis": true,
       "suppresses_gap": false,
       "special_status": "Never suppresses a gap flag elsewhere in its row (ADR-007). A review does not make the primary evidence exist."
     },

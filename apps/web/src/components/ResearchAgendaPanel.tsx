@@ -16,24 +16,26 @@ export function ResearchAgendaPanel({ items, studies }: ResearchAgendaPanelProps
 
   return (
     <section aria-label="Research agenda from reviews" className="font-sans text-sm text-ink">
-      <h2 className="font-serif text-lg mb-1">Research agenda from reviews</h2>
-      <p className="text-xs text-ink/60 mb-3">
+      <h2 className="font-serif text-[15px] font-semibold mb-1">Research agenda from reviews</h2>
+      <p className="text-xs text-muted mb-3">
         Other authors&rsquo; own future-research statements, quoted verbatim from included studies — not this
         tool&rsquo;s gap analysis.
       </p>
       {items.length === 0 ? (
-        <p className="text-xs text-ink/60">No future-research statements were mined from this run&rsquo;s studies.</p>
+        <p className="text-xs text-muted">No future-research statements were mined from this run&rsquo;s studies.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="max-w-[760px] space-y-4">
           {items.map((item, i) => {
             const study = studyById.get(item.study_id);
             return (
-              <li key={i} className="border-l-2 border-ink/20 pl-3">
-                <blockquote className="italic text-sm">&ldquo;{item.quote}&rdquo;</blockquote>
-                <p className="text-xs text-ink/60 mt-1">
-                  — {study?.title ?? item.study_id}
-                  {item.section && <span className="font-mono text-[10px] uppercase ml-2">{item.section}</span>}
-                </p>
+              <li key={i}>
+                <blockquote className="border-l-2 border-ink pl-3.5 font-serif">
+                  <p className="text-sm">&ldquo;{item.quote}&rdquo;</p>
+                  <footer className="mt-1 font-mono text-[11px] text-muted">
+                    — {study?.title ?? item.study_id}
+                    {item.section && <span className="text-[10px] uppercase ml-2">{item.section}</span>}
+                  </footer>
+                </blockquote>
               </li>
             );
           })}

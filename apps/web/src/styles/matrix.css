@@ -1,120 +1,36 @@
-/**
- * Tokens the Tailwind utility classes can't express directly: the amber diagonal
- * gap-hatch, the dashed partial-coverage edge, the not-scoreable dot, and the
- * pipeline pulse. Mirrors the token names from docs/01-architecture/frontend.md
- * (porcelain / ink / teal / amber / amber-bg / line) as CSS custom properties so
- * this file stays the single place non-Tailwind visuals are declared.
- *
- * NOTE: the M0 HTML prototype referenced as the design source (egm-matrix.html)
- * was not present on disk in this unit's environment, so the exact `:root`
- * variable names/values below are reconstructed from frontend.md + the ADRs
- * rather than transcribed. See this unit's final report for the discrepancy.
- */
-
-:root {
-  --egm-porcelain: #f6f8f6;
-  --egm-ink: #16262e;
-  --egm-teal: #0e7c7b;
-  --egm-amber: #b96d00;
-  --egm-amber-bg: #fff7ea;
-  --egm-line: #dce4e0;
-}
-
-:root[data-theme="dark"] {
-  --egm-porcelain: #10181b;
-  --egm-ink: #eef4f2;
-  --egm-teal: #4fd2cf;
-  --egm-amber: #ffb454;
-  --egm-amber-bg: #2a2013;
-  --egm-line: #2b3a3d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --egm-porcelain: #10181b;
-    --egm-ink: #eef4f2;
-    --egm-teal: #4fd2cf;
-    --egm-amber: #ffb454;
-    --egm-amber-bg: #2a2013;
-    --egm-line: #2b3a3d;
-  }
-}
-
-/* ---- Matrix cells --------------------------------------------------- */
-
-.egm-cell {
-  position: relative;
-  border: 1px solid var(--egm-line);
-  box-sizing: border-box;
-}
-
-/* Evidence: teal alpha scaled by count bucket. */
-.egm-cell--evidence-1 { background-color: color-mix(in srgb, var(--egm-teal) 12%, transparent); }
-.egm-cell--evidence-2-3 { background-color: color-mix(in srgb, var(--egm-teal) 28%, transparent); }
-.egm-cell--evidence-4-7 { background-color: color-mix(in srgb, var(--egm-teal) 48%, transparent); }
-.egm-cell--evidence-8\+ { background-color: color-mix(in srgb, var(--egm-teal) 70%, transparent); }
-
-/* Partial: evidence fill (bucketed the same way) plus a dashed amber edge on the
-   right/bottom only, so the cell reads closer to evidence than to gap. */
-.egm-cell--partial {
-  border-right: 2px dashed var(--egm-amber);
-  border-bottom: 2px dashed var(--egm-amber);
-}
-
-/* Gap: loud amber diagonal hatch over the amber background — the loudest element
-   on screen (ADR-001). Never invert this relationship with evidence cells. */
-.egm-cell--gap {
-  background-color: var(--egm-amber-bg);
-  background-image: repeating-linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--egm-amber) 55%, transparent) 0,
-    color-mix(in srgb, var(--egm-amber) 55%, transparent) 2px,
-    transparent 2px,
-    transparent 9px
-  );
-}
-
-/* Not scoreable: transparent, dashed border, centered dot. Not a gap, not evidence. */
-.egm-cell--not-scoreable {
-  background-color: transparent;
-  border-style: dashed;
-  border-color: var(--egm-line);
-  cursor: default;
-}
-
-.egm-cell--not-scoreable__dot {
-  display: block;
-  width: 5px;
-  height: 5px;
-  margin: 0 auto;
-  border-radius: 9999px;
-  background-color: var(--egm-line);
-}
-
-.egm-cell:focus-visible {
-  outline: 2px solid var(--egm-ink);
-  outline-offset: -2px;
-}
-
-/* ---- Legibility check (EGM-29 acceptance: greyscale + CVD sanity check) --- */
-
-body.egm-legibility-check .egm-legibility-scope {
-  filter: grayscale(1);
-}
-
-/* ---- Pipeline pulse --------------------------------------------------- */
-
-@keyframes egm-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-.egm-step--active .egm-step__dot {
-  animation: egm-pulse 1.4s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .egm-step--active .egm-step__dot {
-    animation: none;
-  }
-}
+/** Cell-state visuals Tailwind utilities can't express. Tokens live in tokens.css. */
+.egm-cell { position: relative; border: 0; border-radius: 0; min-height: 48px; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; font-weight: 500;
+  background: var(--egm-cell-empty); color: var(--egm-muted); cursor: pointer; }
+.egm-cell--evidence-1 { background: var(--egm-ev-1); color: var(--egm-ev-fg); }
+.egm-cell--evidence-2-4 { background: var(--egm-ev-2); color: var(--egm-ev-fg); }
+.egm-cell--evidence-5\+ { background: var(--egm-ev-3); color: var(--egm-paper); }
+/* Partial: evidence fill + inset dashed ink frame — distinct from evidence and gap in greyscale. */
+.egm-cell--partial::before { content: ""; position: absolute; inset: 2px; border: 1px dashed var(--egm-ink-2); pointer-events: none; }
+/* Gap: the loudest element on screen (ADR-001). */
+.egm-cell--gap { background: repeating-linear-gradient(135deg, var(--egm-gap-bg) 0 5px, var(--egm-paper) 5px 10px);
+  color: var(--egm-gap); box-shadow: inset 0 0 0 1.5px var(--egm-gap);
+  font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.egm-cell--not-scoreable { background: transparent; box-shadow: inset 0 0 0 1px var(--egm-line); cursor: default; }
+.egm-cell--not-scoreable__dot { display: block; width: 5px; height: 5px; border-radius: 9999px; background: var(--egm-line); }
+.egm-cell--selected { outline: 2.5px solid var(--egm-ink); outline-offset: 2px; z-index: 2; }
+/* Focus and selection are both outlines, so the gap's inset box-shadow outline always stays
+   visible. Selected = ink outline; keyboard focus = blue outline (thicker when also selected). */
+.egm-cell:focus-visible { outline: 2px solid var(--egm-focus); outline-offset: 2px; z-index: 3; }
+.egm-cell--selected:focus-visible { outline: 3px solid var(--egm-focus); outline-offset: 2px; }
+.egm-col--synthesis-start { border-left: 1px solid var(--egm-line); padding-left: 14px !important; }
+.egm-corner { position: absolute; top: 3px; right: 4px; display: flex; gap: 2px; }
+.egm-corner > span { font: 600 9px/1 "IBM Plex Mono", monospace; padding: 2px 3px; background: var(--egm-paper); color: var(--egm-ink); border: 1px solid var(--egm-ink-2); }
+/* Legend swatches: small static chips mirroring the cell states (never the full-size .egm-cell). */
+.egm-swatch { display: inline-block; width: 26px; height: 16px; position: relative; flex: none; background: var(--egm-cell-empty); box-shadow: inset 0 0 0 1px var(--egm-line); }
+.egm-swatch--evidence-1 { background: var(--egm-ev-1); }
+.egm-swatch--evidence-2-4 { background: var(--egm-ev-2); }
+.egm-swatch--evidence-5\+ { background: var(--egm-ev-3); }
+.egm-swatch--partial::before { content: ""; position: absolute; inset: 2px; border: 1.5px dashed var(--egm-ink-2); }
+.egm-swatch--gap { background: repeating-linear-gradient(135deg, var(--egm-gap-bg) 0 5px, var(--egm-paper) 5px 10px); box-shadow: inset 0 0 0 1.5px var(--egm-gap); }
+.egm-swatch--not-scoreable { background: transparent; }
+.egm-swatch--not-scoreable::after { content: ""; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 9999px; background: var(--egm-line); }
+@keyframes egm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.egm-step--active .egm-step__dot { animation: egm-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .egm-step--active .egm-step__dot { animation: none; } }

@@ -6,6 +6,7 @@ import {
   isValidOutcome,
   loadTaxonomy,
   rowApplies,
+  synthesisColumns,
   TaxonomyValidationError,
 } from "./taxonomy";
 import type { TaxonomyOutcome } from "./types";
@@ -266,5 +267,28 @@ describe("membership predicates", () => {
     expect(isPrimaryEvidence(vTest, "OBS")).toBe(true);
     expect(isPrimaryEvidence(vTest, "REVIEW")).toBe(false);
     expect(isPrimaryEvidence(vTest, "CLM")).toBe(false);
+  });
+});
+
+describe("validation: synthesis flag", () => {
+  it("rejects synthesis: true on a primary-evidence column", () => {
+    const issues = issuesOf(
+      brokenV1((doc) => {
+        doc.designs[0]!["synthesis"] = true; // RCT is primary evidence
+      }),
+    );
+    expect(issues.join("\n")).toContain("designs[0] (RCT): synthesis requires a column outside gap_rules.primary_evidence_columns");
+  });
+});
+
+describe("synthesisColumns", () => {
+  it("returns the designs flagged synthesis in v1 (SLR only — ECON is a model, not a synthesis)", () => {
+    const v1 = taxonomyV1();
+    expect(synthesisColumns(v1)).toEqual(["SLR"]);
+  });
+  it("survives through loadTaxonomy (flag is not dropped by toDesign)", () => {
+    const v1 = taxonomyV1();
+    expect(v1.designs.find((d) => d.code === "SLR")?.synthesis).toBe(true);
+    expect(v1.designs.find((d) => d.code === "ECON")?.synthesis).toBeUndefined();
   });
 });

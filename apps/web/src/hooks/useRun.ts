@@ -85,6 +85,8 @@ export function useRun(): UseRunResult {
   const [, forceTick] = useState(0);
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const startedAtRef = useRef<number | null>(null);
+  /** Bumped by every submit/open/reset; an async continuation whose token is stale is dropped. */
+  const requestRef = useRef(0);
 
   // Keeps `elapsedMs` live (once a second) while a run is in flight — SSE events alone would
   // otherwise leave the clock frozen during any gap between them (e.g. a slow retrieve query).
@@ -100,6 +102,7 @@ export function useRun(): UseRunResult {
   }, []);
 
   const reset = useCallback(() => {
+    requestRef.current += 1;
     stopStream();
     setState("idle");
     setRun(null);
@@ -109,15 +112,17 @@ export function useRun(): UseRunResult {
     startedAtRef.current = null;
   }, [stopStream]);
 
-  const loadFinal = useCallback(async (runId: string) => {
+  const loadFinal = useCallback(async (runId: string, token: number) => {
     try {
       const fetched = await getRun(runId);
+      if (token !== requestRef.current) return;
       setRun(fetched);
       if (fetched.status === "done" || fetched.status === "partial" || fetched.status === "failed") {
         setState(fetched.status);
       }
       if (fetched.error) setError(fetched.error);
     } catch (err) {
+      if (token !== requestRef.current) return;
       setError(toErrorBody(err));
       setState("failed");
     }
@@ -127,8 +132,11 @@ export function useRun(): UseRunResult {
    * closing out to the finished MapRun once a terminal event arrives. Shared by `submit` (a
    * brand-new run) and `open` (resubscribing to one already in flight). */
   const track = useCallback(
-    (runId: string) => {
+    (runId: string, token: number) => {
+      // Never leak a previous subscription: close it before opening the next.
+      stopStream();
       const unsubscribe = subscribeRunEvents(runId, (event) => {
+        if (token !== requestRef.current) return;
         setEvents((prev) => {
           const next = [...prev, event];
           setProgress(deriveProgress(next));
@@ -136,7 +144,7 @@ export function useRun(): UseRunResult {
         });
         if (isTerminalEvent(event)) {
           stopStream();
-          void loadFinal(runId);
+          void loadFinal(runId, token);
         }
       });
       unsubscribeRef.current = unsubscribe;
@@ -146,6 +154,7 @@ export function useRun(): UseRunResult {
 
   const submit = useCallback(
     async (input: MapRunInput, provider?: string) => {
+      const token = ++requestRef.current;
       stopStream();
       setState("submitting");
       setError(null);
@@ -159,19 +168,22 @@ export function useRun(): UseRunResult {
         const res = await submitRun(input, provider);
         runId = res.run_id;
       } catch (err) {
+        if (token !== requestRef.current) return;
         setError(toErrorBody(err));
         setState("failed");
         return;
       }
 
+      if (token !== requestRef.current) return;
       setState("running");
-      track(runId);
+      track(runId, token);
     },
     [stopStream, track],
   );
 
   const open = useCallback(
     async (runId: string) => {
+      const token = ++requestRef.current;
       stopStream();
       setState("submitting");
       setError(null);
@@ -184,11 +196,13 @@ export function useRun(): UseRunResult {
       try {
         fetched = await getRun(runId);
       } catch (err) {
+        if (token !== requestRef.current) return;
         setError(toErrorBody(err));
         setState("failed");
         return;
       }
 
+      if (token !== requestRef.current) return;
       setRun(fetched);
 
       if (!IN_PROGRESS_STATUSES.has(fetched.status)) {
@@ -206,7 +220,7 @@ export function useRun(): UseRunResult {
       const parsedStart = Date.parse(fetched.created_at);
       startedAtRef.current = Number.isFinite(parsedStart) ? parsedStart : Date.now();
       setState("running");
-      track(runId);
+      track(runId, token);
     },
     [stopStream, track],
   );

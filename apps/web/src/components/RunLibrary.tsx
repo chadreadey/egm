@@ -13,6 +13,8 @@ export interface RunSummary {
 export interface RunLibraryProps {
   runs: Array<RunSummary | MapRun>;
   onOpen: (runId: string) => void;
+  /** The run currently loaded; its row is marked. */
+  currentRunId?: string;
 }
 
 function subjectsOf(r: RunSummary | MapRun): string[] {
@@ -28,21 +30,30 @@ function statusLabel(status: RunStatus): string {
 }
 
 /** Tiny list of previous runs (`GET /api/runs`) so one can be reopened without re-running. */
-export function RunLibrary({ runs, onOpen }: RunLibraryProps) {
+export function RunLibrary({ runs, onOpen, currentRunId }: RunLibraryProps) {
   if (runs.length === 0) return null;
 
   return (
-    <section aria-label="Run library" className="font-sans text-xs text-ink/70">
-      <h2 className="font-mono uppercase tracking-wide text-ink/50 mb-1">Previous runs</h2>
-      <ul className="space-y-1">
+    <section aria-label="Run library" className="font-sans text-xs text-ink-2">
+      <h2 className="text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">Runs</h2>
+      <ul>
         {runs.map((r) => (
           <li key={r.id}>
             <button
               type="button"
               onClick={() => onOpen(r.id)}
-              className="underline hover:text-ink"
+              aria-current={r.id === currentRunId ? "true" : undefined}
+              className={`block w-full border-l-2 px-2 py-1.5 text-left hover:bg-sel ${
+                r.id === currentRunId ? "border-ink bg-sel font-semibold" : "border-transparent"
+              }`}
             >
-              {subjectsOf(r).join(", ")} — {statusLabel(r.status)} ({new Date(r.created_at).toLocaleString()})
+              <span className="block text-ink">
+                {subjectsOf(r).join(", ")} — {statusLabel(r.status)}
+              </span>
+              <span className="block font-mono text-[10px] font-normal text-muted">
+                {new Date(r.created_at).toLocaleString()}
+                {"studies" in r ? ` · ${r.studies.length} ${r.studies.length === 1 ? "study" : "studies"}` : ""}
+              </span>
             </button>
           </li>
         ))}

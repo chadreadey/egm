@@ -1,0 +1,25 @@
+/** Journal design tokens — docs/01-architecture/frontend.md. The only place colors are defined. */
+:root {
+  --egm-paper: #ffffff;
+  --egm-line: #d9d9d6;
+  --egm-ink: #111111;
+  --egm-ink-2: #3a3a3a;
+  --egm-muted: #86868a;
+  --egm-sel: #f1f1ef;
+  --egm-ev-1: #eef3ee;
+  --egm-ev-2: #c5d9c8;
+  --egm-ev-3: #5f8f69;
+  --egm-ev-fg: #2b4a32;
+  --egm-gap: #b45309;
+  --egm-gap-bg: #fbe7cf;
+  --egm-ai: #fffbeb;
+  --egm-ai-line: #f1d9a6;
+  --egm-ai-ink: #92400e;
+  --egm-cell-empty: #fafaf8;
+  --egm-focus: #2563eb;
+  --egm-error: #dc2626;
+  --egm-error-bg: #fef2f2;
+  --egm-error-ink: #991b1b;
+}
+html { font-variant-numeric: tabular-nums; }
+body { background: var(--egm-paper); color: var(--egm-ink); font-size: 13px; }

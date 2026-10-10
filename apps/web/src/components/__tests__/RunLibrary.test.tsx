@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { RunLibrary, type RunSummary } from "../RunLibrary";
+import { includedStudy, makeRun, needsReviewStudy } from "../../__tests__/testRun";
 
 function summary(overrides: Partial<RunSummary> = {}): RunSummary {
   return {
@@ -33,5 +34,16 @@ describe("RunLibrary", () => {
   it("shows the raw status for a terminal run", () => {
     render(<RunLibrary runs={[summary({ status: "done" })]} onOpen={vi.fn()} />);
     expect(screen.getByRole("button", { name: /done/i })).toBeInTheDocument();
+  });
+
+  it("pluralises the study count", () => {
+    render(
+      <RunLibrary
+        runs={[makeRun({ id: "one", studies: [includedStudy] }), makeRun({ id: "two", studies: [includedStudy, needsReviewStudy] })]}
+        onOpen={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/· 1 study$/)).toBeInTheDocument();
+    expect(screen.getByText(/· 2 studies$/)).toBeInTheDocument();
   });
 });

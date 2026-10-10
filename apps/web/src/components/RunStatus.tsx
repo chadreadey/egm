@@ -40,6 +40,8 @@ export interface RunStatusProps {
   quarantinedCount?: number;
   /** Where the needs-review tray lives on the page (an in-page anchor). */
   needsReviewHref?: string;
+  /** When given, the link switches to the needs-review tab instead of jumping to an anchor. */
+  onShowNeedsReview?: () => void;
 }
 
 /**
@@ -47,10 +49,10 @@ export interface RunStatusProps {
  * words and the recovery action; a partial run reports how many LLM batches were
  * quarantined and links to where to review them — it is never silently treated as "done".
  */
-export function RunStatus({ status, error, quarantinedCount, needsReviewHref = "#needs-review-tray" }: RunStatusProps) {
+export function RunStatus({ status, error, quarantinedCount, needsReviewHref = "#needs-review-tray", onShowNeedsReview }: RunStatusProps) {
   if (status === "failed") {
     return (
-      <div role="alert" className="font-sans text-sm border border-red-600/40 bg-red-50 text-red-800 rounded px-3 py-2">
+      <div role="alert" className="font-sans text-sm border border-error bg-error-bg text-error-ink rounded-sm px-3 py-2">
         {error ? errorCopy(error) : "The run failed for an unknown reason."}
       </div>
     );
@@ -58,12 +60,22 @@ export function RunStatus({ status, error, quarantinedCount, needsReviewHref = "
 
   const count = quarantinedCount ?? 0;
   return (
-    <div role="status" className="font-sans text-sm border border-amber/40 bg-amber-bg text-amber rounded px-3 py-2">
+    <div role="status" className="font-sans text-sm border border-gap bg-gap-bg text-gap rounded-sm px-3 py-2">
       <p>
         Results are partial — {count} batch{count === 1 ? "" : "es"} of model output failed validation twice and{" "}
         {count === 1 ? "was" : "were"} quarantined for review.
       </p>
-      <a href={needsReviewHref} className="underline font-mono text-xs">
+      <a
+        href={needsReviewHref}
+        onClick={
+          onShowNeedsReview
+            ? (e) => {
+                e.preventDefault();
+                onShowNeedsReview();
+              }
+            : undefined
+        }
+        className="underline font-mono text-xs">
         View needs-review items
       </a>
     </div>

@@ -174,6 +174,9 @@ export interface TaxonomyDesign {
   primary_evidence: boolean;
   suppresses_gap?: boolean;
   payer_relevant?: boolean;
+  /** Column holds evidence syntheses (systematic reviews / meta-analyses). Drives the UI's
+   * "synthesis gap" badge (EGM-33). Never true on a primary-evidence column. */
+  synthesis?: boolean;
 }
 
 export interface Taxonomy {
