@@ -17,7 +17,7 @@
 // narratives read exactly as they would from a complete run, which is the failure: run-level
 // status does not travel with the sentence a researcher reads aloud.
 
-import type { GapNarrative, Matrix, MatrixCell, Study, Taxonomy } from "@egm/shared";
+import type { GapNarrative, Matrix, MatrixCell, RetrievalShortfall, Study, Taxonomy } from "@egm/shared";
 import {
   callStructured,
   maxTokensFor,
@@ -46,6 +46,13 @@ export interface EvidenceBase {
   /** Candidates with NO screen decision at all, because their screening batch quarantined.
    * Nobody, model or human, has read these: they are the records an absence claim cannot see. */
   unscreened_count: number;
+  /** What retrieval left behind before screening began (ADR-026). Absent → unknown, which can
+   * never render COMPLETE. Qualifies absence language; never suppresses narratives — the cap is a
+   * deliberate, logged input, not a failure. */
+  retrieval?: RetrievalShortfall;
+  /** The run's drug-role scope (ADR-027) and how many screened records S-08 excluded for it. A
+   * scoped map can never speak for the drug as a whole, so it never renders COMPLETE. */
+  scope?: { drug_roles: readonly string[]; excluded_count: number };
 }
 
 /** Why synthesis returned no narratives without making a call. Two different facts, deliberately
@@ -180,10 +187,39 @@ function renderCandidate(c: GapCandidate, taxonomy: Taxonomy, index: number): st
   return `${label}\n   ${detail}`;
 }
 
+function retrievalShort(r: RetrievalShortfall | undefined): boolean {
+  return r !== undefined && (r.capped_queries > 0 || r.unread_count > 0);
+}
+
+function renderRetrieval(r: RetrievalShortfall): string {
+  const parts: string[] = [];
+  if (r.capped_queries > 0) {
+    parts.push(
+      `${r.capped_queries} quer${r.capped_queries === 1 ? "y" : "ies"} matched more records than the retrieval cap, ` +
+        `leaving up to ${r.beyond_cap_count} matched records never retrieved`,
+    );
+  }
+  if (r.unread_count > 0) {
+    parts.push(`${r.unread_count} matched record${r.unread_count === 1 ? "" : "s"} could not be read from the source`);
+  }
+  return `Retrieval stopped short: ${parts.join("; ")}. Nobody has read those records either.`;
+}
+
+function renderScope(scope: NonNullable<EvidenceBase["scope"]>): string {
+  const n = scope.excluded_count;
+  return [
+    `SCOPE — this map covers only records where the drug's role is ${scope.drug_roles.join(", ")}; ` +
+      `${n} screened record${n === 1 ? " was" : "s were"} excluded for another drug role.`,
+    "Every sentence about absence must name this scope (for example \"among the screened records where the drug is",
+    "the comparator\") and must never be stated as a fact about the drug as a whole.",
+  ].join("\n");
+}
+
 /** Renders the evidence-base shortfall for `{{evidence_base}}`. The verdict word (COMPLETE /
  * INCOMPLETE / UNREPORTED) is what the prompt branches on, so it leads the line and is never
- * left for the model to infer from the numbers. Percentages are rounded for reading, but the
- * verdict is decided from the exact share, never from the rounded text. */
+ * left for the model to infer from the numbers. It covers retrieval as well as screening: a
+ * record the cap never fetched is as unread as one whose screening batch failed. Percentages are
+ * rounded for reading, but the verdict is decided from exact counts, never from the rounded text. */
 function renderEvidenceBase(base: EvidenceBase | undefined): string {
   if (base === undefined) {
     return [
@@ -198,15 +234,42 @@ function renderEvidenceBase(base: EvidenceBase | undefined): string {
     `${base.included_count} screened in and counted toward the map, ` +
     `${base.parked_count} parked for human review, ` +
     `${base.unscreened_count} never screened at all.`;
-  if (base.unscreened_count === 0) {
-    return `COMPLETE — every retrieved record was screened. ${counts}`;
+  const retrievalLine = base.retrieval !== undefined && retrievalShort(base.retrieval) ? [renderRetrieval(base.retrieval)] : [];
+  const scopeLine = base.scope !== undefined ? [renderScope(base.scope)] : [];
+  if (base.unscreened_count > 0) {
+    return [
+      `INCOMPLETE — ${base.unscreened_count} of ${base.candidates_count} candidate records (${pct}%) were never`,
+      "screened, because their screening batch failed. Nobody has read them, so nothing in this map",
+      "can speak for them.",
+      counts,
+      ...retrievalLine,
+      ...scopeLine,
+    ].join("\n");
   }
-  return [
-    `INCOMPLETE — ${base.unscreened_count} of ${base.candidates_count} candidate records (${pct}%) were never`,
-    "screened, because their screening batch failed. Nobody has read them, so nothing in this map",
-    "can speak for them.",
-    counts,
-  ].join("\n");
+  if (retrievalLine.length > 0) {
+    return [
+      "INCOMPLETE — every retrieved record was screened, but not every matched record was retrieved.",
+      ...retrievalLine,
+      counts,
+      ...scopeLine,
+    ].join("\n");
+  }
+  if (base.retrieval === undefined) {
+    return [
+      "UNREPORTED — every retrieved record was screened, but retrieval coverage was not reported,",
+      "so how much the sources matched beyond what was retrieved is unknown. Treat it as incomplete.",
+      counts,
+      ...scopeLine,
+    ].join("\n");
+  }
+  if (scopeLine.length > 0) {
+    return [
+      "INCOMPLETE — every matched record was retrieved and screened, but this map is restricted by drug role.",
+      ...scopeLine,
+      counts,
+    ].join("\n");
+  }
+  return `COMPLETE — every matched record was retrieved and every retrieved record was screened. ${counts}`;
 }
 
 function renderStudyTitles(studies: Study[]): string {

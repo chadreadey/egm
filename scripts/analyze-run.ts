@@ -39,14 +39,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { retrievalCoverage, buildMatrix, loadTaxonomy, type MapRun, type Study, type Taxonomy, type TaxonomySubject } from "../packages/shared/src/index.js";
+import { retrievalCoverage, buildMatrix, loadTaxonomy, subjectForRun, type MapRun, type Study, type Taxonomy } from "../packages/shared/src/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-
-/** The subject the M1 pipeline builds its matrix for (mirrors runPipeline.ts's
- * M1_TAXONOMY_SUBJECT). Kept in sync by hand — a run does not persist its subject, so a report
- * built on the wrong one would silently mis-state which rows apply. */
-const M1_SUBJECT: TaxonomySubject = { modality: "biosimilar", has_substitutable_alternative: true };
 
 /** The single-page ceiling retrieval had before EGM-37 (20 PMIDs per esearch, 20 per
  * ClinicalTrials.gov page). Runs recorded since carry `fetched_count` and `cap` per query and are
@@ -179,6 +174,8 @@ function reportHeader(run: MapRun): void {
   console.log(`subjects    ${(run.input?.subjects ?? []).join(", ")}`);
   if (run.input?.context) console.log(`context     ${run.input.context}`);
   console.log(`model       ${run.model_id}    taxonomy ${run.taxonomy_version}`);
+  console.log(`subject     ${JSON.stringify(subjectForRun(run))}  — ${run.taxonomy_subject?.basis ?? "legacy (pre-ADR-028)"}`);
+  console.log(`scope       ${run.input?.drug_roles?.join(", ") ?? "any role"}`);
   console.log(`status      ${run.status}`);
   const t = run.timings ?? {};
   const stages = ["retrieve", "screen", "classify", "matrix", "synthesize", "research_agenda"]
@@ -351,7 +348,7 @@ function reportClassification(studies: Study[], taxonomy: Taxonomy): void {
 
 function reportMatrix(run: MapRun, taxonomy: Taxonomy): void {
   heading("Matrix (recomputed here — it is a pure function of studies + taxonomy)");
-  const matrix = buildMatrix(run.studies ?? [], taxonomy, M1_SUBJECT);
+  const matrix = buildMatrix(run.studies ?? [], taxonomy, subjectForRun(run));
   const states = countBy(matrix.cells, (c) => c.state);
   console.log(`cells        ${matrix.cells.length}   ${[...states].map(([s, n]) => `${s} ${n}`).join("   ")}`);
 

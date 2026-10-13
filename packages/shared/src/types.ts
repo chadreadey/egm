@@ -31,6 +31,20 @@ export interface ScreenObservations {
   results: "reported" | "planned_only" | "unclear";
 }
 
+/** Drug roles a run can be scoped to (ADR-027). `class_only`, `absent` and `unclear` are never a
+ * scope: S-03, S-05 and S-07 decide those records whatever the scope says. */
+export type ScopedDrugRole = Exclude<ScreenObservations["drug_role"], "class_only" | "absent" | "unclear">;
+
+/** The taxonomy-applicability subject a run was built with (ADR-028), plus the evidence for it.
+ * Structurally a `TaxonomySubject` with a `basis`; an absent field means "unknown", which
+ * `rowApplies` reads as "does not apply" — never a guess. */
+export interface RunSubject {
+  modality?: string;
+  has_substitutable_alternative?: boolean;
+  /** Why this subject was chosen, in words a reviewer can check. Shown in the UI. */
+  basis: string;
+}
+
 export interface ScreenDecision {
   include: boolean;
   /** <= 120 chars; shown verbatim in the provenance panel. Computed from the sheet row that
@@ -120,6 +134,10 @@ export interface MapRunInput {
   context?: string;
   /** Free text; default assumes free public data only (ADR-015). */
   analyst_note?: string;
+  /** Restrict the map to records where the drug plays one of these roles (ADR-027). Absent or
+   * empty means every role. Enforced by screening-sheet row S-08 after the model call, so a
+   * scope change never invalidates cached observations. */
+  drug_roles?: ScopedDrugRole[];
 }
 
 /** Reliability rule 6: errors name their class. Guessed causes in copy are banned (FM-7). */
@@ -143,6 +161,9 @@ export interface MapRun {
    * model the run was launched with; this says what really ran, per stage. Absent on a run where
    * every stage used the same model. */
   model_ids?: Record<string, string>;
+  /** The subject this run's rows were judged against (ADR-028). Absent on runs recorded before
+   * it existed; those were all built with the fixed biosimilar subject — see `subjectForRun`. */
+  taxonomy_subject?: RunSubject;
   queries: ExecutedQuery[];
   candidates_count: number;
   included_count: number;
@@ -170,6 +191,9 @@ export interface TaxonomyOutcome {
   definition: string;
   examples?: string[];
   boundary?: string;
+  /** PubMed clause for this row's retrieval query (ADR-029), e.g. `"Quality of Life"[MeSH] OR
+   * "patient-reported"[tiab]`. Absent → the label is searched as a quoted phrase. Domain-owned. */
+  search_terms?: string;
   applies_to: AppliesTo;
   mutually_exclusive_with?: OutcomeCode;
 }

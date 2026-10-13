@@ -58,4 +58,43 @@ describe("applyScreenSheet", () => {
     }
     expect(new Set(SCREEN_SHEET.map((r) => r.id)).size).toBe(SCREEN_SHEET.length);
   });
+  describe("drug-role scope (S-08)", () => {
+    const comparatorScope = { drug_roles: ["comparator", "one_arm_of_many"] } as const;
+
+    it("excludes a record whose drug role is outside the scope, naming the role and the scope", () => {
+      const verdict = applyScreenSheet({ ...base, drug_role: "intervention" }, comparatorScope);
+      expect(verdict).toEqual({
+        outcome: "exclude",
+        rule: "S-08",
+        reason: "S-08: drug role intervention outside run scope (comparator, one_arm_of_many)",
+      });
+    });
+
+    it("includes a record whose drug role is in scope", () => {
+      expect(applyScreenSheet({ ...base, drug_role: "comparator" }, comparatorScope).rule).toBe("S-99");
+    });
+
+    it("parks an unclear drug role for review instead of excluding it on scope", () => {
+      const verdict = applyScreenSheet({ ...base, drug_role: "unclear" }, comparatorScope);
+      expect(verdict.outcome).toBe("review");
+      expect(verdict.rule).toBe("S-07");
+    });
+
+    it("lets the earlier rows keep their own reasons on a scoped run", () => {
+      expect(applyScreenSheet({ ...base, human_subjects: "no", drug_role: "intervention" }, comparatorScope).rule).toBe("S-02");
+    });
+
+    it("treats an empty scope as no scope", () => {
+      expect(applyScreenSheet({ ...base, drug_role: "intervention" }, { drug_roles: [] }).rule).toBe("S-99");
+    });
+
+    it("keeps the longest possible S-08 reason within the 120-char provenance limit", () => {
+      const verdict = applyScreenSheet(
+        { ...base, drug_role: "one_arm_of_many" },
+        { drug_roles: ["intervention", "comparator", "switched_from", "switched_to"] },
+      );
+      expect(verdict.rule).toBe("S-08");
+      expect(verdict.reason.length).toBeLessThanOrEqual(120);
+    });
+  });
 });

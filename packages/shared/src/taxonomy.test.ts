@@ -292,3 +292,21 @@ describe("synthesisColumns", () => {
     expect(v1.designs.find((d) => d.code === "ECON")?.synthesis).toBeUndefined();
   });
 });
+
+describe("outcome search_terms (ADR-029)", () => {
+  it("loads an outcome's search_terms verbatim and leaves it absent when not authored", () => {
+    const t = loadTaxonomy(
+      brokenV1((doc) => {
+        doc.outcomes[0]!.search_terms = '"Treatment Outcome"[MeSH] OR efficacy[tiab]';
+        delete doc.outcomes[1]!.search_terms;
+      }),
+    );
+    expect(t.outcomes[0]!.search_terms).toBe('"Treatment Outcome"[MeSH] OR efficacy[tiab]');
+    expect("search_terms" in t.outcomes[1]!).toBe(false);
+  });
+
+  it("rejects an empty search_terms string, naming the row", () => {
+    const issues = issuesOf(brokenV1((doc) => { doc.outcomes[0]!.search_terms = "  "; }));
+    expect(issues.join("\n")).toMatch(/\(EFF\)\.search_terms/);
+  });
+});

@@ -1,6 +1,6 @@
 // HTTP API (EGM-3, EGM-12). Routes per docs/03-engineering/api-contracts.md, adjusted for
 // ADR-013/ADR-016 (a run covers all indications; input is subjects[] + optional context /
-// analyst_note — the doc's older `{drug, indication, context}` body predates those ADRs; POST
+// analyst_note / drug_roles (ADR-027) — the doc's older `{drug, indication, context}` body predates those ADRs; POST
 // /api/runs accepts `drug` as sugar for `subjects:[drug]` for backward-compatible callers).
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import type { MapRunInput } from "@egm/shared";
+import { SCOPED_DRUG_ROLES, type MapRunInput } from "@egm/shared";
 import { runPipeline, type PipelineEvent, type RunPipelineDeps } from "@egm/pipeline";
 import { createStore, type Store } from "./db.js";
 import { createQueue, type RunPipelineFn } from "./queue.js";
@@ -94,6 +94,7 @@ const bodySchema = z
       })
       .optional(),
     analyst_note: z.string().optional(),
+    drug_roles: z.array(z.enum(SCOPED_DRUG_ROLES)).min(1).optional(),
     provider: z.string().trim().min(1).optional(),
   })
   .refine((b) => (b.subjects && b.subjects.length > 0) || b.drug !== undefined, {
@@ -112,6 +113,7 @@ function toMapRunInput(body: z.infer<typeof bodySchema>): MapRunInput {
   const input: MapRunInput = { subjects };
   if (body.context !== undefined) input.context = body.context;
   if (body.analyst_note !== undefined) input.analyst_note = body.analyst_note;
+  if (body.drug_roles !== undefined) input.drug_roles = [...new Set(body.drug_roles)];
   return input;
 }
 

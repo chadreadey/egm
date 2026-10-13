@@ -7,14 +7,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadTaxonomy, buildMatrix, type MapRunInput, type Taxonomy } from "@egm/shared";
+import { loadTaxonomy, buildMatrix, subjectForRun, type MapRunInput, type Taxonomy } from "@egm/shared";
 import {
   createCache,
   createHttp,
   createModelClient,
   loadBiosimilarFixture,
   runPipeline,
-  M1_TAXONOMY_SUBJECT,
 } from "@egm/pipeline";
 import { createStore } from "../db.js";
 import { createFakeAnthropicClient, screenObservation } from "./testHelpers.js";
@@ -127,7 +126,7 @@ describe("provenance contract", () => {
 
     expect(run.status).toBe("done");
 
-    const matrixDuringRun = buildMatrix(run.studies, taxonomy, M1_TAXONOMY_SUBJECT);
+    const matrixDuringRun = buildMatrix(run.studies, taxonomy, subjectForRun(run));
 
     // --- Persist, then reload from a FRESH store handle over the SAME file (no deps carried
     // over — this is the "stored run must be re-renderable with zero external calls" test). ---
@@ -146,7 +145,7 @@ describe("provenance contract", () => {
     // The matrix is a pure function of (studies, taxonomy, subject) — no network, no LLM, no
     // clock. Rebuilding it from the reloaded record must be byte-for-byte identical to the
     // matrix built during the live run.
-    const matrixFromStorage = buildMatrix(reloaded.studies, taxonomy, M1_TAXONOMY_SUBJECT);
+    const matrixFromStorage = buildMatrix(reloaded.studies, taxonomy, subjectForRun(reloaded));
     expect(matrixFromStorage).toEqual(matrixDuringRun);
 
     // Every executed query string is present verbatim.

@@ -351,3 +351,44 @@ the retrieve/screen boundary this ADR leaves intact. Pre-EGM-37 runs render Fetc
 pre-EGM-37 cache entries refetch once. Verified 2026-09-29 against ground truth taken directly
 from both sources for natalizumab and tocilizumab (exact id sets); the first pass found NCBI
 Bookshelf records (`<PubmedBookArticle>` — HTA reports) dropped at parse, now read.
+
+## ADR-027 · A run can be scoped to drug roles; the scope is a sheet row, not a prompt
+**Context:** The tamoxifen run of 2026-10-11 asked for "studies where tamoxifen is the primary
+comparator not the intervention". `context` was stored and never read; the screener had already
+tagged 100 included records `drug_role: comparator` and nothing used it. **Decision:** an optional
+structured `drug_roles` input, enforced by screening-sheet row S-08 after every other row, on the
+persisted observations. Free-text `context` stays a recorded note and the UI says it does not
+filter. Presets keep every role a study of that kind can carry (FM-3): Comparator = comparator +
+one_arm_of_many; Studied drug = everything except comparator; Comparator arm only = comparator
+(strict, offered after the 2026-10-13 tamoxifen run, where 419 of the comparator-scoped records
+were one_arm_of_many and only 194 comparator). A scoped run's evidence base names
+the scope, never renders COMPLETE, and tells synthesis that absence must be stated for that role
+only. **Consequences:** no extra
+model call and no cache invalidation; a scope change re-derives verdicts from stored
+observations. Parsing free text into a scope is deliberately not done: a model-read scope is not
+reproducible from the logged input.
+
+## ADR-028 · The taxonomy subject is resolved per run and recorded on the run
+**Context:** M1 hardcoded `{ modality: "biosimilar", has_substitutable_alternative: true }`, so a
+small molecule rendered Immunogenicity and Switch-back rows; two of the tamoxifen run's three gap
+narratives were about them. ADR-012 named per-run drug class as the missing step. **Decision:**
+`resolveSubject` uses only names we already hold. Biologic signal: an FDA-suffixed name or a USAN
+`-mab`/`-cept` stem (a suffix alone is not a biosimilar: originators carry one since 2017, e.g.
+risankizumab-rzaa). Biologic signal + at least two distinct brands → biosimilar (substitutable);
+biologic signal alone → biologic; no signal → unknown, which suppresses every modality- or
+substitution-conditioned row. Brands never count without a biologic signal. The subject and its `basis` are stored as `MapRun.taxonomy_subject`;
+`subjectForRun` rebuilds older runs with the legacy biosimilar subject. The UI names omitted rows.
+**Consequences:** M1 biologics are unchanged. Small molecules lose Switch-back until a
+small-molecule profile is authored (ADR-012), which is a domain task, not engineering.
+`packages/eval` still scores with its own fixed subject; moving it lands with an eval re-baseline.
+
+## ADR-029 · Outcome rows carry authored PubMed vocabulary; only applicable rows are searched
+**Context:** Queries ANDed the drug with row labels as exact phrases ("Clinical effectiveness"
+matched 29 tamoxifen records; switch-back/safety 3), so empty cells partly reflected the query.
+**Decision:** an optional, domain-owned `search_terms` PubMed clause per taxonomy row (MeSH +
+title/abstract), falling back to the label phrase; rows suppressed for the subject are not
+searched. v1 terms are builder-drafted and provisional; each was checked against PubMed's
+`querytranslation` on 2026-10-13 (one HCRU MeSH form PubMed silently dropped was replaced).
+**Consequences:** most PubMed queries now reach the 300 cap, roughly doubling candidates and
+screening cost per run (tamoxifen: up to ~1,200 before dedup vs 563). Tuning the cap and group
+size is EGM-39's sweep against the gold set.

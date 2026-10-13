@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { buildMatrix } from "@egm/shared";
+import { buildMatrix, subjectForRun } from "@egm/shared";
 import type { MapRun, MapRunInput, Matrix } from "@egm/shared";
 import { Matrix as MatrixGrid } from "../Matrix";
 import { Legend } from "../Legend";
@@ -15,7 +15,6 @@ import { useSelection } from "../../hooks/useSelection";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { deriveTrackerSteps } from "../../lib/deriveTrackerSteps";
 import { deriveExclusions } from "../../lib/deriveExclusions";
-import { M1_TAXONOMY_SUBJECT } from "../../lib/taxonomySubject";
 import { listRuns } from "../../api/client";
 import {
   demoExclusions,
@@ -31,6 +30,7 @@ import { Rail } from "./Rail";
 import { RunHeader } from "./RunHeader";
 import { CenterTabs } from "./CenterTabs";
 import { DetailSheet } from "./DetailSheet";
+import { ProfileNotice } from "./ProfileNotice";
 
 const EMPTY_MATRIX: Matrix = { taxonomy_version: "", outcomes: [], designs: [], cells: [], payer_gap_rows: [] };
 
@@ -97,7 +97,7 @@ export function AppShell() {
   const hasLiveRun = state !== "idle";
   const isRunning = state === "submitting" || state === "running";
 
-  const liveMatrix = run ? buildMatrix(run.studies, demoTaxonomy, M1_TAXONOMY_SUBJECT) : null;
+  const liveMatrix = run ? buildMatrix(run.studies, demoTaxonomy, subjectForRun(run)) : null;
   // A live run that has not produced a MapRun yet (submitting, failed submit, unknown ?run=)
   // must never fall back to the fabricated demo matrix.
   const awaitingRun = hasLiveRun && !run;
@@ -269,6 +269,7 @@ export function AppShell() {
                 agenda: <ResearchAgendaPanel items={run?.research_agenda ?? []} studies={studies} />,
               }}
             />
+            {run && <ProfileNotice taxonomy={demoTaxonomy} subject={run.taxonomy_subject} drug={run.input.subjects[0] ?? ""} />}
             <footer className="mt-auto border-t border-line px-7 py-4 font-sans text-xs text-muted">
               This tool surfaces evidence gaps to prioritize future research; it does not replace
               clinical or regulatory judgment, and coverage is limited to what free public sources

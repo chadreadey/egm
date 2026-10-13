@@ -15,7 +15,7 @@ function jsonResponse(status: number, body: unknown): Response {
 /** Submits the InputRail form with a drug name, awaiting the run_id POST to resolve. */
 async function submitDrug(user: ReturnType<typeof userEvent.setup>, drug = "drugX") {
   await user.click(screen.getByRole("button", { name: /new run/i }));
-  const input = screen.getByLabelText(/drug/i);
+  const input = screen.getByLabelText(/^drug$/i);
   await user.type(input, drug);
   await user.click(screen.getByRole("button", { name: /run map/i }));
 }

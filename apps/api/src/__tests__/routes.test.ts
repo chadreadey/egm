@@ -80,6 +80,29 @@ describe("routes", () => {
     expect(res.statusCode).toBe(202);
   });
 
+  it("passes drug_roles through to the pipeline input", async () => {
+    const store = createStore(join(dir, "egm.db"));
+    const runPipelineFn = vi.fn(async (input) => fakeDoneRun("ignored", input.subjects));
+    app = buildApp({ store, runPipelineFn, hasAnthropicKey: () => true, idGen: () => "run_roles" });
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/runs",
+      payload: { drug: "tamoxifen", drug_roles: ["comparator", "one_arm_of_many"] },
+    });
+    expect(res.statusCode).toBe(202);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(runPipelineFn.mock.calls[0]![0]).toMatchObject({ subjects: ["tamoxifen"], drug_roles: ["comparator", "one_arm_of_many"] });
+  });
+
+  it("400s on a drug role the screening sheet already decides on its own", async () => {
+    const store = createStore(join(dir, "egm.db"));
+    app = buildApp({ store, hasAnthropicKey: () => true });
+
+    const res = await app.inject({ method: "POST", url: "/api/runs", payload: { drug: "tamoxifen", drug_roles: ["absent"] } });
+    expect(res.statusCode).toBe(400);
+  });
+
   it("400s on context > 200 chars with a message telling the user not to enter patient information", async () => {
     const store = createStore(join(dir, "egm.db"));
     app = buildApp({ store, hasAnthropicKey: () => true });

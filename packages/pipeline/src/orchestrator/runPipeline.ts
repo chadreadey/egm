@@ -5,10 +5,11 @@
 // M1 scope decisions (see the ticket for the full rationale):
 //   - A run covers ALL indications of the drug (ADR-013) — retrieval never filters by
 //     indication, and the classify subject carries no indication facet.
-//   - The taxonomy-applicability subject is hardcoded to
-//     `{ modality: "biosimilar", has_substitutable_alternative: true }` for every run. Real
-//     modality lookup (e.g. from RxNorm/DailyMed) is a later ticket; M1 only ever maps
-//     biosimilar-eligible molecules, so this is a documented placeholder, not a guess.
+//   - The taxonomy-applicability subject is resolved per run from the drug's names
+//     (synonyms/modality.ts, ADR-028) and recorded on the run as `taxonomy_subject`, so every
+//     renderer rebuilds the matrix with the subject it was built with (`subjectForRun`). M1 runs
+//     one subject; with several, the first decides and its `basis` says so.
+//   - A run may be scoped to drug roles (ADR-027); screening-sheet row S-08 enforces it.
 //   - Query generation is deterministic (no LLM query generation in M1): one boolean OR clause
 //     of drug synonyms, ANDed against fixed-size groups of taxonomy outcome labels.
 
@@ -20,12 +21,14 @@ import type {
   MapRunInput,
   Matrix,
   RunStatus,
+  RunSubject,
   Study,
   Taxonomy,
+  TaxonomyOutcome,
 } from "@egm/shared";
-import { buildMatrix, type TaxonomySubject } from "@egm/shared";
+import { applicableOutcomes, buildMatrix, summarizeRetrieval, toTaxonomySubject, type TaxonomySubject } from "@egm/shared";
 import { isRetrievalError, retrieve, type CtgovConfig, type HttpClient, type PubmedConfig, type RateLimiter, type RetrievalCache, type RetrievalQuery } from "../retrieval/index.js";
-import { expandDrug, toPubMedClause, type BiosimilarFixture, type RxNormOptions } from "../synonyms/index.js";
+import { expandDrug, resolveSubject, toPubMedClause, type BiosimilarFixture, type RxNormOptions } from "../synonyms/index.js";
 import type { ModelClient, ResultCache, ThroughputHints } from "../llm/index.js";
 import { classifyStudies, mineResearchAgenda, screenStudies, synthesize } from "../stages/index.js";
 import type { QuarantinedBatch } from "../stages/types.js";
@@ -51,12 +54,6 @@ export interface PipelineEvent {
 }
 
 export type OnPipelineEvent = (event: PipelineEvent) => void;
-
-/** M1's fixed taxonomy-applicability subject — see module comment. */
-export const M1_TAXONOMY_SUBJECT: TaxonomySubject = {
-  modality: "biosimilar",
-  has_substitutable_alternative: true,
-};
 
 /** The stages that call a model. Retrieval and the matrix are deterministic — no model, nothing
  * to route. */
@@ -131,16 +128,20 @@ function dedupeCaseInsensitive(values: Iterable<string>): string[] {
   return [...seen.values()];
 }
 
-/** Builds this subject's deterministic PubMed queries (base clause AND outcome-label group)
- * plus one ClinicalTrials.gov query (base clause alone). */
-function buildQueriesForSubject(clause: string, taxonomy: Taxonomy): RetrievalQuery[] {
-  const groups = chunkArray(
-    taxonomy.outcomes.map((o) => o.label),
-    OUTCOME_GROUP_SIZE,
-  );
-  const pubmed: RetrievalQuery[] = groups.map((labels) => ({
+/** A row's PubMed clause (ADR-029): its authored `search_terms`, or — for a row nobody has
+ * authored terms for yet — its label as a quoted phrase, which is what every row used before. */
+export function outcomeSearchClause(outcome: TaxonomyOutcome): string {
+  return outcome.search_terms !== undefined ? `(${outcome.search_terms})` : `"${outcome.label}"`;
+}
+
+/** Builds this subject's deterministic PubMed queries (base clause AND outcome-clause group)
+ * plus one ClinicalTrials.gov query (base clause alone). Only rows that apply to the subject are
+ * searched: a suppressed row has no cell to fill, so its records would only cost screening. */
+export function buildQueriesForSubject(clause: string, taxonomy: Taxonomy, subject: TaxonomySubject): RetrievalQuery[] {
+  const groups = chunkArray(applicableOutcomes(taxonomy, subject).map(outcomeSearchClause), OUTCOME_GROUP_SIZE);
+  const pubmed: RetrievalQuery[] = groups.map((clauses) => ({
     source: "pubmed" as const,
-    query_string: `${clause} AND (${labels.map((l) => `"${l}"`).join(" OR ")})`,
+    query_string: `${clause} AND (${clauses.join(" OR ")})`,
   }));
   const ctgov: RetrievalQuery = { source: "clinicaltrials.gov" as const, query_string: clause };
   return [...pubmed, ctgov];
@@ -225,21 +226,28 @@ export async function runPipeline(
   let candidates: Study[];
   let executed: ExecutedQuery[];
   let synonymTerms: string[];
+  let runSubject: RunSubject;
   try {
     const retrieveStart = now();
     const allQueries: RetrievalQuery[] = [];
     const allSynonymTerms: string[] = [];
 
+    const subjects: RunSubject[] = [];
     for (const subjectName of input.subjects) {
       const syn = await expandDrug(subjectName, {
         fixture: deps.fixture,
         ...(deps.rxnorm ? { rxnorm: deps.rxnorm } : {}),
       });
+      const subject = resolveSubject(syn);
+      subjects.push(subject);
       const clause = toPubMedClause(syn);
-      allQueries.push(...buildQueriesForSubject(clause, deps.taxonomy));
+      allQueries.push(...buildQueriesForSubject(clause, deps.taxonomy, toTaxonomySubject(subject)));
       allSynonymTerms.push(syn.base, ...syn.generics, ...syn.brands);
     }
     synonymTerms = dedupeCaseInsensitive(allSynonymTerms);
+    const first = subjects[0]!;
+    runSubject = subjects.length === 1 ? first : { ...first, basis: `${first.basis} (first of ${subjects.length} subjects decides)` };
+    run.taxonomy_subject = runSubject;
 
     const result = await retrieve({
       queries: allQueries,
@@ -270,6 +278,7 @@ export async function runPipeline(
     const message = err instanceof Error ? err.message : String(err);
     return fail("retrieve", errorClass, message);
   }
+  const taxonomySubject: TaxonomySubject = toTaxonomySubject(runSubject);
 
   // --- 2. Screen --------------------------------------------------------------------------
   onEvent({ step: "screen", status: "started" });
@@ -278,6 +287,7 @@ export async function runPipeline(
     studies: candidates,
     synonyms: synonymTerms,
     taxonomy: deps.taxonomy,
+    ...(input.drug_roles !== undefined && input.drug_roles.length > 0 ? { scope: { drug_roles: input.drug_roles } } : {}),
     client: modelFor("screen").client,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
     ...(modelFor("screen").throughput
@@ -331,7 +341,7 @@ export async function runPipeline(
   const classifyResult = await classifyStudies({
     studies: screenResult.studies,
     taxonomy: deps.taxonomy,
-    subject: M1_TAXONOMY_SUBJECT,
+    subject: taxonomySubject,
     client: modelFor("classify").client,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
     ...(modelFor("classify").throughput
@@ -356,13 +366,20 @@ export async function runPipeline(
   // --- 4. Matrix (pure function, no LLM/network — timed for parity with the other steps) ---
   onEvent({ step: "matrix", status: "started" });
   const matrixStart = now();
-  const matrix: Matrix = buildMatrix(run.studies, deps.taxonomy, M1_TAXONOMY_SUBJECT);
+  const matrix: Matrix = buildMatrix(run.studies, deps.taxonomy, taxonomySubject);
   timings.matrix = now() - matrixStart;
   onEvent({ step: "matrix", status: "done", counts: { cells: matrix.cells.length }, ms: timings.matrix });
 
   // --- 5. Synthesize ------------------------------------------------------------------------
   onEvent({ step: "synthesize", status: "started" });
   const synthesizeStart = now();
+  // What retrieval left behind (ADR-026): a capped query qualifies every absence claim.
+  const retrievalShortfall = summarizeRetrieval(run.queries);
+  // A role-scoped map speaks only for that role (ADR-027): the narratives must say so.
+  const scopeForSynthesis =
+    input.drug_roles !== undefined && input.drug_roles.length > 0
+      ? { drug_roles: input.drug_roles, excluded_count: run.studies.filter((s) => s.screen?.rule === "S-08").length }
+      : undefined;
   const synthesizeResult = await synthesize({
     matrix,
     studies: run.studies,
@@ -378,6 +395,8 @@ export async function runPipeline(
       included_count: includedAfterScreen,
       parked_count: parkedAtScreen,
       unscreened_count: unscreenedAtScreen,
+      ...(retrievalShortfall !== undefined ? { retrieval: retrievalShortfall } : {}),
+      ...(scopeForSynthesis !== undefined ? { scope: scopeForSynthesis } : {}),
     },
   });
   timings.synthesize = now() - synthesizeStart;

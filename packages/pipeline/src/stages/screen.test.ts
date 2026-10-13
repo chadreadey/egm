@@ -18,6 +18,35 @@ const studies20: Study[] = JSON.parse(readFileSync(path.join(fixturesDir, "scree
 const observations20 = JSON.parse(readFileSync(path.join(fixturesDir, "screen-20-observations.json"), "utf8"));
 
 describe("screenStudies", () => {
+  it("applies the run's drug-role scope to the model's observations", async () => {
+    const [a, b] = [studies20[0]!, studies20[1]!];
+    const fake = createFakeAnthropicClient([
+      {
+        text: JSON.stringify({
+          observations: [screenObservation(a.id, { drug_role: "comparator" }), screenObservation(b.id, { drug_role: "intervention" })],
+        }),
+      },
+    ]);
+    const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+    const result = await screenStudies({
+      studies: [a, b],
+      synonyms: ["ustekinumab"],
+      taxonomy: taxonomyV1,
+      client,
+      batchSize: 5,
+      concurrency: 1,
+      scope: { drug_roles: ["comparator"] },
+    });
+
+    const byId = new Map(result.studies.map((s) => [s.id, s]));
+    expect(byId.get(a.id)!.screen).toMatchObject({ include: true, rule: "S-99" });
+    expect(byId.get(b.id)!.screen).toMatchObject({ include: false, rule: "S-08" });
+    // The observation is kept, so the verdict can be re-derived under a different scope.
+    expect(byId.get(b.id)!.screen!.observations!.drug_role).toBe("intervention");
+    expect(result.sheet_version).toBe("screen-sheet.provisional.1");
+  });
+
   it("screens a 20-study batch: 15 included, 5 excluded, every reason <= 120 chars", async () => {
     const fake = createFakeAnthropicClient([{ text: JSON.stringify(observations20) }]);
     const client = createModelClient({ anthropic: fake, model: "test-model" });

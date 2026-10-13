@@ -221,17 +221,105 @@ describe("synthesize", () => {
       expect(sentUser).toMatch(/absence MUST be\s+qualified/);
     });
 
-    it("marks the prompt COMPLETE only when every retrieved candidate was screened", async () => {
+    it("marks the prompt COMPLETE only when retrieval was whole and every retrieved candidate was screened", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: { ...evidenceBase(0), retrieval: { capped_queries: 0, beyond_cap_count: 0, unread_count: 0 } },
+      });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toContain("COMPLETE — every matched record was retrieved and every retrieved record was screened");
+      expect(sentUser).not.toContain("INCOMPLETE —");
+      expect(sentUser).not.toContain("UNREPORTED —");
+    });
+
+    it("marks the prompt INCOMPLETE when retrieval was capped, even though every retrieved record was screened", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      // The tamoxifen run's shape: ClinicalTrials.gov matched 808, the cap fetched 300.
+      const result = await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: { ...evidenceBase(0), retrieval: { capped_queries: 1, beyond_cap_count: 508, unread_count: 0 } },
+      });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toContain("INCOMPLETE — every retrieved record was screened, but not every matched record was retrieved");
+      expect(sentUser).toContain("up to 508 matched records");
+      expect(sentUser).not.toMatch(/screening batch failed/);
+      // A cap qualifies absence language; it never withholds the narratives.
+      expect(result.gaps).toHaveLength(3);
+      expect(result.skip_reason).toBeUndefined();
+    });
+
+    it("marks the prompt UNREPORTED, never COMPLETE, when retrieval coverage is unknown", async () => {
       const fake = createFakeAnthropicClient([threeGaps]);
       const client = createModelClient({ anthropic: fake, model: "test-model" });
 
       await synthesize({ matrix, studies, taxonomy: taxonomyV1, client, evidenceBase: evidenceBase(0) });
 
       const sentUser = String(fake.calls[0]!.messages[0]!.content);
-      expect(sentUser).toContain("COMPLETE — every retrieved record was screened");
-      // The prompt's own instructions name INCOMPLETE as a case; the rendered verdict line is the
-      // only place it appears with a verdict dash, and it must not appear there.
-      expect(sentUser).not.toContain("INCOMPLETE —");
+      expect(sentUser).toContain("UNREPORTED — every retrieved record was screened, but retrieval coverage was not reported");
+      expect(sentUser).not.toContain("COMPLETE — every matched");
+    });
+
+    it("names both shortfalls when screening and retrieval were both short", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: { ...evidenceBase(AT_THRESHOLD), retrieval: { capped_queries: 2, beyond_cap_count: 40, unread_count: 3 } },
+      });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toMatch(/never\s+screened/);
+      expect(sentUser).toContain("2 queries matched more records than the retrieval cap");
+      expect(sentUser).toContain("3 matched records could not be read from the source");
+    });
+
+    it("never lets a role-scoped map claim plain absence, and names the scope in the prompt", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      const result = await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: {
+          ...evidenceBase(0),
+          retrieval: { capped_queries: 0, beyond_cap_count: 0, unread_count: 0 },
+          scope: { drug_roles: ["comparator", "one_arm_of_many"], excluded_count: 12 },
+        },
+      });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).not.toMatch(/^COMPLETE —/m);
+      expect(sentUser).toContain("INCOMPLETE — every matched record was retrieved and screened, but this map is restricted by drug role");
+      expect(sentUser).toContain("only records where the drug's role is comparator, one_arm_of_many");
+      expect(sentUser).toContain("12 screened records were excluded for another drug role");
+      expect(sentUser).toMatch(/every sentence about absence must name this scope/i);
+      // A scope qualifies absence language; it never withholds the narratives.
+      expect(result.gaps).toHaveLength(3);
+    });
+
+    it("states the role scope alongside a retrieval shortfall", async () => {
+      const fake = createFakeAnthropicClient([threeGaps]);
+      const client = createModelClient({ anthropic: fake, model: "test-model" });
+
+      await synthesize({
+        matrix, studies, taxonomy: taxonomyV1, client,
+        evidenceBase: {
+          ...evidenceBase(0),
+          retrieval: { capped_queries: 1, beyond_cap_count: 508, unread_count: 0 },
+          scope: { drug_roles: ["comparator"], excluded_count: 1 },
+        },
+      });
+
+      const sentUser = String(fake.calls[0]!.messages[0]!.content);
+      expect(sentUser).toContain("up to 508 matched records");
+      expect(sentUser).toContain("1 screened record was excluded for another drug role");
     });
 
     it("treats an absent evidence-base summary as UNREPORTED rather than complete, and still calls", async () => {

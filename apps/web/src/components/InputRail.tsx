@@ -1,8 +1,22 @@
 import { useEffect, useState, type FormEvent } from "react";
-import type { MapRunInput } from "@egm/shared";
+import type { MapRunInput, ScopedDrugRole } from "@egm/shared";
 import { getProviders, type ProviderProfile } from "../api/client";
 
 const CONTEXT_MAX = 200;
+
+/** Drug-role presets (ADR-027). Each keeps every role a study of that kind can be tagged with,
+ * because a wrongly excluded study is a false gap (FM-3): Comparator includes one_arm_of_many (a
+ * head-to-head arm may be tagged either way); Studied drug excludes only comparator-only records,
+ * so switching studies — the core of a biosimilar map — and multi-arm studies stay in. Comparator
+ * arm only is the strict reading, for a user who accepts that a head-to-head arm tagged
+ * one_arm_of_many will be excluded with S-08 shown as the reason. */
+const ROLE_PRESETS = {
+  any: undefined,
+  intervention: ["intervention", "switched_from", "switched_to", "one_arm_of_many"],
+  comparator: ["comparator", "one_arm_of_many"],
+  comparator_only: ["comparator"],
+} as const satisfies Record<string, readonly ScopedDrugRole[] | undefined>;
+type RolePreset = keyof typeof ROLE_PRESETS;
 
 export interface InputRailProps {
   /** `provider` is the selected profile id (e.g. "groq") — always sent, even when it's
@@ -14,7 +28,8 @@ export interface InputRailProps {
 }
 
 /**
- * The run-launch form (EGM-11). Drug is required; context is capped at 200 chars with a
+ * The run-launch form (EGM-11). Drug is required; Drug role scopes the map to records where the
+ * drug plays that role (ADR-027); context is capped at 200 chars with a
  * live counter and the "do not enter patient information" copy (security-privacy.md);
  * analyst note is collapsed by default — ADR-015 defaults every run to free public data,
  * and the note only ever narrows that, never widens it to patient data. The Model select
@@ -25,6 +40,7 @@ export interface InputRailProps {
  */
 export function InputRail({ onSubmit, disabled }: InputRailProps) {
   const [drug, setDrug] = useState("");
+  const [rolePreset, setRolePreset] = useState<RolePreset>("any");
   const [context, setContext] = useState("");
   const [analystNote, setAnalystNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
@@ -58,6 +74,8 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
     const input: MapRunInput = { subjects: [trimmedDrug] };
     if (context.trim().length > 0) input.context = context.trim();
     if (analystNote.trim().length > 0) input.analyst_note = analystNote.trim();
+    const roles = ROLE_PRESETS[rolePreset];
+    if (roles !== undefined) input.drug_roles = [...roles];
     onSubmit(input, provider);
   }
 
@@ -80,6 +98,25 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
       </div>
 
       <div>
+        <label htmlFor="egm-drug-role" className="block text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">
+          Drug role
+        </label>
+        <select
+          id="egm-drug-role"
+          value={rolePreset}
+          onChange={(e) => setRolePreset(e.target.value as RolePreset)}
+          disabled={disabled}
+          className="w-full border border-line rounded-sm px-2 py-1.5 disabled:opacity-60"
+        >
+          <option value="any">Any role</option>
+          <option value="intervention">Studied drug (excl. comparator-only)</option>
+          <option value="comparator">Comparator (incl. head-to-head arms)</option>
+          <option value="comparator_only">Comparator arm only (strict)</option>
+        </select>
+        <p className="text-[11px] text-muted mt-1">Records where the drug plays another role are excluded, with the reason shown.</p>
+      </div>
+
+      <div>
         <label htmlFor="egm-context" className="block text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">
           Context (optional)
         </label>
@@ -93,7 +130,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
           className="w-full border border-line rounded-sm px-2 py-1.5 disabled:opacity-60"
         />
         <div className={`font-mono text-[11px] mt-1 ${contextTooLong ? "text-error" : "text-muted"}`}>
-          {context.length}/{CONTEXT_MAX} — do not enter patient information
+          {context.length}/{CONTEXT_MAX} — recorded with the run; does not filter the map. Do not enter patient information.
         </div>
       </div>
 

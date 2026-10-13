@@ -29,6 +29,25 @@ async function loadTinyTaxonomy() {
 
 const pubmedConfig = { tool: "evidence-gap-mapper", email: "you@example.com" };
 
+/** Fake PubMed + ClinicalTrials.gov sources serving the recorded ustekinumab fixtures. */
+async function setupFakeSources(dir: string) {
+  const esearchFixture = await readFixture("esearch-ustekinumab.json");
+  const efetchFixture = await readFixture("efetch-ustekinumab.xml");
+  const ctgovFixture = await readFixture("ctgov-ustekinumab.json");
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.includes("esearch")) return new Response(esearchFixture, { status: 200 });
+    if (url.includes("efetch")) return new Response(efetchFixture, { status: 200 });
+    if (url.includes("/studies")) return new Response(ctgovFixture, { status: 200 });
+    throw new Error(`unexpected url ${url}`);
+  });
+  return {
+    http: createHttp({ fetch: fetchMock }),
+    cache: createCache({ dir: join(dir, "cache") }),
+    taxonomy: await loadTinyTaxonomy(),
+    fixture: loadBiosimilarFixture(),
+  };
+}
+
 describe("runPipeline", () => {
   let dir: string;
 
@@ -406,5 +425,42 @@ describe("runPipeline — retrieval cap", () => {
     }
     const esearchUrl = fetchMock.mock.calls.map(([u]) => u).find((u) => u.includes("esearch"))!;
     expect(new URL(esearchUrl).searchParams.get("retmax")).toBe("50");
+  });
+  it("records the resolved subject and screens by the run's drug-role scope", async () => {
+    const { http, cache, taxonomy, fixture } = await setupFakeSources(dir);
+    const studyIds = ["30000001", "30000002", "30000003", "NCT05000001", "NCT05000002"];
+    const outOfScope = "30000003";
+    const inScope = studyIds.filter((id) => id !== outOfScope);
+    const screenResponse = {
+      text: JSON.stringify({
+        observations: studyIds.map((id) => screenObservation(id, { drug_role: id === outOfScope ? "intervention" : "comparator" })),
+      }),
+    };
+    const classifyResponse = {
+      text: JSON.stringify({
+        classifications: inScope.map((id) => ({ id, d: "DESIGN_A", o: ["OUT1"], pop: "adult", geo: "US", ind: "psoriatic arthritis" })),
+      }),
+    };
+    const synthesizeResponse = { text: JSON.stringify({ gaps: [{ q: "q1", why: "w1", d: "d1" }, { q: "q2", why: "w2", d: "d2" }] }) };
+    const fakeAnthropic = createFakeAnthropicClient([screenResponse, classifyResponse, synthesizeResponse]);
+    const modelClient = createModelClient({ anthropic: fakeAnthropic, model: "fake-model" });
+
+    const run = await runPipeline(
+      { subjects: ["ustekinumab"], drug_roles: ["comparator"] },
+      { http, cache, modelClient, taxonomy, fixture, pubmedConfig, now: () => Date.parse("2026-09-07T12:00:00.000Z"), idGen: () => "run_scope" },
+    );
+
+    expect(run.taxonomy_subject).toMatchObject({ modality: "biosimilar", has_substitutable_alternative: true });
+    expect(run.taxonomy_subject!.basis).toMatch(/biosimilar alternatives exist/);
+    const excluded = run.studies.find((s) => s.id === outOfScope)!;
+    expect(excluded.screen).toMatchObject({ include: false, rule: "S-08" });
+    expect(run.included_count).toBe(4);
+    // The synthesis prompt was told how complete retrieval was, not left to assume it.
+    const synthUser = String(fakeAnthropic.calls[2]!.messages[0]!.content);
+    expect(synthUser).toMatch(/^(COMPLETE|INCOMPLETE|UNREPORTED) —/m);
+    expect(synthUser).not.toContain("UNREPORTED — every retrieved record was screened");
+    // The narratives are told the map is role-scoped, so absence is never claimed for the drug as a whole.
+    expect(synthUser).toContain("only records where the drug's role is comparator");
+    expect(synthUser).toContain("1 screened record was excluded for another drug role");
   });
 });

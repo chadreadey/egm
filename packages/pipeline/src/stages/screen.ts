@@ -19,7 +19,7 @@ import {
   type ScreenBatch,
 } from "../llm/index.js";
 import { loadPrompt } from "./promptLoader.js";
-import { applyScreenSheet, SCREEN_SHEET_VERSION } from "./screenSheet.js";
+import { applyScreenSheet, SCREEN_SHEET_VERSION, type ScreenScope } from "./screenSheet.js";
 import type { QuarantinedBatch } from "./types.js";
 import {chunk, mapWithConcurrency, splitInHalf, renderStudiesInto } from "./util.js";
 
@@ -42,6 +42,8 @@ export interface ScreenStudiesParams {
    * batch (413 -> halves) only reports at its terminal leaves, so `done` still advances smoothly
    * up to `total` rather than jumping or double-counting. */
   onProgress?: (p: { done: number; total: number }) => void;
+  /** The run's drug-role scope (ADR-027). Applied by the sheet after the model call. */
+  scope?: ScreenScope;
 }
 
 export interface ScreenStudiesResult {
@@ -100,6 +102,7 @@ export async function screenStudies(params: ScreenStudiesParams): Promise<Screen
       schema,
       template,
       cache,
+      scope: params.scope,
       taxonomyVersion: params.taxonomy.version,
       byId,
       quarantined,
@@ -161,6 +164,7 @@ interface ProcessBatchCtx {
   schema: ReturnType<typeof screenBatchSchema>;
   template: ReturnType<typeof loadPrompt>;
   cache: ResultCache | undefined;
+  scope: ScreenScope | undefined;
   taxonomyVersion: string;
   byId: Map<string, Study>;
   quarantined: QuarantinedBatch[];
@@ -223,12 +227,13 @@ async function processBatch(batch: Study[], ctx: ProcessBatchCtx): Promise<void>
         retries: outcome.retries,
       },
       quarantined,
+      ctx.scope,
     );
     advance(ctx, batch.length);
     return;
   }
 
-  applyBatchResult(batch, byId, outcome, quarantined);
+  applyBatchResult(batch, byId, outcome, quarantined, ctx.scope);
   advance(ctx, batch.length);
 }
 
@@ -237,6 +242,7 @@ function applyBatchResult(
   byId: Map<string, Study>,
   outcome: BatchOutcome,
   quarantined: QuarantinedBatch[],
+  scope: ScreenScope | undefined,
 ): void {
   if (outcome.kind === "quarantine") {
     for (const study of batch) {
@@ -264,7 +270,7 @@ function applyBatchResult(
     if (decided.has(item.id)) continue; // a duplicated id: the first entry stands
     decided.add(item.id);
     const { id: _id, ...observations } = item;
-    const verdict = applyScreenSheet(observations);
+    const verdict = applyScreenSheet(observations, scope);
     const screen: ScreenDecision = {
       include: verdict.outcome !== "exclude",
       reason: verdict.reason,

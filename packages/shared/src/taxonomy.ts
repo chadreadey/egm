@@ -53,6 +53,7 @@ const outcomeSchema = z
     definition: nonEmpty("definition"),
     examples: z.array(z.string()).optional(),
     boundary: z.string().optional(),
+    search_terms: nonEmpty("search_terms").optional(),
     applies_to: appliesToSchema,
     mutually_exclusive_with: nonEmpty("mutually_exclusive_with").optional(),
   })
@@ -144,6 +145,7 @@ function toOutcome(raw: ParsedOutcome): TaxonomyOutcome {
   };
   if (raw.examples !== undefined) out.examples = raw.examples;
   if (raw.boundary !== undefined) out.boundary = raw.boundary;
+  if (raw.search_terms !== undefined) out.search_terms = raw.search_terms;
   if (raw.mutually_exclusive_with !== undefined) out.mutually_exclusive_with = raw.mutually_exclusive_with;
   return out;
 }

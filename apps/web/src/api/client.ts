@@ -5,10 +5,10 @@
  * packages/pipeline/src/orchestrator/runPipeline.ts (`onEvent` payload, mirrored verbatim
  * into the `event: step` SSE frames by apps/api/src/queue.ts + server.ts).
  *
- * `PipelineEvent` and `M1_TAXONOMY_SUBJECT` are intentionally NOT imported from
- * `@egm/pipeline` — that package is not a dependency of @egm/web (it pulls in the
- * Anthropic SDK and retrieval/LLM stage code that has no business in a browser bundle).
- * The shapes are duplicated here, narrowly, matching the source referenced above.
+ * `PipelineEvent` is intentionally NOT imported from `@egm/pipeline` — that package is not a
+ * dependency of @egm/web (it pulls in the Anthropic SDK and retrieval/LLM stage code that has no
+ * business in a browser bundle). The shape is duplicated here, narrowly, matching the source
+ * referenced above. A run's taxonomy subject comes from `subjectForRun` in `@egm/shared`.
  */
 import type { ErrorClass, MapRun, MapRunInput } from "@egm/shared";
 

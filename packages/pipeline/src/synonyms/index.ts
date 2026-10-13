@@ -2,3 +2,4 @@
 export * from "./rxnorm.js";
 export * from "./purpleBook.js";
 export * from "./expand.js";
+export * from "./modality.js";

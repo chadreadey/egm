@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { retrievalCoverage } from "./retrievalCoverage";
+import { retrievalCoverage, summarizeRetrieval } from "./retrievalCoverage";
 import type { ExecutedQuery } from "./types";
 
 const q = (over: Partial<ExecutedQuery>): ExecutedQuery => ({
@@ -35,5 +35,29 @@ describe("retrievalCoverage", () => {
 
   it("never reports a negative unread count", () => {
     expect(retrievalCoverage(q({ hit_count: 2, fetched_count: 3, cap: 300 })).unread).toBe(0);
+  });
+});
+
+describe("summarizeRetrieval", () => {
+  const at = "2026-10-11T00:00:00.000Z";
+
+  it("sums capped queries, records past the cap, and unread records separately", () => {
+    expect(
+      summarizeRetrieval([
+        { source: "pubmed", query_string: "a", hit_count: 230, fetched_count: 230, cap: 300, executed_at: at },
+        { source: "clinicaltrials.gov", query_string: "b", hit_count: 808, fetched_count: 300, cap: 300, executed_at: at },
+        { source: "pubmed", query_string: "c", hit_count: 29, fetched_count: 27, cap: 300, executed_at: at },
+      ]),
+    ).toEqual({ capped_queries: 1, beyond_cap_count: 508, unread_count: 2 });
+  });
+
+  it("reports nothing short when every matched record was fetched", () => {
+    expect(summarizeRetrieval([{ source: "pubmed", query_string: "a", hit_count: 3, fetched_count: 3, cap: 300, executed_at: at }]))
+      .toEqual({ capped_queries: 0, beyond_cap_count: 0, unread_count: 0 });
+  });
+
+  it("is unknown, not zero, when any query predates fetched_count", () => {
+    expect(summarizeRetrieval([{ source: "pubmed", query_string: "a", hit_count: 3, executed_at: at }])).toBeUndefined();
+    expect(summarizeRetrieval([])).toBeUndefined();
   });
 });
