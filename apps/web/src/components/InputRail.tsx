@@ -25,6 +25,9 @@ export interface InputRailProps {
   /** Disabled while a run is submitting/running (server accepts one job at a time; the UI
    * mirrors that rather than letting a second submission queue silently). */
   disabled: boolean;
+  /** Show the Model select (workbench). The public page hides it: public runs always use the
+   * server's default profile, and `provider` is then sent as "" (omitted from the request). */
+  showProvider?: boolean;
 }
 
 /**
@@ -38,7 +41,7 @@ export interface InputRailProps {
  * disabled with "(no key)" rather than omitted, so the operator can see what exists without
  * being able to pick something that will 503.
  */
-export function InputRail({ onSubmit, disabled }: InputRailProps) {
+export function InputRail({ onSubmit, disabled, showProvider = true }: InputRailProps) {
   const [drug, setDrug] = useState("");
   const [rolePreset, setRolePreset] = useState<RolePreset>("any");
   const [context, setContext] = useState("");
@@ -48,6 +51,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
   const [provider, setProvider] = useState<string>("");
 
   useEffect(() => {
+    if (!showProvider) return;
     let cancelled = false;
     getProviders()
       .then((res) => {
@@ -62,7 +66,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [showProvider]);
 
   const trimmedDrug = drug.trim();
   const contextTooLong = context.length > CONTEXT_MAX;
@@ -134,7 +138,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
         </div>
       </div>
 
-      <div>
+      {showProvider && <div>
         <label htmlFor="egm-provider" className="block text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">
           Model
         </label>
@@ -153,7 +157,7 @@ export function InputRail({ onSubmit, disabled }: InputRailProps) {
           ))}
         </select>
         <p className="text-[11px] text-muted mt-1">The model you pick is recorded in the run's provenance.</p>
-      </div>
+      </div>}
 
       <div>
         <button

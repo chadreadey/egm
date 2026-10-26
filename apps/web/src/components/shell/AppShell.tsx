@@ -15,7 +15,7 @@ import { useSelection } from "../../hooks/useSelection";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { deriveTrackerSteps } from "../../lib/deriveTrackerSteps";
 import { deriveExclusions } from "../../lib/deriveExclusions";
-import { listRuns } from "../../api/client";
+import { getSession, listFeaturedRuns, listRuns } from "../../api/client";
 import {
   demoExclusions,
   demoGaps,
@@ -40,20 +40,44 @@ const EMPTY_MATRIX: Matrix = { taxonomy_version: "", outcomes: [], designs: [], 
  * While `state === "idle"` the illustrative fixture is shown; once a run is submitted (or
  * opened from the library / URL) it is replaced by the live `MapRun`, and the live-only Review
  * and Research agenda tabs appear.
+ *
+ * Public page vs workbench (security-privacy.md): on the public page the library is the featured
+ * example runs and the Model select is hidden (public runs use the server default, under a daily
+ * cap). In the workbench the library is every run (`GET /api/runs`) and the Model select is back.
  */
-export function AppShell() {
+export interface AppShellProps {
+  workbench: boolean;
+}
+
+export function AppShell({ workbench }: AppShellProps) {
   const [showNewRun, setShowNewRun] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
   const lastCellRef = useRef<HTMLElement | null>(null);
   const wide = useMediaQuery("(min-width: 1280px)");
   const narrow = !useMediaQuery("(min-width: 900px)");
   const [library, setLibrary] = useState<MapRun[]>([]);
+  const [canSignOut, setCanSignOut] = useState(false);
   const { selection, selectCell, setTab, setRun } = useSelection();
   const { state, run, events, error, percent, stageLabel, stageDone, stageTotal, elapsedMs, submit, open } = useRun();
 
   useEffect(() => {
+    if (!workbench) return;
     let cancelled = false;
-    listRuns()
+    getSession()
+      .then((s) => {
+        if (!cancelled) setCanSignOut(s.login && s.workbench);
+      })
+      .catch(() => {
+        // Sign-out is optional chrome, like the library below.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workbench]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (workbench ? listRuns() : listFeaturedRuns())
       .then((runs) => {
         if (!cancelled) setLibrary(runs);
       })
@@ -65,7 +89,7 @@ export function AppShell() {
       cancelled = true;
     };
     // Re-fetch whenever a run reaches a terminal state, so a just-finished run shows up.
-  }, [state]);
+  }, [state, workbench]);
 
   // Opens a run named in the URL (library click, Back/Forward or page load). Keyed on the URL's
   // run id alone: open() clears `run` first, so depending on `run?.id` would re-fire it. A run
@@ -126,6 +150,8 @@ export function AppShell() {
   const rail = (
       <Rail
         library={library}
+        workbench={workbench}
+        canSignOut={canSignOut}
         {...(hasLiveRun && run ? { currentRunId: run.id } : {})}
         steps={trackerSteps}
         {...(isRunning ? { progress: { percent, stageLabel, elapsedMs, ...(stageDone !== undefined ? { stageDone } : {}), ...(stageTotal !== undefined ? { stageTotal } : {}) } } : {})}
@@ -206,7 +232,12 @@ export function AppShell() {
         {showNewRun ? (
           <section aria-label="Start a run" className="max-w-xl px-7 py-5">
             <h2 className="mb-3 font-serif text-2xl">New run</h2>
-            <InputRail onSubmit={handleSubmit} disabled={isRunning} />
+            <InputRail onSubmit={handleSubmit} disabled={isRunning} showProvider={workbench} />
+            {!workbench && (
+              <p className="mt-2 font-sans text-[11px] text-muted">
+                Each run calls a language model, so the public demo allows a few runs per day.
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setShowNewRun(false)}

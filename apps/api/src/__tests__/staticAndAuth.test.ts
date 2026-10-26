@@ -93,7 +93,7 @@ async function loginCookie(app: FastifyInstance, password: string): Promise<stri
   return `egm_session=${cookie.value}`;
 }
 
-describe("optional password auth (login page + session cookie)", () => {
+describe("workbench password auth (login page + session cookie)", () => {
   let dir: string;
   let webDist: string;
   let app: FastifyInstance | undefined;
@@ -123,11 +123,11 @@ describe("optional password auth (login page + session cookie)", () => {
     expect((await app.inject({ method: "POST", url: "/login" })).statusCode).toBe(404);
   });
 
-  it("serves the login page (200, no-store) for any non-/api GET without a session — never the app", async () => {
+  it("serves the login page (200, no-store) for workbench pages without a session — never the app", async () => {
     const store = createStore(join(dir, "egm.db"));
     app = buildApp({ store, webDist, basicAuthPass: "s3cret" });
 
-    for (const url of ["/", "/runs/abc123", "/app.js"]) {
+    for (const url of ["/workbench", "/workbench/runs/abc123", "/workbench?x=1"]) {
       const res = await app.inject({ method: "GET", url });
       expect(res.statusCode, url).toBe(200);
       expect(res.headers["content-type"], url).toContain("text/html");
@@ -139,20 +139,28 @@ describe("optional password auth (login page + session cookie)", () => {
       expect(res.body, url).not.toContain("<title>EGM</title>");
       expect(res.body, url).not.toContain("console.log");
     }
+
+    // The public demo itself, its assets, and other SPA routes never need a session.
+    for (const url of ["/", "/runs/abc123"]) {
+      const res = await app.inject({ method: "GET", url });
+      expect(res.body, url).toContain("<title>EGM</title>");
+    }
+    expect((await app.inject({ method: "GET", url: "/app.js" })).body).toBe("console.log('hi')");
   });
 
-  it("returns JSON 401 (no WWW-Authenticate challenge, so no browser popup) for /api/* without a session", async () => {
+  it("returns JSON 401 (no WWW-Authenticate challenge, so no browser popup) for the run listing without a session", async () => {
     const store = createStore(join(dir, "egm.db"));
     app = buildApp({ store, webDist, basicAuthPass: "s3cret", hasAnthropicKey: () => true });
 
-    const res = await app.inject({ method: "GET", url: "/api/providers" });
+    const res = await app.inject({ method: "GET", url: "/api/runs" });
     expect(res.statusCode).toBe(401);
     expect(res.headers["content-type"]).toContain("application/json");
     expect(res.headers["www-authenticate"]).toBeUndefined();
     expect(res.json()).toEqual({ error: { message: "unauthorized" } });
 
-    const post = await app.inject({ method: "POST", url: "/api/runs", payload: { drug: "x" } });
-    expect(post.statusCode).toBe(401);
+    // The public parts of the API stay open.
+    expect((await app.inject({ method: "GET", url: "/api/providers" })).statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: "/api/session" })).json()).toEqual({ workbench: false, login: true });
   });
 
   it("POST /login with the wrong password re-renders the login page with an inline error (401) and no cookie", async () => {
@@ -182,7 +190,7 @@ describe("optional password auth (login page + session cookie)", () => {
     expect(empty.statusCode).toBe(401);
   });
 
-  it("POST /login with the right password sets an HttpOnly Secure SameSite=Lax 30-day cookie and 303s to /", async () => {
+  it("POST /login with the right password sets an HttpOnly Secure SameSite=Lax 30-day cookie and 303s to /workbench", async () => {
     const store = createStore(join(dir, "egm.db"));
     app = buildApp({ store, webDist, basicAuthPass: "s3cret" });
 
@@ -193,7 +201,7 @@ describe("optional password auth (login page + session cookie)", () => {
       payload: "password=s3cret",
     });
     expect(res.statusCode).toBe(303);
-    expect(res.headers.location).toBe("/");
+    expect(res.headers.location).toBe("/workbench");
     expect(res.headers["cache-control"]).toContain("no-store");
     const cookie = res.cookies.find((c) => c.name === "egm_session");
     expect(cookie).toBeDefined();
@@ -206,24 +214,25 @@ describe("optional password auth (login page + session cookie)", () => {
     expect(cookie!.maxAge).toBe(60 * 60 * 24 * 30);
   });
 
-  it("the session cookie grants access to the app, static files, and /api routes", async () => {
+  it("the session cookie grants access to the workbench, static files, and the run listing", async () => {
     const store = createStore(join(dir, "egm.db"));
     app = buildApp({ store, webDist, basicAuthPass: "s3cret", hasAnthropicKey: () => true });
     const cookie = await loginCookie(app, "s3cret");
 
-    const home = await app.inject({ method: "GET", url: "/", headers: { cookie } });
+    const home = await app.inject({ method: "GET", url: "/workbench", headers: { cookie } });
     expect(home.statusCode).toBe(200);
     expect(home.body).toContain("<title>EGM</title>");
 
-    const spa = await app.inject({ method: "GET", url: "/runs/abc123", headers: { cookie } });
+    const spa = await app.inject({ method: "GET", url: "/workbench/runs/abc123", headers: { cookie } });
     expect(spa.body).toContain("<title>EGM</title>");
 
     const asset = await app.inject({ method: "GET", url: "/app.js", headers: { cookie } });
     expect(asset.statusCode).toBe(200);
     expect(asset.body).toBe("console.log('hi')");
 
-    const api = await app.inject({ method: "GET", url: "/api/providers", headers: { cookie } });
+    const api = await app.inject({ method: "GET", url: "/api/runs", headers: { cookie } });
     expect(api.statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: "/api/session", headers: { cookie } })).json()).toEqual({ workbench: true, login: true });
   });
 
   it("a tampered cookie, or one issued under a different password, does not grant access", async () => {
@@ -232,15 +241,15 @@ describe("optional password auth (login page + session cookie)", () => {
     const cookie = await loginCookie(app, "s3cret");
 
     const tampered = cookie.slice(0, -1) + (cookie.endsWith("0") ? "1" : "0");
-    expect((await app.inject({ method: "GET", url: "/api/providers", headers: { cookie: tampered } })).statusCode).toBe(401);
-    expect((await app.inject({ method: "GET", url: "/api/providers", headers: { cookie: "egm_session=" } })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/api/runs", headers: { cookie: tampered } })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/api/runs", headers: { cookie: "egm_session=" } })).statusCode).toBe(401);
 
     // Rotating the password (a new process with a new EGM_BASIC_AUTH_PASS) invalidates every
     // session issued under the old one — the token is derived from the password.
     const rotated = buildApp({ store: createStore(join(dir, "egm2.db")), webDist, basicAuthPass: "changed", hasAnthropicKey: () => true });
     try {
-      expect((await rotated.inject({ method: "GET", url: "/api/providers", headers: { cookie } })).statusCode).toBe(401);
-      const home = await rotated.inject({ method: "GET", url: "/", headers: { cookie } });
+      expect((await rotated.inject({ method: "GET", url: "/api/runs", headers: { cookie } })).statusCode).toBe(401);
+      const home = await rotated.inject({ method: "GET", url: "/workbench", headers: { cookie } });
       expect(home.body).toContain('action="/login"');
     } finally {
       await rotated.close();
@@ -277,7 +286,7 @@ describe("optional password auth (login page + session cookie)", () => {
 
     const badAuth = await app.inject({
       method: "GET",
-      url: "/api/providers",
+      url: "/api/runs",
       headers: { authorization: `Basic ${Buffer.from("chad:wrong").toString("base64")}` },
     });
     expect(badAuth.statusCode).toBe(401);
@@ -285,7 +294,7 @@ describe("optional password auth (login page + session cookie)", () => {
 
     const goodAuth = await app.inject({
       method: "GET",
-      url: "/api/providers",
+      url: "/api/runs",
       headers: { authorization: `Basic ${Buffer.from("chad:s3cret").toString("base64")}` },
     });
     expect(goodAuth.statusCode).toBe(200);
@@ -295,7 +304,7 @@ describe("optional password auth (login page + session cookie)", () => {
     try {
       const header = await passOnly.inject({
         method: "GET",
-        url: "/api/providers",
+        url: "/api/runs",
         headers: { authorization: `Basic ${Buffer.from("chad:s3cret").toString("base64")}` },
       });
       expect(header.statusCode).toBe(401);

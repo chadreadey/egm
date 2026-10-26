@@ -15,6 +15,8 @@ export interface RunLibraryProps {
   onOpen: (runId: string) => void;
   /** The run currently loaded; its row is marked. */
   currentRunId?: string;
+  /** Section heading — "Runs" in the workbench, "Example runs" on the public page. */
+  title?: string;
 }
 
 function subjectsOf(r: RunSummary | MapRun): string[] {
@@ -30,12 +32,12 @@ function statusLabel(status: RunStatus): string {
 }
 
 /** Tiny list of previous runs (`GET /api/runs`) so one can be reopened without re-running. */
-export function RunLibrary({ runs, onOpen, currentRunId }: RunLibraryProps) {
+export function RunLibrary({ runs, onOpen, currentRunId, title = "Runs" }: RunLibraryProps) {
   if (runs.length === 0) return null;
 
   return (
-    <section aria-label="Run library" className="font-sans text-xs text-ink-2">
-      <h2 className="text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">Runs</h2>
+    <section aria-label={title} className="font-sans text-xs text-ink-2">
+      <h2 className="text-[10px] uppercase tracking-[.08em] text-muted font-semibold mb-1">{title}</h2>
       <ul>
         {runs.map((r) => (
           <li key={r.id}>

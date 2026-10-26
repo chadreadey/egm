@@ -11,5 +11,5 @@
     "test": "vitest run",
     "lint": "tsc --noEmit -p tsconfig.json"
   },
-  "dependencies": { "zod": "^3.24.1" }
+  "dependencies": { "zod": "^4.6.6" }
 }

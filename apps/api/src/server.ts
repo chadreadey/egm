@@ -5,7 +5,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,6 +44,28 @@ const SESSION_MAX_AGE_S = 60 * 60 * 24 * 30;
 /** Login attempts (right or wrong) allowed per IP per window before POST /login answers 429. */
 const LOGIN_ATTEMPTS_MAX = 10;
 const LOGIN_ATTEMPTS_WINDOW_MS = 15 * 60_000;
+
+// --- Public demo vs developer workbench ---------------------------------------------------------
+// Visitors without workbench access can open the featured example runs and the runs their own
+// browser started (tracked in a signed cookie); listing runs and opening any other run needs
+// access. See docs/03-engineering/security-privacy.md.
+const OWNED_RUNS_COOKIE = "egm_runs";
+const OWNED_RUNS_MAX = 10;
+const OWNED_RUNS_MAX_AGE_S = 60 * 60 * 24 * 7;
+const DAY_MS = 24 * 60 * 60_000;
+/** The tamoxifen run the portfolio screenshot shows — the default public example. */
+const DEFAULT_FEATURED_RUNS = ["94b73e48-3e86-408b-9887-e2a7d78a2e26"];
+const DEFAULT_PUBLIC_RUNS_PER_IP_PER_DAY = 2;
+const DEFAULT_PUBLIC_RUNS_PER_DAY = 20;
+
+/** A non-negative integer env var, or `fallback` when unset/invalid. 0 is meaningful (it turns
+ * public runs off). */
+function envCount(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
+}
 
 /** The session token is derived from the password — an HMAC over a fixed label, keyed by a
  * hash of the password — so no session store is needed, holding the token reveals nothing
@@ -123,6 +145,11 @@ function toMapRunInput(body: z.infer<typeof bodySchema>): MapRunInput {
 function createRateLimiter(max: number, windowMs: number) {
   const hits = new Map<string, number[]>();
   return {
+    /** Whether a hit would be allowed right now, without recording one. */
+    peek(ip: string): boolean {
+      const now = Date.now();
+      return (hits.get(ip) ?? []).filter((t) => now - t < windowMs).length < max;
+    },
     check(ip: string): boolean {
       const now = Date.now();
       const timestamps = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
@@ -156,14 +183,25 @@ export interface BuildAppOptions {
    * entirely when the resolved directory doesn't exist (e.g. local `pnpm dev`, or api-only
    * tests) — `/api/*` and `/health` are unaffected either way. Tests pass a fixture dir here. */
   webDist?: string;
-  /** Whole-app password login (M1 single-user), required on every route except `/health`.
-   * `EGM_BASIC_AUTH_PASS` (read from `process.env` by default, or these overrides in tests)
-   * enables it: a request without the session cookie gets the login page (POST /login sets
-   * the cookie). `EGM_BASIC_AUTH_USER` additionally lets scripted clients send an
-   * `Authorization: Basic user:pass` header instead. Unset (the M1 default) leaves the app
-   * open, per docs/03-engineering/security-privacy.md. */
+  /** Developer workbench login. `EGM_BASIC_AUTH_PASS` (read from `process.env` by default, or
+   * these overrides in tests) is the workbench password: `/workbench` without the session
+   * cookie gets the login page (POST /login sets the cookie), and the run listing / any
+   * non-public run answer 401 / 404. `EGM_BASIC_AUTH_USER` additionally lets scripted clients
+   * send an `Authorization: Basic user:pass` header instead. The public demo (`/`, featured
+   * runs, a visitor's own runs) never needs it. Unset: the workbench is open outside
+   * production and closed in production (see `production`). */
   basicAuthUser?: string;
   basicAuthPass?: string;
+  /** With no password configured, production closes the workbench (fail closed) where any
+   * other environment leaves it open for local dev. Defaults to NODE_ENV === "production". */
+  production?: boolean;
+  /** Run ids every visitor may open — the public examples. Defaults to `EGM_FEATURED_RUNS`
+   * (comma-separated) or DEFAULT_FEATURED_RUNS. */
+  featuredRuns?: string[];
+  /** Rolling 24-hour caps on runs started without workbench access (each run spends LLM
+   * credits). Defaults to `EGM_PUBLIC_RUNS_PER_IP_PER_DAY` / `EGM_PUBLIC_RUNS_PER_DAY`; 0 turns
+   * public runs off. */
+  publicRunLimits?: { perIpPerDay: number; perDay: number };
   /** Tests build the app from a checkout where these always exist; deployments must not skip it. */
   skipRuntimeFilesCheck?: boolean;
 }
@@ -246,23 +284,78 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
 
   void app.register(cors, { origin: true });
 
-  // Optional whole-app password login (M1 single-user; security-privacy.md). `/health` stays
-  // open so Railway's healthcheck never needs credentials. Never log `authPass` — it's only
-  // ever compared, never written to app.log or a response.
+  // Developer workbench login (security-privacy.md). The public demo — the SPA at `/`, the
+  // featured runs, a visitor's own runs — never needs it; `/workbench`, the run listing and
+  // every other run do. Never log `authPass` — it's only ever compared, never written to
+  // app.log or a response.
   const authUser = opts.basicAuthUser ?? process.env.EGM_BASIC_AUTH_USER;
   const authPass = opts.basicAuthPass ?? process.env.EGM_BASIC_AUTH_PASS;
-  if (authPass) {
-    const sessionToken = sessionTokenFor(authPass);
-    // `Secure` everywhere except an explicit development run — Chrome/Firefox accept Secure
-    // cookies on http://localhost anyway; NODE_ENV=production is set in the Dockerfile.
-    const secureCookies = process.env.NODE_ENV !== "development";
-    const loginLimiter = createRateLimiter(LOGIN_ATTEMPTS_MAX, LOGIN_ATTEMPTS_WINDOW_MS);
+  const production = opts.production ?? process.env.NODE_ENV === "production";
+  // `Secure` everywhere except an explicit development run — Chrome/Firefox accept Secure
+  // cookies on http://localhost anyway; NODE_ENV=production is set in the Dockerfile.
+  const secureCookies = process.env.NODE_ENV !== "development";
+  const sessionToken = authPass ? sessionTokenFor(authPass) : undefined;
 
-    const hasSession = (request: FastifyRequest): boolean => {
-      const cookie = parseCookies(request.headers.cookie)[SESSION_COOKIE];
-      if (cookie !== undefined && safeEqual(cookie, sessionToken)) return true;
-      return authUser !== undefined && authUser !== "" && basicHeaderMatches(request.headers.authorization, authUser, authPass);
-    };
+  /** Workbench access: a session cookie or Basic header when a password is set; with none,
+   * open outside production and closed in it, so a deploy that forgets the variable exposes
+   * nothing. */
+  const isDeveloper = (request: FastifyRequest): boolean => {
+    if (!authPass || !sessionToken) return !production;
+    const cookie = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+    if (cookie !== undefined && safeEqual(cookie, sessionToken)) return true;
+    return authUser !== undefined && authUser !== "" && basicHeaderMatches(request.headers.authorization, authUser, authPass);
+  };
+
+  const featuredRuns = new Set(
+    opts.featuredRuns ??
+      (process.env.EGM_FEATURED_RUNS !== undefined
+        ? process.env.EGM_FEATURED_RUNS.split(",").map((s) => s.trim()).filter((s) => s !== "")
+        : DEFAULT_FEATURED_RUNS),
+  );
+  const publicPerIp = createRateLimiter(
+    opts.publicRunLimits?.perIpPerDay ?? envCount("EGM_PUBLIC_RUNS_PER_IP_PER_DAY", DEFAULT_PUBLIC_RUNS_PER_IP_PER_DAY),
+    DAY_MS,
+  );
+  const publicPerDay = createRateLimiter(
+    opts.publicRunLimits?.perDay ?? envCount("EGM_PUBLIC_RUNS_PER_DAY", DEFAULT_PUBLIC_RUNS_PER_DAY),
+    DAY_MS,
+  );
+
+  // The runs a browser started without workbench access, as `id~id~….<hmac>` in an HttpOnly
+  // cookie — so a visitor can watch their own run while knowing a run id alone (the old open
+  // listing exposed every id) is not enough. Keyed from the password when there is one, so it
+  // survives restarts; otherwise a per-process key (a restart just forgets them).
+  const ownedRunsKey = authPass ? createHash("sha256").update(`egm-runs-v1:${authPass}`).digest() : randomBytes(32);
+  const signRunIds = (ids: string[]): string => createHmac("sha256", ownedRunsKey).update(ids.join("~")).digest("hex");
+  const ownedRuns = (request: FastifyRequest): string[] => {
+    const raw = parseCookies(request.headers.cookie)[OWNED_RUNS_COOKIE];
+    if (!raw) return [];
+    const dot = raw.lastIndexOf(".");
+    if (dot < 0) return [];
+    const ids = dot === 0 ? [] : raw.slice(0, dot).split("~");
+    return safeEqual(raw.slice(dot + 1), signRunIds(ids)) ? ids : [];
+  };
+  const ownedRunsCookieHeader = (ids: string[]): string =>
+    `${OWNED_RUNS_COOKIE}=${encodeURIComponent(`${ids.join("~")}.${signRunIds(ids)}`)}; Path=/; Max-Age=${OWNED_RUNS_MAX_AGE_S}; HttpOnly; SameSite=Lax${secureCookies ? "; Secure" : ""}`;
+
+  /** Unreadable runs answer the same 404 as missing ones, so probing ids confirms nothing. */
+  const canReadRun = (request: FastifyRequest, id: string): boolean =>
+    featuredRuns.has(id) || isDeveloper(request) || ownedRuns(request).includes(id);
+
+  const isWorkbenchPath = (pathname: string): boolean => pathname === "/workbench" || pathname.startsWith("/workbench/");
+
+  if (!authPass) {
+    // Closed workbench (production, no password): say so plainly rather than serve a login
+    // page nobody can get past.
+    app.addHook("onRequest", async (request, reply) => {
+      const pathname = request.url.split("?")[0] ?? request.url;
+      if (!isWorkbenchPath(pathname) || isDeveloper(request)) return;
+      return reply.code(401).type("text/plain; charset=utf-8").send("Workbench access is not configured on this server.");
+    });
+  }
+
+  if (authPass) {
+    const loginLimiter = createRateLimiter(LOGIN_ATTEMPTS_MAX, LOGIN_ATTEMPTS_WINDOW_MS);
     const sendLoginPage = (reply: FastifyReply, status: number, error?: string): FastifyReply =>
       reply.code(status).type("text/html; charset=utf-8").header("cache-control", "no-store").send(renderLoginPage(error));
 
@@ -282,9 +375,9 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
         return sendLoginPage(reply, 401, "That password didn't match. Check it and try again.");
       }
       return reply
-        .header("set-cookie", sessionCookieHeader(sessionToken, SESSION_MAX_AGE_S, secureCookies))
+        .header("set-cookie", sessionCookieHeader(sessionToken as string, SESSION_MAX_AGE_S, secureCookies))
         .header("cache-control", "no-store")
-        .redirect("/", 303);
+        .redirect("/workbench", 303);
     });
 
     app.get("/logout", async (_request, reply) =>
@@ -297,24 +390,25 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
     // Async hook with a single send path — the previous basic-auth wiring resolved its
     // validate callback twice, which ran the static handler twice and interleaved two file
     // streams into one response (every asset over 64 KiB arrived scrambled on the first
-    // deploy). staticAndAuth.test.ts pins the byte-exact 300 KiB case.
+    // deploy). staticAndAuth.test.ts pins the byte-exact 300 KiB case. Only workbench pages
+    // are gated here; API routes check access themselves (isDeveloper / canReadRun), since
+    // most of the API is public.
     app.addHook("onRequest", async (request, reply) => {
       const pathname = request.url.split("?")[0] ?? request.url;
-      const open =
-        pathname === "/health" || pathname === "/logout" || (pathname === "/login" && request.method === "POST");
-      if (open || hasSession(request)) return;
-      // API calls (and any non-GET) get a JSON 401 with no `WWW-Authenticate` — so the SPA's
-      // fetch sees a clean error and the browser never shows its own credentials dialog.
-      if (pathname.startsWith("/api") || (request.method !== "GET" && request.method !== "HEAD")) {
-        return reply.code(401).send({ error: { message: "unauthorized" } });
-      }
-      // Any page or asset request without a session is answered with the login page itself
-      // (200 — it IS the page for this URL until you sign in), never the app.
+      if (!isWorkbenchPath(pathname) || isDeveloper(request)) return;
+      // A workbench page without a session is answered with the login page itself (200 — it
+      // IS the page for this URL until you sign in), never the app.
       return sendLoginPage(reply, 200);
     });
   }
 
   app.get("/health", async () => ({ ok: true }));
+
+  /** What the SPA needs to decide between the public page and the workbench. */
+  app.get("/api/session", async (request) => ({ workbench: isDeveloper(request), login: Boolean(authPass) }));
+
+  /** The public example runs, as list summaries; ids that don't exist in this store are skipped. */
+  app.get("/api/featured", async () => store.listRuns().filter((r) => featuredRuns.has(r.id)));
 
   app.get("/api/providers", async () => {
     return { default: defaultProfileId(providerEnv), profiles: listProfiles(providerEnv) };
@@ -330,7 +424,9 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
       return reply.code(400).send({ error: { message: parsed.error.issues.map((i) => i.message).join("; ") } });
     }
 
-    const requestedProvider = parsed.data.provider;
+    // Public runs always use the server's default profile; choosing one is a workbench tool.
+    const developer = isDeveloper(request);
+    const requestedProvider = developer ? parsed.data.provider : undefined;
     const profileId = requestedProvider ?? defaultProfileId(providerEnv);
 
     if (requestedProvider !== undefined) {
@@ -360,29 +456,49 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
       });
     }
 
+    // Daily caps on public runs, counted only for runs that would actually start (checked after
+    // validation and the provider check, and both peeked before either is recorded).
+    if (!developer) {
+      if (!publicPerIp.peek(request.ip) || !publicPerDay.peek("all")) {
+        return reply.code(429).send({
+          error: {
+            class: "rate_limit",
+            message: "The public demo's daily run limit has been reached. Try again tomorrow, or open the example run.",
+          },
+        });
+      }
+      publicPerIp.check(request.ip);
+      publicPerDay.check("all");
+    }
+
     const input = toMapRunInput(parsed.data);
     const id = idGen();
     const createdAt = new Date(now()).toISOString();
     store.insertRun(id, input, createdAt);
     queue.enqueue(id, input, profileId);
 
+    if (!developer) {
+      const owned = [...ownedRuns(request).filter((r) => r !== id), id].slice(-OWNED_RUNS_MAX);
+      reply.header("set-cookie", ownedRunsCookieHeader(owned));
+    }
     return reply.code(202).send({ run_id: id });
   });
 
   app.get("/api/runs/:id", async (request, reply) => {
     const { id } = request.params as { id: string };
-    const run = store.getRun(id);
+    const run = canReadRun(request, id) ? store.getRun(id) : undefined;
     if (!run) return reply.code(404).send({ error: { message: `run ${id} not found` } });
     return run;
   });
 
-  app.get("/api/runs", async () => {
+  app.get("/api/runs", async (request, reply) => {
+    if (!isDeveloper(request)) return reply.code(401).send({ error: { message: "unauthorized" } });
     return store.listRuns();
   });
 
   app.get("/api/runs/:id/events", async (request, reply) => {
     const { id } = request.params as { id: string };
-    const run = store.getRun(id);
+    const run = canReadRun(request, id) ? store.getRun(id) : undefined;
     if (!run) return reply.code(404).send({ error: { message: `run ${id} not found` } });
 
     reply.raw.writeHead(200, {
@@ -430,7 +546,7 @@ export function buildApp(opts: BuildAppOptions = {}): FastifyInstance {
 
   app.post("/api/runs/:id/feedback", async (request, reply) => {
     const { id } = request.params as { id: string };
-    const run = store.getRun(id);
+    const run = canReadRun(request, id) ? store.getRun(id) : undefined;
     if (!run) return reply.code(404).send({ error: { message: `run ${id} not found` } });
 
     const parsed = feedbackSchema.safeParse(request.body);

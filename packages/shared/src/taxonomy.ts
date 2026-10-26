@@ -92,7 +92,7 @@ type ParsedOutcome = z.infer<typeof outcomeSchema>;
 type ParsedDesign = z.infer<typeof designSchema>;
 
 /** Best-effort label for a zod issue path, so an error names the offending entry, not just `outcomes.4`. */
-function nameFor(json: unknown, path: ReadonlyArray<string | number>): string {
+function nameFor(json: unknown, path: ReadonlyArray<PropertyKey>): string {
   const segments: string[] = [];
   let cursor: unknown = json;
   for (const key of path) {

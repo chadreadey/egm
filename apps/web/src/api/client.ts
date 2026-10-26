@@ -132,9 +132,27 @@ export function getRun(id: string): Promise<MapRun> {
   return request<MapRun>(`/api/runs/${encodeURIComponent(id)}`);
 }
 
-/** `GET /api/runs` — run library for reopening a previous run without re-running. */
+/** `GET /api/runs` — run library for reopening a previous run without re-running. Workbench
+ * only: 401 without workbench access. */
 export function listRuns(): Promise<MapRun[]> {
   return request<MapRun[]>("/api/runs");
+}
+
+/** `GET /api/featured` — the public example runs (list summaries, same shape as `listRuns`). */
+export function listFeaturedRuns(): Promise<MapRun[]> {
+  return request<MapRun[]>("/api/featured");
+}
+
+export interface SessionResponse {
+  /** Whether this browser has workbench access. */
+  workbench: boolean;
+  /** Whether the server has a workbench password (so sign-in / sign-out exist at all). */
+  login: boolean;
+}
+
+/** `GET /api/session`. */
+export function getSession(): Promise<SessionResponse> {
+  return request<SessionResponse>("/api/session");
 }
 
 export interface FeedbackInput {

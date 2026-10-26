@@ -1,8 +1,66 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../App";
 import { setMediaWidth } from "./media";
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+const featured = { id: "f1", created_at: "2026-09-07T00:00:00.000Z", status: "done", subjects: ["tamoxifen"] };
+const other = { id: "o1", created_at: "2026-09-06T00:00:00.000Z", status: "done", subjects: ["verapamil"] };
+
+/** Answers the read-only routes the page loads on mount; anything else is a test failure. */
+function stubApi(session = { workbench: false, login: true }) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === "/api/featured") return jsonResponse(200, [featured]);
+    if (url === "/api/runs") return session.workbench ? jsonResponse(200, [featured, other]) : jsonResponse(401, { error: { message: "unauthorized" } });
+    if (url === "/api/session") return jsonResponse(200, session);
+    if (url === "/api/providers") return jsonResponse(200, { default: "claude", profiles: [{ id: "claude", label: "Claude", available: true }] });
+    throw new Error(`unhandled fetch: ${url}`);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+describe("App: public page vs workbench", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("the public page lists only the example runs, never calls GET /api/runs, and hides the Model select", async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubApi();
+    render(<App workbench={false} />);
+
+    expect(await screen.findByRole("heading", { name: /example runs/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /tamoxifen/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /verapamil/i })).not.toBeInTheDocument();
+    // The illustrative demo still loads.
+    expect(screen.getByText(/illustrative data/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /new run/i }));
+    expect(screen.getByText(/allows a few runs per day/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^model$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/sign out/i)).not.toBeInTheDocument();
+    const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(urls).not.toContain("/api/runs");
+    expect(urls).not.toContain("/api/providers");
+  });
+
+  it("the workbench lists every run, shows the Model select, and offers sign-out", async () => {
+    const user = userEvent.setup();
+    stubApi({ workbench: true, login: true });
+    render(<App workbench />);
+
+    expect(await screen.findByRole("heading", { name: /^runs$/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /verapamil/i })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /sign out/i })).toHaveAttribute("href", "/logout");
+    await user.click(screen.getByRole("button", { name: /new run/i }));
+    expect(screen.getByLabelText(/^model$/i)).toBeInTheDocument();
+  });
+});
 
 afterEach(() => window.history.replaceState(null, "", "/"));
 

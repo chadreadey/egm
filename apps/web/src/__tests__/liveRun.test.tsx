@@ -228,7 +228,8 @@ describe("live run wiring", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<App />);
+    // The full run library is a workbench feature.
+    render(<App workbench />);
 
     // The library shows the still-running run as "in progress", not its raw internal status.
     const openButton = await screen.findByRole("button", { name: /in progress/i });
@@ -274,7 +275,8 @@ describe("live run wiring", () => {
     vi.stubGlobal("fetch", fetchMock);
     window.history.replaceState(null, "", "/?run=rA");
 
-    render(<App />);
+    // The full run library is a workbench feature.
+    render(<App workbench />);
     await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
 
     const user = userEvent.setup();

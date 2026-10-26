@@ -3,6 +3,11 @@
 ## HTTP API (M1)
 
 - `POST /api/runs` body `{subjects: string[]} | {drug: string}`, plus `context?` (≤200 chars) and `analyst_note?` → `202 {run_id}`. No `indication` field — a run covers all indications (ADR-013); `subjects[]` per ADR-016. `503 {error:{class:"config"}}` when the server has no model key.
+- Access (security-privacy.md): public visitors may read featured runs and runs their browser started; everything else below needs workbench access. Unreadable runs answer the same `404` as missing ones.
+- `GET /api/runs` → run summaries, workbench only (`401 {error:{message:"unauthorized"}}` otherwise)
+- `GET /api/featured` → summaries of the public example runs (`EGM_FEATURED_RUNS`)
+- `GET /api/session` → `{workbench: boolean, login: boolean}`
+- Public `POST /api/runs` ignores `provider`, counts against the daily caps (`429 {error:{class:"rate_limit"}}`), and sets the `egm_runs` cookie
 - `GET /api/runs/:id` → `MapRun` (status: queued|retrieving|screening|classifying|synthesizing|done|partial|failed; `partial` = at least one batch salvaged or quarantined, see `quarantined_batches`)
 - `GET /api/runs/:id/events` → SSE step events for the pipeline tracker
 - `POST /api/runs/:id/feedback` body `{cell?, study_ref?, type: "missed_study"|"misclassified"|"other", note}` — the FM-1 detection affordance
