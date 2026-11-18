@@ -392,3 +392,24 @@ searched. v1 terms are builder-drafted and provisional; each was checked against
 **Consequences:** most PubMed queries now reach the 300 cap, roughly doubling candidates and
 screening cost per run (tamoxifen: up to ~1,200 before dedup vs 563). Tuning the cap and group
 size is EGM-39's sweep against the gold set.
+
+## ADR-031 · The retrieval cap defaults to the source's ceiling, not a budget
+**Context:** ADR-026 set the per-query cap at 300 and called the number "a guess until EGM-39
+sweeps it against the gold set." The sweep happened on 2026-11-18 with the search gold set
+(`eval/search`, six published reviews, 128 included studies, run live from code). At 300, the
+pipeline's own queries found 38 of 128 (30%); 30 further gold studies matched a query but sat
+below the 300th place in relevance order, the single largest recoverable loss. Query hit counts
+for the biologics in the set run from roughly 500 to 10,452. **Decision:** `DEFAULT_RETRIEVAL_CAP`
+is 10,000, the maximum E-utilities will return for one esearch, so the pipeline is "capped" only
+where the source itself stops. Rerun at that setting: 68 of 128 found (53%); 68 of 68 reachable
+(100%); 68 of 74 with any database identifier (92%). The six indexed misses are three records the
+outcome filters drop and three where the drug-name clause does not match (class-name-only indexing;
+a drug present only as a comparator). The 54 studies with no identifier at all (conference
+abstracts, HTA reports) are outside what a database search can return and are the next layer's
+problem, not the cap's. `EGM_RETRIEVAL_CAP` stays as the knob for a cheaper run. **Consequences:**
+Screening cost scales with the real match count: an infliximab run now screens on the order of
+18,000 PubMed records across its four queries instead of 1,200, which is minutes of model time and
+the real price of recall. The provenance panel's "capped" marker now means PubMed could not return
+more, which is rare and worth a reader's attention. EGM-38 (adaptive stopping by screening yield)
+is the principled way to spend less than the ceiling and is unchanged by this.
+

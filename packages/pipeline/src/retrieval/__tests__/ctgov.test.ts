@@ -166,14 +166,14 @@ describe("clinicaltrials.gov retrieval — cap, paging and honest counts", () =>
     return Array.from({ length: n }, (_, i) => `NCT${prefix}${String(i).padStart(4, "0")}`);
   }
 
-  it("asks for a total count, relevance order, and the cap as the page size", async () => {
+  it("asks for a total count, relevance order, and the page-size ceiling (the default cap is above it)", async () => {
     const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify(page(["NCT00000001"], { totalCount: 1 })), { status: 200 }));
     const http = createHttp({ fetch: fetchMock });
     await retrieveCtgov("ustekinumab", { http });
     const url = new URL(fetchMock.mock.calls[0]![0] as string);
     expect(url.searchParams.get("countTotal")).toBe("true");
     expect(url.searchParams.get("sort")).toBe("@relevance");
-    expect(url.searchParams.get("pageSize")).toBe("300");
+    expect(url.searchParams.get("pageSize")).toBe("1000"); // the default cap (10,000) exceeds the API's pageSize ceiling of 1,000, so one page asks for 1,000
     expect(url.searchParams.get("pageToken")).toBeNull();
   });
 

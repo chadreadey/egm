@@ -20,7 +20,7 @@ Drug names are the recall trap: ustekinumab = Stelara = Wezlana = ABP 654 = uste
 
 ## Ceiling (EGM-37, ADR-026)
 
-Every query is asked for up to **300 records, relevance-ordered** (`EGM_RETRIEVAL_CAP`; PubMed `sort=relevance`, ClinicalTrials.gov `sort=@relevance` — the v2 API returns studies in no order at all unless asked). PubMed: one `esearch` for the id list, `efetch` in chunks of 100. ClinicalTrials.gov: `countTotal=true`, `pageSize` up to the API's 1,000, following `nextPageToken` until the cap.
+Every query is asked for up to **10,000 records, relevance-ordered** (`EGM_RETRIEVAL_CAP`, default the E-utilities ceiling since ADR-031; the earlier default of 300 cost 30 of 68 reachable gold studies; PubMed `sort=relevance`, ClinicalTrials.gov `sort=@relevance` — the v2 API returns studies in no order at all unless asked). PubMed: one `esearch` for the id list, `efetch` in chunks of 100. ClinicalTrials.gov: `countTotal=true`, `pageSize` up to the API's 1,000, following `nextPageToken` until the cap.
 
 Before this, each source returned a single page of 20 and the run reported the page as the result set. The stored ustekinumab run matched 214 / 122 / 52 on its PubMed queries and 290 on ClinicalTrials.gov; it screened 20 of each. That is an FM-1 feed: a cell reads GAP because the evidence was never fetched.
 

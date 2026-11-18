@@ -56,7 +56,7 @@ describe("retrieve", () => {
       query_string: 'ustekinumab[tiab] AND "psoriatic arthritis"[mesh]',
       hit_count: 23,
       fetched_count: 3,
-      cap: 300,
+      cap: 10_000,
       executed_at: "2026-09-07T12:00:00.000Z",
     });
     expect(result.executed[1]).toEqual({
@@ -64,7 +64,7 @@ describe("retrieve", () => {
       query_string: "ustekinumab AND psoriatic arthritis",
       hit_count: 2,
       fetched_count: 2,
-      cap: 300,
+      cap: 10_000,
       executed_at: "2026-09-07T12:00:00.000Z",
     });
 

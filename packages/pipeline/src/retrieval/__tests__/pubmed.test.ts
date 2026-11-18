@@ -76,14 +76,14 @@ describe("pubmed retrieval — cap and chunking", () => {
     return `<PubmedArticle><MedlineCitation><PMID>${pmid}</PMID><Article><ArticleTitle>Study ${pmid}</ArticleTitle></Article></MedlineCitation></PubmedArticle>`;
   }
 
-  it("esearch asks for relevance order and the default cap of 300", async () => {
+  it("esearch asks for relevance order and the default cap, the E-utilities ceiling (ADR-031)", async () => {
     const esearchFixture = await readFixture("esearch-ustekinumab.json");
     const fetchMock = vi.fn(async (_url: string) => new Response(esearchFixture, { status: 200 }));
     const http = createHttp({ fetch: fetchMock });
     await esearch("ustekinumab", { http, config });
     const url = new URL(fetchMock.mock.calls[0]![0] as string);
     expect(url.searchParams.get("sort")).toBe("relevance");
-    expect(url.searchParams.get("retmax")).toBe("300");
+    expect(url.searchParams.get("retmax")).toBe("10000");
   });
 
   it("esearch clamps retmax to E-utilities' 10,000 ceiling", async () => {
