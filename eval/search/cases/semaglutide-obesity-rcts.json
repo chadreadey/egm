@@ -1,0 +1,164 @@
+{
+  "case_id": "semaglutide-obesity-rcts",
+  "schema_version": 1,
+  "headline": true,
+  "drug": {
+    "query_name": "semaglutide",
+    "also_known_as": [
+      "Wegovy",
+      "Ozempic",
+      "NN9536"
+    ]
+  },
+  "indication": "Overweight or obesity without diabetes (randomised controlled trials)",
+  "review": {
+    "citation": "Gao X, Hua X, Wang X, Xu W, Zhang Y, Shi C, Gu M. Efficacy and safety of semaglutide on weight loss in obese or overweight patients without diabetes: a systematic review and meta-analysis of randomized controlled trials. Front Pharmacol. 2022;13:935823.",
+    "pmid": "36188627",
+    "pmcid": "PMC9515581",
+    "doi": "10.3389/fphar.2022.935823",
+    "review_type": "systematic",
+    "search_date": "2022-05-02",
+    "databases": [
+      "PubMed",
+      "Cochrane Library",
+      "EMBASE",
+      "ClinicalTrials.gov"
+    ],
+    "search_strings": [
+      "Terms: obesity, semaglutide, randomized controlled trial. Full strategy in Supplementary Table S1 (not transcribed)"
+    ],
+    "limits": "English; RCTs",
+    "included_count_stated": "8 RCTs"
+  },
+  "scope_note": "Every item has both a PMID and a trial registration, so this case tests whether either route finds each trial.",
+  "items": [
+    {
+      "item_id": "semaglutide-obesity-rcts:inc1",
+      "label": "STEP 1 (Wilding 2021)",
+      "ids": {
+        "pmid": "33567185",
+        "nct": "NCT03548935"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc2",
+      "label": "STEP 3 (Wadden 2021)",
+      "ids": {
+        "pmid": "33625476",
+        "nct": "NCT03611582"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc3",
+      "label": "STEP 4 (Rubino 2021)",
+      "ids": {
+        "pmid": "33755728",
+        "nct": "NCT03548987"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc4",
+      "label": "STEP 8 (Rubino 2022)",
+      "ids": {
+        "pmid": "35015037",
+        "nct": "NCT04074161"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc5",
+      "label": "O'Neil 2018",
+      "ids": {
+        "pmid": "30122305",
+        "nct": "NCT02453711"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc6",
+      "label": "Friedrichsen 2021",
+      "ids": {
+        "pmid": "33269530",
+        "nct": "NCT03842202"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc7",
+      "label": "Hjerpsted 2018",
+      "ids": {
+        "pmid": "28941314",
+        "nct": "NCT02079870"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "semaglutide-obesity-rcts:inc8",
+      "label": "Jensterle 2021",
+      "ids": {
+        "pmid": "34217774",
+        "nct": "NCT04263415"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    }
+  ]
+}

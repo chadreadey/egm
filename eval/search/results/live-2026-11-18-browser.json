@@ -1,0 +1,1888 @@
+{
+  "mode": "live",
+  "cases": [
+    {
+      "case_id": "adalimumab-biosimilars-ra-narrative",
+      "headline": false,
+      "mode": "live",
+      "recall": {
+        "numerator": 7,
+        "denominator": 13,
+        "value": 0.5384615384615384
+      },
+      "indexed_recall": {
+        "numerator": 7,
+        "denominator": 12,
+        "value": 0.5833333333333334
+      },
+      "reachable_recall": {
+        "numerator": 7,
+        "denominator": 12,
+        "value": 0.5833333333333334
+      },
+      "grey_recall": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5
+      },
+      "synonym_only_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "lost_to_cap": 5,
+      "found_via_pubmed": 3,
+      "found_via_ctgov_only": 4,
+      "misses_by_reason": {
+        "beyond_cap": 5,
+        "no_database_id": 1
+      },
+      "items": [
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item1",
+          "label": "ABP 501 phase 3",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed",
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item2",
+          "label": "ABP 501 open-label extension",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item3",
+          "label": "BI 695501 extension",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item4",
+          "label": "BI 695501 phase 3",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item5",
+          "label": "SB5 phase 3",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item6",
+          "label": "SB5 switching",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item7",
+          "label": "SDZ-ADL (GP2017)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item8",
+          "label": "Wiland 2018, Arthritis Rheumatol 70 Suppl 10 (GP2017)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item9",
+          "label": "MSB11022",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed",
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item10",
+          "label": "FKB327 phase 3",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item11",
+          "label": "FKB327 long-term",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item12",
+          "label": "PF-06410293",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed",
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "adalimumab-biosimilars-ra-narrative:item13",
+          "label": "Fleischmann 2020, Ann Rheum Dis 79 Suppl 1:1439 (AB0289)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        }
+      ]
+    },
+    {
+      "case_id": "dupilumab-ad-cost-effectiveness",
+      "headline": true,
+      "mode": "live",
+      "recall": {
+        "numerator": 4,
+        "denominator": 11,
+        "value": 0.36363636363636365
+      },
+      "indexed_recall": {
+        "numerator": 4,
+        "denominator": 6,
+        "value": 0.6666666666666666
+      },
+      "reachable_recall": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1
+      },
+      "grey_recall": {
+        "numerator": 1,
+        "denominator": 8,
+        "value": 0.125
+      },
+      "synonym_only_recall": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0
+      },
+      "lost_to_cap": 0,
+      "found_via_pubmed": 4,
+      "found_via_ctgov_only": 0,
+      "misses_by_reason": {
+        "outcome_filter_miss": 1,
+        "no_database_id": 5,
+        "drug_name_miss": 1
+      },
+      "items": [
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref12",
+          "label": "NICE TA534 (2018), dupilumab for moderate to severe atopic dermatitis",
+          "kind": "hta_report",
+          "grey": true,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "outcome_filter_miss"
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref13",
+          "label": "Heinz 2022, J Med Econ (upadacitinib vs dupilumab)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref14",
+          "label": "Kuznik 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref16",
+          "label": "Zimmermann 2018, J Drugs Dermatol",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref18",
+          "label": "Fanelli 2020, Value Health abstract",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref19",
+          "label": "Pedone 2020 abstract",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref20",
+          "label": "CADTH 2018 pharmacoeconomic review report, dupilumab",
+          "kind": "hta_report",
+          "grey": true,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref22",
+          "label": "CADTH 2020 pharmacoeconomic report",
+          "kind": "hta_report",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref24",
+          "label": "ICER 2017 draft evidence report, atopic dermatitis",
+          "kind": "hta_report",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref25",
+          "label": "ICER 2021 final evidence report, atopic dermatitis",
+          "kind": "hta_report",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "dupilumab-ad-cost-effectiveness:ref26",
+          "label": "NICE TA681 (2021) baricitinib, dupilumab as comparator",
+          "kind": "hta_report",
+          "grey": true,
+          "synonym_only": true,
+          "indexed": true,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "drug_name_miss"
+        }
+      ]
+    },
+    {
+      "case_id": "etanercept-sb4-rwe",
+      "headline": true,
+      "mode": "live",
+      "recall": {
+        "numerator": 1,
+        "denominator": 31,
+        "value": 0.03225806451612903
+      },
+      "indexed_recall": {
+        "numerator": 1,
+        "denominator": 8,
+        "value": 0.125
+      },
+      "reachable_recall": {
+        "numerator": 1,
+        "denominator": 6,
+        "value": 0.16666666666666666
+      },
+      "grey_recall": {
+        "numerator": 0,
+        "denominator": 23,
+        "value": 0
+      },
+      "synonym_only_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "lost_to_cap": 5,
+      "found_via_pubmed": 1,
+      "found_via_ctgov_only": 0,
+      "misses_by_reason": {
+        "outcome_filter_miss": 2,
+        "beyond_cap": 5,
+        "no_database_id": 23
+      },
+      "items": [
+        {
+          "item_id": "etanercept-sb4-rwe:ref8",
+          "label": "Sigurdardottir 2019 (letter)",
+          "kind": "letter",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "outcome_filter_miss"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref19",
+          "label": "Di Giuseppe 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "outcome_filter_miss"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref20",
+          "label": "Egeberg 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref21",
+          "label": "Glintborg 2019",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref22",
+          "label": "Pescitelli 2019",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref23",
+          "label": "Scherlinger 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref24",
+          "label": "Tweehuysen 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref25",
+          "label": "Gisondi 2018 (letter)",
+          "kind": "letter",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref26",
+          "label": "De Cock 2018, Rheumatology 57 Suppl 3:iii148",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref27",
+          "label": "De Cock 2018, Arthritis Rheumatol 70 Suppl 10:2539",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref28",
+          "label": "Baganz 2018, Arthritis Rheumatol abstract 2512",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref29",
+          "label": "Rabbitts 2017, Rheumatology abstract ii132",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref30",
+          "label": "Steel 2018, Ann Rheum Dis 77:321",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref31",
+          "label": "Haugeberg 2018, Ann Rheum Dis abstract 1383",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref32",
+          "label": "Shah 2018, Rheumatology abstract iii68",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref33",
+          "label": "Holroyd 2017, Ann Rheum Dis abstract 1180",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref34",
+          "label": "Szlumper 2017, Rheumatology abstract ii139",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref35",
+          "label": "Al Tabaa 2018, Ann Rheum Dis abstract 960",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref36",
+          "label": "Shah 2018, Rheumatology abstract iii143",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref37",
+          "label": "Alkoky 2018, Arthritis Rheumatol abstract 2511",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref38",
+          "label": "Brites 2018, Arthritis Rheumatol abstract 2534",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref39",
+          "label": "Dyball 2017, Arthritis Rheumatol abstract 2447",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref40",
+          "label": "Kruger 2018, Arthritis Rheumatol abstract 2537",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref41",
+          "label": "Ma 2018, Ann Rheum Dis abstract 1386",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref42",
+          "label": "Muskens 2018, Ann Rheum Dis abstract 1399",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref43",
+          "label": "Rajamani 2018, Arthritis Rheumatol abstract 2513",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref44",
+          "label": "Alten 2018, Ann Rheum Dis abstract 961",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref45",
+          "label": "De Cock 2018, Ann Rheum Dis abstract 485 (JIA)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref46",
+          "label": "Madenidou 2018, Arthritis Rheumatol abstract 2533",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref47",
+          "label": "Patel 2018, Rheumatology abstract iii199",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "etanercept-sb4-rwe:ref48",
+          "label": "Smith 2018, Rheumatology abstract iii64",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        }
+      ]
+    },
+    {
+      "case_id": "evolocumab-cost-effectiveness",
+      "headline": true,
+      "mode": "live",
+      "recall": {
+        "numerator": 14,
+        "denominator": 16,
+        "value": 0.875
+      },
+      "indexed_recall": {
+        "numerator": 14,
+        "denominator": 16,
+        "value": 0.875
+      },
+      "reachable_recall": {
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1
+      },
+      "grey_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "synonym_only_recall": {
+        "numerator": 0,
+        "denominator": 2,
+        "value": 0
+      },
+      "lost_to_cap": 0,
+      "found_via_pubmed": 14,
+      "found_via_ctgov_only": 0,
+      "misses_by_reason": {
+        "drug_name_miss": 2
+      },
+      "items": [
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc1",
+          "label": "Alghamdi 2021 (Saudi Arabia)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc2",
+          "label": "Borissov 2018 (Bulgaria, HeFH)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc3",
+          "label": "Fonarow 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc4",
+          "label": "Gregoire 2022 (Canada)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc5",
+          "label": "Kodera 2018 (Japan)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": true,
+          "indexed": true,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "drug_name_miss"
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc6",
+          "label": "Kumar 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": true,
+          "indexed": true,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "drug_name_miss"
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc7",
+          "label": "Lee 2018 (Canada, FOURIER)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc8",
+          "label": "Liang 2020 (China, MI)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc9",
+          "label": "Michaeli 2022 (multi-drug)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc10",
+          "label": "Michaeli 2022 (Germany, lipid-lowering therapies)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc11",
+          "label": "Villa 2017 (Spain)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc12",
+          "label": "Xi 2022 (China, ACS)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc13",
+          "label": "Xie 2022 (China)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc14",
+          "label": "Fonarow 2019 (update)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc15",
+          "label": "Gandra 2016 (US)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "evolocumab-cost-effectiveness:inc16",
+          "label": "Landmesser 2020 (Sweden)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "infliximab-ctp13-ibd-switch",
+      "headline": true,
+      "mode": "live",
+      "recall": {
+        "numerator": 5,
+        "denominator": 49,
+        "value": 0.10204081632653061
+      },
+      "indexed_recall": {
+        "numerator": 5,
+        "denominator": 24,
+        "value": 0.20833333333333334
+      },
+      "reachable_recall": {
+        "numerator": 5,
+        "denominator": 24,
+        "value": 0.20833333333333334
+      },
+      "grey_recall": {
+        "numerator": 1,
+        "denominator": 27,
+        "value": 0.037037037037037035
+      },
+      "synonym_only_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "lost_to_cap": 19,
+      "found_via_pubmed": 4,
+      "found_via_ctgov_only": 1,
+      "misses_by_reason": {
+        "beyond_cap": 19,
+        "no_database_id": 25
+      },
+      "items": [
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref10",
+          "label": "Jorgensen 2017, Lancet (NOR-SWITCH)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref11",
+          "label": "Jorgensen 2017, DDW Abstract 249 (NOR-SWITCH IBD subgroup)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref12",
+          "label": "Jorgensen 2018, ECCO P483 (NOR-SWITCH extension)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref13",
+          "label": "Kim YH 2017, DDW Abstract 248 (CT-P13 vs Remicade in Crohn's disease)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref14",
+          "label": "Volkers 2017, UEGW P0409 (SIMILAR trial)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref15",
+          "label": "Strik 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref16",
+          "label": "Sieczkowska 2016",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref17",
+          "label": "Park 2015",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref18",
+          "label": "Kang YS 2015",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref19",
+          "label": "Jung 2015",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref20",
+          "label": "Arguelles-Arias 2017, Eur J Gastroenterol Hepatol",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref21",
+          "label": "Schmitz 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref22",
+          "label": "Ratnakumaran 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref23",
+          "label": "Guerrero Puente 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref24",
+          "label": "Fiorino 2017 (PROSIT-BIO)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref25",
+          "label": "Binkhorst 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref26",
+          "label": "Smits 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref27",
+          "label": "Smits 2016",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref28",
+          "label": "Razanskaite 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref29",
+          "label": "Kang B 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref30",
+          "label": "Buer 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref31",
+          "label": "Avouac 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref32",
+          "label": "Kolar 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref33",
+          "label": "Fiorino 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref34",
+          "label": "Eberl 2017",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref35",
+          "label": "Arguelles-Arias 2017, Dig Dis Sci",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref36",
+          "label": "Bettey 2016, ECCO DOP029",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref37",
+          "label": "Choe 2017, ECCO P500",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref38",
+          "label": "Choe 2017, ECCO P487",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref39",
+          "label": "Daperno 2018, ECCO P588",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref40",
+          "label": "Diaz Hernandez 2016, ECCO P449",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref41",
+          "label": "Guerra Veloz 2016, ECCO P600 (Remsima in UC)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref42",
+          "label": "Guerra Veloz 2016, ECCO P452 (Remsima in Crohn's)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref43",
+          "label": "Guerra Veloz 2018, ECCO P519",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref44",
+          "label": "Guidi 2017, ECCO OP005",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref45",
+          "label": "Hamanaka 2016, ECCO P329",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref46",
+          "label": "Hlavaty 2016, ECCO P655",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref47",
+          "label": "Hoivik 2018, ECCO P705",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref48",
+          "label": "Huoponen 2017, ECCO P685",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref49",
+          "label": "Ilias 2018, ECCO P694",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref50",
+          "label": "Kierkus 2015, DDW Tu1081",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref51",
+          "label": "Nugent 2017, ECCO P430",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref52",
+          "label": "Petitdidier 2018, ECCO P528",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref53",
+          "label": "Pierik 2018, ECCO P464",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref54",
+          "label": "Rodriguez Gonzalez 2017, ECCO P629",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref55",
+          "label": "Sieczkowska 2016, ECCO P617",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref56",
+          "label": "Sladek 2017, ECCO P661",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref57",
+          "label": "Smits 2018, ECCO P490",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        },
+        {
+          "item_id": "infliximab-ctp13-ibd-switch:ref58",
+          "label": "Suk 2015, ECCO P540 (Remsima)",
+          "kind": "conference_abstract",
+          "grey": true,
+          "synonym_only": null,
+          "indexed": false,
+          "reachable": false,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "no_database_id"
+        }
+      ]
+    },
+    {
+      "case_id": "semaglutide-obesity-rcts",
+      "headline": true,
+      "mode": "live",
+      "recall": {
+        "numerator": 5,
+        "denominator": 8,
+        "value": 0.625
+      },
+      "indexed_recall": {
+        "numerator": 5,
+        "denominator": 8,
+        "value": 0.625
+      },
+      "reachable_recall": {
+        "numerator": 5,
+        "denominator": 8,
+        "value": 0.625
+      },
+      "grey_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "synonym_only_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "lost_to_cap": 3,
+      "found_via_pubmed": 2,
+      "found_via_ctgov_only": 3,
+      "misses_by_reason": {
+        "beyond_cap": 3
+      },
+      "items": [
+        {
+          "item_id": "semaglutide-obesity-rcts:inc1",
+          "label": "STEP 1 (Wilding 2021)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc2",
+          "label": "STEP 3 (Wadden 2021)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc3",
+          "label": "STEP 4 (Rubino 2021)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc4",
+          "label": "STEP 8 (Rubino 2022)",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc5",
+          "label": "O'Neil 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "pubmed"
+          ]
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc6",
+          "label": "Friedrichsen 2021",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc7",
+          "label": "Hjerpsted 2018",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": false,
+          "found_via": [],
+          "miss_reason": "beyond_cap"
+        },
+        {
+          "item_id": "semaglutide-obesity-rcts:inc8",
+          "label": "Jensterle 2021",
+          "kind": "journal_article",
+          "grey": false,
+          "synonym_only": false,
+          "indexed": true,
+          "reachable": true,
+          "found": true,
+          "found_via": [
+            "clinicaltrials.gov"
+          ]
+        }
+      ]
+    }
+  ],
+  "headline": {
+    "cases": 5,
+    "micro_recall": {
+      "numerator": 29,
+      "denominator": 115,
+      "value": 0.25217391304347825
+    },
+    "macro_recall": 0.39958704889580465,
+    "micro_indexed_recall": {
+      "numerator": 29,
+      "denominator": 62,
+      "value": 0.46774193548387094
+    },
+    "micro_reachable_recall": {
+      "numerator": 29,
+      "denominator": 56,
+      "value": 0.5178571428571429
+    },
+    "micro_grey_recall": {
+      "numerator": 2,
+      "denominator": 58,
+      "value": 0.034482758620689655
+    },
+    "micro_synonym_only_recall": {
+      "numerator": 0,
+      "denominator": 3,
+      "value": 0
+    },
+    "lost_to_cap": 27,
+    "found_via_ctgov_only": 4,
+    "misses_by_reason": {
+      "outcome_filter_miss": 3,
+      "no_database_id": 53,
+      "drug_name_miss": 3,
+      "beyond_cap": 27
+    }
+  },
+  "all": {
+    "cases": 6,
+    "micro_recall": {
+      "numerator": 36,
+      "denominator": 128,
+      "value": 0.28125
+    },
+    "macro_recall": 0.42273279715676026,
+    "micro_indexed_recall": {
+      "numerator": 36,
+      "denominator": 74,
+      "value": 0.4864864864864865
+    },
+    "micro_reachable_recall": {
+      "numerator": 36,
+      "denominator": 68,
+      "value": 0.5294117647058824
+    },
+    "micro_grey_recall": {
+      "numerator": 3,
+      "denominator": 60,
+      "value": 0.05
+    },
+    "micro_synonym_only_recall": {
+      "numerator": 0,
+      "denominator": 3,
+      "value": 0
+    },
+    "lost_to_cap": 32,
+    "found_via_ctgov_only": 8,
+    "misses_by_reason": {
+      "beyond_cap": 32,
+      "no_database_id": 54,
+      "outcome_filter_miss": 3,
+      "drug_name_miss": 3
+    }
+  }
+}

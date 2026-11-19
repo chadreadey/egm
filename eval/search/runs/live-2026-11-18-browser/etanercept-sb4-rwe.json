@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "case_id": "etanercept-sb4-rwe",
+  "mode": "live",
+  "captured_at": "2026-11-18",
+  "provenance": "Captured 2026-11-18 by hand in a browser against the live PubMed E-utilities and ClinicalTrials.gov v2 APIs, using the exact query strings the repo's buildQueriesForSubject produces (expandDrug with the bundled biosimilar fixture, no RxNorm). Same cap (300 per query) and same relevance sort as retrieve(). This is not an end-to-end run of the node pipeline; the laptop runner (packages/pipeline/src/searchgold/cli.ts) does that.",
+  "queries": [
+    {
+      "source": "pubmed",
+      "query_string": "(\"etanercept\" OR \"Enbrel\") AND ((\"Treatment Outcome\"[MeSH] OR effectiveness[tiab] OR efficacy[tiab] OR \"response rate\"[tiab] OR remission[tiab] OR survival[tiab]) OR (\"Medication Adherence\"[MeSH] OR adherence[tiab] OR persistence[tiab] OR \"treatment discontinuation\"[tiab]))",
+      "cap": 300,
+      "hit_count": 5231,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [
+        "30093238"
+      ]
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"etanercept\" OR \"Enbrel\") AND ((\"Drug-Related Side Effects and Adverse Reactions\"[MeSH] OR \"adverse event*\"[tiab] OR safety[tiab] OR toxicity[tiab]) OR (immunogenicity[tiab] OR \"anti-drug antibod*\"[tiab] OR \"Antibodies, Neutralizing\"[MeSH]))",
+      "cap": 300,
+      "hit_count": 2785,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [],
+      "gold_ids_reachable": [
+        "30610544",
+        "29094341"
+      ]
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"etanercept\" OR \"Enbrel\") AND ((\"Hospitalization\"[MeSH] OR \"Length of Stay\"[MeSH] OR \"Health Resources\"[MeSH] OR \"resource utilization\"[tiab] OR \"health care utilization\"[tiab] OR \"healthcare utilization\"[tiab] OR \"hospital admission*\"[tiab]) OR (\"Costs and Cost Analysis\"[MeSH] OR cost*[tiab] OR \"Cost-Benefit Analysis\"[MeSH]))",
+      "cap": 300,
+      "hit_count": 926,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [],
+      "gold_ids_reachable": []
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"etanercept\" OR \"Enbrel\") AND ((\"Quality of Life\"[MeSH] OR \"Patient Reported Outcome Measures\"[MeSH] OR \"quality of life\"[tiab] OR \"patient-reported\"[tiab]))",
+      "cap": 300,
+      "hit_count": 708,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [],
+      "gold_ids_reachable": []
+    },
+    {
+      "source": "clinicaltrials.gov",
+      "query_string": "(\"etanercept\" OR \"Enbrel\")",
+      "cap": 300,
+      "hit_count": 571,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [],
+      "gold_ids_reachable": []
+    }
+  ],
+  "diagnostics": {
+    "pubmed_reachable": [
+      "29094341",
+      "29609207",
+      "30093238",
+      "30187461",
+      "30396903",
+      "30610544"
+    ],
+    "pubmed_drug_clause_matches_but_outcome_filters_drop": [
+      "29633865",
+      "30584923"
+    ],
+    "pubmed_drug_clause_misses": [],
+    "ctgov_reachable": []
+  },
+  "notes": [
+    "not checked per query; q1 must contain at least 30187461, 30093238, 30396903, 29609207 because q2-q4 do not"
+  ]
+}

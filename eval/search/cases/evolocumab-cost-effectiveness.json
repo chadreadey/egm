@@ -1,0 +1,287 @@
+{
+  "case_id": "evolocumab-cost-effectiveness",
+  "schema_version": 1,
+  "headline": true,
+  "drug": {
+    "query_name": "evolocumab",
+    "also_known_as": [
+      "Repatha",
+      "AMG 145",
+      "PCSK9 inhibitor"
+    ]
+  },
+  "indication": "Hypercholesterolaemia and atherosclerotic cardiovascular disease (economic evaluations)",
+  "review": {
+    "citation": "Ghadimi N, Daroudi R, Shabaninejad H, et al. Cost-effectiveness of evolocumab in cardiovascular disease: a systematic review. Curr Ther Res Clin Exp. 2024;101:100758.",
+    "pmid": "39469092",
+    "pmcid": "PMC11513655",
+    "doi": "10.1016/j.curtheres.2024.100758",
+    "review_type": "systematic",
+    "search_date": "2023-03",
+    "databases": [
+      "Cochrane Library",
+      "EMBASE",
+      "PubMed",
+      "ProQuest",
+      "Web of Science",
+      "reference lists"
+    ],
+    "search_strings": [
+      "Full PubMed strategy is in the review's supplement (not transcribed)"
+    ],
+    "limits": "English, full-text economic evaluations; abstracts excluded. PROSPERO CRD42022356613",
+    "included_count_stated": "16"
+  },
+  "scope_note": "Items are the 16 included economic evaluations. Item numbering follows the review's included-studies table order, not its reference numbers.",
+  "items": [
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc1",
+      "label": "Alghamdi 2021 (Saudi Arabia)",
+      "ids": {
+        "pmid": "34582002"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc2",
+      "label": "Borissov 2018 (Bulgaria, HeFH)",
+      "ids": {
+        "pmid": "29321830"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc3",
+      "label": "Fonarow 2017",
+      "ids": {
+        "pmid": "28832867"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc4",
+      "label": "Gregoire 2022 (Canada)",
+      "ids": {
+        "pmid": "35604523"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc5",
+      "label": "Kodera 2018 (Japan)",
+      "ids": {
+        "pmid": "30033948"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": true,
+      "names_in_record": [
+        "PCSK9 inhibitor"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc6",
+      "label": "Kumar 2018",
+      "ids": {
+        "pmid": "29731350"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": true,
+      "names_in_record": [
+        "PCSK9 inhibitors"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc7",
+      "label": "Lee 2018 (Canada, FOURIER)",
+      "ids": {
+        "pmid": "29622685"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc8",
+      "label": "Liang 2020 (China, MI)",
+      "ids": {
+        "pmid": "33090294"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc9",
+      "label": "Michaeli 2022 (multi-drug)",
+      "ids": {
+        "pmid": "35819632"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc10",
+      "label": "Michaeli 2022 (Germany, lipid-lowering therapies)",
+      "ids": {
+        "pmid": "35015186"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "names_in_record": [
+        "lipid-lowering therapies"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc11",
+      "label": "Villa 2017 (Spain)",
+      "ids": {
+        "pmid": "28366593"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc12",
+      "label": "Xi 2022 (China, ACS)",
+      "ids": {
+        "pmid": "35467312"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc13",
+      "label": "Xie 2022 (China)",
+      "ids": {
+        "pmid": "36371480"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc14",
+      "label": "Fonarow 2019 (update)",
+      "ids": {
+        "pmid": "31166576"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc15",
+      "label": "Gandra 2016 (US)",
+      "ids": {
+        "pmid": "27092712"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "evolocumab-cost-effectiveness:inc16",
+      "label": "Landmesser 2020 (Sweden)",
+      "ids": {
+        "pmid": "33063111"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    }
+  ]
+}

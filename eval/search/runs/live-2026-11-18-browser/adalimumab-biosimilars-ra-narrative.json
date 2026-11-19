@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "case_id": "adalimumab-biosimilars-ra-narrative",
+  "mode": "live",
+  "captured_at": "2026-11-18",
+  "provenance": "Captured 2026-11-18 by hand in a browser against the live PubMed E-utilities and ClinicalTrials.gov v2 APIs, using the exact query strings the repo's buildQueriesForSubject produces (expandDrug with the bundled biosimilar fixture, no RxNorm). Same cap (300 per query) and same relevance sort as retrieve(). This is not an end-to-end run of the node pipeline; the laptop runner (packages/pipeline/src/searchgold/cli.ts) does that.",
+  "queries": [
+    {
+      "source": "pubmed",
+      "query_string": "(\"adalimumab\" OR \"adalimumab-afzb\" OR \"adalimumab-atto\" OR \"adalimumab-adbm\" OR \"adalimumab-bwwd\" OR \"adalimumab-fkjp\" OR \"adalimumab-adaz\" OR \"adalimumab-aacf\" OR \"adalimumab-ryvk\" OR \"adalimumab-aaty\" OR \"adalimumab-aqvh\" OR \"Abrilada\" OR \"Amjevita\" OR \"Cyltezo\" OR \"Hadlima\" OR \"Hulio\" OR \"Humira\" OR \"Hyrimoz\" OR \"Idacio\" OR \"Simlandi\" OR \"Yuflyma\" OR \"Yusimry\") AND ((\"Treatment Outcome\"[MeSH] OR effectiveness[tiab] OR efficacy[tiab] OR \"response rate\"[tiab] OR remission[tiab] OR survival[tiab]) OR (\"Medication Adherence\"[MeSH] OR adherence[tiab] OR persistence[tiab] OR \"treatment discontinuation\"[tiab]))",
+      "cap": 300,
+      "hit_count": 7505,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": []
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"adalimumab\" OR \"adalimumab-afzb\" OR \"adalimumab-atto\" OR \"adalimumab-adbm\" OR \"adalimumab-bwwd\" OR \"adalimumab-fkjp\" OR \"adalimumab-adaz\" OR \"adalimumab-aacf\" OR \"adalimumab-ryvk\" OR \"adalimumab-aaty\" OR \"adalimumab-aqvh\" OR \"Abrilada\" OR \"Amjevita\" OR \"Cyltezo\" OR \"Hadlima\" OR \"Hulio\" OR \"Humira\" OR \"Hyrimoz\" OR \"Idacio\" OR \"Simlandi\" OR \"Yuflyma\" OR \"Yusimry\") AND ((\"Drug Substitution\"[MeSH] OR switch*[tiab] OR \"switch-back\"[tiab]) OR (\"Drug-Related Side Effects and Adverse Reactions\"[MeSH] OR \"adverse event*\"[tiab] OR safety[tiab] OR toxicity[tiab]))",
+      "cap": 300,
+      "hit_count": 4421,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": []
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"adalimumab\" OR \"adalimumab-afzb\" OR \"adalimumab-atto\" OR \"adalimumab-adbm\" OR \"adalimumab-bwwd\" OR \"adalimumab-fkjp\" OR \"adalimumab-adaz\" OR \"adalimumab-aacf\" OR \"adalimumab-ryvk\" OR \"adalimumab-aaty\" OR \"adalimumab-aqvh\" OR \"Abrilada\" OR \"Amjevita\" OR \"Cyltezo\" OR \"Hadlima\" OR \"Hulio\" OR \"Humira\" OR \"Hyrimoz\" OR \"Idacio\" OR \"Simlandi\" OR \"Yuflyma\" OR \"Yusimry\") AND ((immunogenicity[tiab] OR \"anti-drug antibod*\"[tiab] OR \"Antibodies, Neutralizing\"[MeSH]) OR (\"Hospitalization\"[MeSH] OR \"Length of Stay\"[MeSH] OR \"Health Resources\"[MeSH] OR \"resource utilization\"[tiab] OR \"health care utilization\"[tiab] OR \"healthcare utilization\"[tiab] OR \"hospital admission*\"[tiab]))",
+      "cap": 300,
+      "hit_count": 915,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [
+        "30111357",
+        "31396834",
+        "28584187"
+      ],
+      "gold_ids_reachable": [
+        "33119861",
+        "32371430",
+        "31831079",
+        "31396834",
+        "31387417",
+        "30922373",
+        "30111357",
+        "29514803",
+        "29439289",
+        "28950421",
+        "28584187"
+      ]
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"adalimumab\" OR \"adalimumab-afzb\" OR \"adalimumab-atto\" OR \"adalimumab-adbm\" OR \"adalimumab-bwwd\" OR \"adalimumab-fkjp\" OR \"adalimumab-adaz\" OR \"adalimumab-aacf\" OR \"adalimumab-ryvk\" OR \"adalimumab-aaty\" OR \"adalimumab-aqvh\" OR \"Abrilada\" OR \"Amjevita\" OR \"Cyltezo\" OR \"Hadlima\" OR \"Hulio\" OR \"Humira\" OR \"Hyrimoz\" OR \"Idacio\" OR \"Simlandi\" OR \"Yuflyma\" OR \"Yusimry\") AND ((\"Costs and Cost Analysis\"[MeSH] OR cost*[tiab] OR \"Cost-Benefit Analysis\"[MeSH]) OR (\"Quality of Life\"[MeSH] OR \"Patient Reported Outcome Measures\"[MeSH] OR \"quality of life\"[tiab] OR \"patient-reported\"[tiab]))",
+      "cap": 300,
+      "hit_count": 2175,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": null,
+      "gold_ids_reachable": [
+        "31396834"
+      ]
+    },
+    {
+      "source": "clinicaltrials.gov",
+      "query_string": "(\"adalimumab\" OR \"adalimumab-afzb\" OR \"adalimumab-atto\" OR \"adalimumab-adbm\" OR \"adalimumab-bwwd\" OR \"adalimumab-fkjp\" OR \"adalimumab-adaz\" OR \"adalimumab-aacf\" OR \"adalimumab-ryvk\" OR \"adalimumab-aaty\" OR \"adalimumab-aqvh\" OR \"Abrilada\" OR \"Amjevita\" OR \"Cyltezo\" OR \"Hadlima\" OR \"Hulio\" OR \"Humira\" OR \"Hyrimoz\" OR \"Idacio\" OR \"Simlandi\" OR \"Yuflyma\" OR \"Yusimry\")",
+      "cap": 300,
+      "hit_count": 888,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [
+        "NCT01970475",
+        "NCT02744755",
+        "NCT02167139",
+        "NCT02480153",
+        "NCT03052322",
+        "NCT02137226",
+        "NCT02260791"
+      ],
+      "gold_ids_reachable": [
+        "NCT01970475",
+        "NCT02260791",
+        "NCT03052322",
+        "NCT02480153",
+        "NCT02167139",
+        "NCT02137226",
+        "NCT02744755"
+      ]
+    }
+  ],
+  "diagnostics": {
+    "pubmed_reachable": [
+      "28584187",
+      "28950421",
+      "29439289",
+      "29514803",
+      "30111357",
+      "30922373",
+      "31387417",
+      "31396834",
+      "31831079",
+      "32371430",
+      "33119861"
+    ],
+    "pubmed_drug_clause_matches_but_outcome_filters_drop": [],
+    "pubmed_drug_clause_misses": [],
+    "ctgov_reachable": [
+      "NCT01970475",
+      "NCT02137226",
+      "NCT02167139",
+      "NCT02260791",
+      "NCT02480153",
+      "NCT02744755",
+      "NCT03052322"
+    ]
+  },
+  "notes": [
+    "q4's top list not read: its only gold member (31396834) was already inside q3's top 300. q1 and q2 top 300 checked for all 11 gold PMIDs: none present."
+  ]
+}

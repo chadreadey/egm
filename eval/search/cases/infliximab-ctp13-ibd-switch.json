@@ -1,0 +1,744 @@
+{
+  "case_id": "infliximab-ctp13-ibd-switch",
+  "schema_version": 1,
+  "headline": true,
+  "drug": {
+    "query_name": "infliximab",
+    "also_known_as": [
+      "CT-P13",
+      "Remsima",
+      "Inflectra",
+      "Remicade",
+      "infliximab-dyyb"
+    ]
+  },
+  "indication": "Inflammatory bowel disease (Crohn's disease and ulcerative colitis), switching from originator to biosimilar infliximab",
+  "review": {
+    "citation": "Bernard EJ, Fedorak RN, Jairath V. Systematic review: non-medical switching of infliximab to CT-P13 in inflammatory bowel disease. Dig Dis Sci. 2020;65:2354-2372.",
+    "pmid": "31970610",
+    "pmcid": "PMC7369127",
+    "doi": "10.1007/s10620-019-06036-0",
+    "review_type": "systematic",
+    "search_date": "2018-04",
+    "databases": [
+      "PubMed",
+      "ECCO congress abstracts 2013-2018",
+      "DDW abstracts 2013-2017 (Gastroenterology supplement)",
+      "UEG Week abstracts 2013-2017"
+    ],
+    "search_strings": [
+      "(((switch OR switching OR interchange OR interchanged [All Fields])) AND infliximab [All Fields]) AND (ulcerative colitis OR inflammatory bowel disease OR Crohn[MeSH Terms])",
+      "infliximab AND biosimilar AND (inflammatory OR IBD)  [conference supplements]",
+      "infliximab AND biosimilar  [conference supplements]"
+    ],
+    "limits": "Full-text English publications; abstracts from the named congresses",
+    "included_count_stated": "49 reports from 44 studies"
+  },
+  "scope_note": "Items are the review's reference-list entries 10 to 58 (one per report). Abstracts without any database ID are kept so overall recall shows what a PubMed plus registry search cannot reach.",
+  "items": [
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref10",
+      "label": "Jorgensen 2017, Lancet (NOR-SWITCH)",
+      "ids": {
+        "pmid": "28502609"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref11",
+      "label": "Jorgensen 2017, DDW Abstract 249 (NOR-SWITCH IBD subgroup)",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref12",
+      "label": "Jorgensen 2018, ECCO P483 (NOR-SWITCH extension)",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref13",
+      "label": "Kim YH 2017, DDW Abstract 248 (CT-P13 vs Remicade in Crohn's disease)",
+      "ids": {
+        "nct": "NCT02096861"
+      },
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "verified",
+        "method": "ClinicalTrials.gov v2 lookup by NCT ID; intervention and title match",
+        "checked_at": "2026-11-18",
+        "note": "Abstract has no PubMed record; the trial's registry record is the findable ID"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref14",
+      "label": "Volkers 2017, UEGW P0409 (SIMILAR trial)",
+      "ids": {
+        "nct": "NCT02452151"
+      },
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "names_in_record": [
+        "Inflectra",
+        "Remicade"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "ClinicalTrials.gov v2 lookup by NCT ID; intervention and title match",
+        "checked_at": "2026-11-18",
+        "note": "Abstract (UEG J 5:A307) has no PubMed record; registry title names Inflectra and Remicade"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref15",
+      "label": "Strik 2018",
+      "ids": {
+        "pmid": "29606564"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref16",
+      "label": "Sieczkowska 2016",
+      "ids": {
+        "pmid": "26721942"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref17",
+      "label": "Park 2015",
+      "ids": {
+        "pmid": "26395533"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref18",
+      "label": "Kang YS 2015",
+      "ids": {
+        "pmid": "25326115"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref19",
+      "label": "Jung 2015",
+      "ids": {
+        "pmid": "25974251"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref20",
+      "label": "Arguelles-Arias 2017, Eur J Gastroenterol Hepatol",
+      "ids": {
+        "pmid": "28902041"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref21",
+      "label": "Schmitz 2018",
+      "ids": {
+        "pmid": "29205444"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref22",
+      "label": "Ratnakumaran 2018",
+      "ids": {
+        "pmid": "29687730"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref23",
+      "label": "Guerrero Puente 2017",
+      "ids": {
+        "pmid": "28865888"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref24",
+      "label": "Fiorino 2017 (PROSIT-BIO)",
+      "ids": {
+        "pmid": "28092307"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref25",
+      "label": "Binkhorst 2018",
+      "ids": {
+        "pmid": "29538037"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref26",
+      "label": "Smits 2017",
+      "ids": {
+        "pmid": "28667429"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "names_in_record": [
+        "Remicade",
+        "CT-P13"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref27",
+      "label": "Smits 2016",
+      "ids": {
+        "pmid": "27095751"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref28",
+      "label": "Razanskaite 2017",
+      "ids": {
+        "pmid": "28130330"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref29",
+      "label": "Kang B 2018",
+      "ids": {
+        "pmid": "29390113"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref30",
+      "label": "Buer 2017",
+      "title": "Switching from Remicade(R) to Remsima(R) is well tolerated and feasible: a prospective, open-label study",
+      "ids": {
+        "pmid": "27660339"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "names_in_record": [
+        "Remicade",
+        "Remsima"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18",
+        "note": "The review prints a wrong DOI for this reference; the correct DOI is 10.1093/ecco-jcc/jjw166"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref31",
+      "label": "Avouac 2018",
+      "ids": {
+        "pmid": "29102156"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref32",
+      "label": "Kolar 2017",
+      "ids": {
+        "pmid": "28147356"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "names_in_record": [
+        "Remsima"
+      ],
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref33",
+      "label": "Fiorino 2018",
+      "ids": {
+        "pmid": "29462398"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref34",
+      "label": "Eberl 2017",
+      "ids": {
+        "pmid": "28838273"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref35",
+      "label": "Arguelles-Arias 2017, Dig Dis Sci",
+      "ids": {
+        "pmid": "28281165"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref36",
+      "label": "Bettey 2016, ECCO DOP029",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref37",
+      "label": "Choe 2017, ECCO P500",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref38",
+      "label": "Choe 2017, ECCO P487",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref39",
+      "label": "Daperno 2018, ECCO P588",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref40",
+      "label": "Diaz Hernandez 2016, ECCO P449",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref41",
+      "label": "Guerra Veloz 2016, ECCO P600 (Remsima in UC)",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref42",
+      "label": "Guerra Veloz 2016, ECCO P452 (Remsima in Crohn's)",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref43",
+      "label": "Guerra Veloz 2018, ECCO P519",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref44",
+      "label": "Guidi 2017, ECCO OP005",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref45",
+      "label": "Hamanaka 2016, ECCO P329",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref46",
+      "label": "Hlavaty 2016, ECCO P655",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref47",
+      "label": "Hoivik 2018, ECCO P705",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref48",
+      "label": "Huoponen 2017, ECCO P685",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref49",
+      "label": "Ilias 2018, ECCO P694",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref50",
+      "label": "Kierkus 2015, DDW Tu1081",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref51",
+      "label": "Nugent 2017, ECCO P430",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref52",
+      "label": "Petitdidier 2018, ECCO P528",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref53",
+      "label": "Pierik 2018, ECCO P464",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref54",
+      "label": "Rodriguez Gonzalez 2017, ECCO P629",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref55",
+      "label": "Sieczkowska 2016, ECCO P617",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref56",
+      "label": "Sladek 2017, ECCO P661",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref57",
+      "label": "Smits 2018, ECCO P490",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "infliximab-ctp13-ibd-switch:ref58",
+      "label": "Suk 2015, ECCO P540 (Remsima)",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    }
+  ]
+}

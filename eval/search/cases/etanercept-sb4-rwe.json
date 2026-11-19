@@ -1,0 +1,474 @@
+{
+  "case_id": "etanercept-sb4-rwe",
+  "schema_version": 1,
+  "headline": true,
+  "drug": {
+    "query_name": "etanercept",
+    "also_known_as": [
+      "SB4",
+      "Benepali",
+      "Enbrel",
+      "biosimilar etanercept"
+    ]
+  },
+  "indication": "Inflammatory rheumatic diseases and psoriasis (real-world use of biosimilar etanercept SB4)",
+  "review": {
+    "citation": "Ebbers HC, Pieper B, Issa A, Addison J, Freudensprung U, Rezk MF. Real-world evidence on etanercept biosimilar SB4 in etanercept-naive or switching patients: a systematic review. Rheumatol Ther. 2019;6:317-338.",
+    "pmid": "31385263",
+    "pmcid": "PMC6702587",
+    "doi": "10.1007/s40744-019-00169-4",
+    "review_type": "systematic",
+    "search_date": "2019-01-17",
+    "databases": [
+      "ProQuest: BIOSIS Toxicology",
+      "BIOSIS Previews",
+      "Embase",
+      "MEDLINE"
+    ],
+    "search_strings": [
+      "(SB4 OR benepali OR biosimilar ETN OR innovator ETN) AND rtype.exact(\"Journal Article\" OR \"Conference Abstract\")"
+    ],
+    "limits": "Journal articles and conference abstracts; 951 records retrieved",
+    "included_count_stated": "6 journal articles, 2 letters, 23 abstracts"
+  },
+  "scope_note": "The review's own search uses only brand and code names (SB4, Benepali), so this is the main brand-naming case. Most abstracts have no database ID.",
+  "items": [
+    {
+      "item_id": "etanercept-sb4-rwe:ref8",
+      "label": "Sigurdardottir 2019 (letter)",
+      "ids": {
+        "pmid": "30584923"
+      },
+      "kind": "letter",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref19",
+      "label": "Di Giuseppe 2018",
+      "ids": {
+        "pmid": "29633865"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref20",
+      "label": "Egeberg 2018",
+      "ids": {
+        "pmid": "29094341"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref21",
+      "label": "Glintborg 2019",
+      "ids": {
+        "pmid": "30396903"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref22",
+      "label": "Pescitelli 2019",
+      "ids": {
+        "pmid": "30610544"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref23",
+      "label": "Scherlinger 2018",
+      "ids": {
+        "pmid": "30093238"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref24",
+      "label": "Tweehuysen 2018",
+      "ids": {
+        "pmid": "29609207"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref25",
+      "label": "Gisondi 2018 (letter)",
+      "ids": {
+        "pmid": "30187461"
+      },
+      "kind": "letter",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref26",
+      "label": "De Cock 2018, Rheumatology 57 Suppl 3:iii148",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref27",
+      "label": "De Cock 2018, Arthritis Rheumatol 70 Suppl 10:2539",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref28",
+      "label": "Baganz 2018, Arthritis Rheumatol abstract 2512",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref29",
+      "label": "Rabbitts 2017, Rheumatology abstract ii132",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref30",
+      "label": "Steel 2018, Ann Rheum Dis 77:321",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref31",
+      "label": "Haugeberg 2018, Ann Rheum Dis abstract 1383",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref32",
+      "label": "Shah 2018, Rheumatology abstract iii68",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref33",
+      "label": "Holroyd 2017, Ann Rheum Dis abstract 1180",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref34",
+      "label": "Szlumper 2017, Rheumatology abstract ii139",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref35",
+      "label": "Al Tabaa 2018, Ann Rheum Dis abstract 960",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref36",
+      "label": "Shah 2018, Rheumatology abstract iii143",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref37",
+      "label": "Alkoky 2018, Arthritis Rheumatol abstract 2511",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "names_in_record": [
+        "Benepali"
+      ],
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref38",
+      "label": "Brites 2018, Arthritis Rheumatol abstract 2534",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref39",
+      "label": "Dyball 2017, Arthritis Rheumatol abstract 2447",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "names_in_record": [
+        "Benepali",
+        "Enbrel"
+      ],
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref40",
+      "label": "Kruger 2018, Arthritis Rheumatol abstract 2537",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref41",
+      "label": "Ma 2018, Ann Rheum Dis abstract 1386",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref42",
+      "label": "Muskens 2018, Ann Rheum Dis abstract 1399",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref43",
+      "label": "Rajamani 2018, Arthritis Rheumatol abstract 2513",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "names_in_record": [
+        "Benepali"
+      ],
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref44",
+      "label": "Alten 2018, Ann Rheum Dis abstract 961",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref45",
+      "label": "De Cock 2018, Ann Rheum Dis abstract 485 (JIA)",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref46",
+      "label": "Madenidou 2018, Arthritis Rheumatol abstract 2533",
+      "ids": {},
+      "related_ids": {
+        "doi": "10.31138/mjr.30.1.69",
+        "note": "later full paper cited in the same reference; not counted as finding the abstract"
+      },
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref47",
+      "label": "Patel 2018, Rheumatology abstract iii199",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "etanercept-sb4-rwe:ref48",
+      "label": "Smith 2018, Rheumatology abstract iii64",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "names_in_record": [
+        "Enbrel",
+        "Benepali"
+      ],
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    }
+  ]
+}

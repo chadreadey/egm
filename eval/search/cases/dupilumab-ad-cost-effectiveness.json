@@ -1,0 +1,206 @@
+{
+  "case_id": "dupilumab-ad-cost-effectiveness",
+  "schema_version": 1,
+  "headline": true,
+  "drug": {
+    "query_name": "dupilumab",
+    "also_known_as": [
+      "Dupixent"
+    ]
+  },
+  "indication": "Moderate to severe atopic dermatitis (economic evaluations and HTA reports)",
+  "review": {
+    "citation": "Heinz KC, Beaudart C, Willems D, Wiethoff I, Hiligsmann M. Cost-effectiveness of emerging treatments for atopic dermatitis: a systematic review. Pharmacoeconomics. 2023;41:1415-1435.",
+    "pmid": "37392363",
+    "pmcid": "PMC10570180",
+    "doi": "10.1007/s40273-023-01293-4",
+    "review_type": "systematic",
+    "search_date": "2022-09",
+    "databases": [
+      "MEDLINE (Ovid)",
+      "Embase",
+      "NHS EED",
+      "EconLit",
+      "NICE, ICER and CADTH websites (manual)"
+    ],
+    "search_strings": [
+      "Full strategy in Supplement 1 (not transcribed)"
+    ],
+    "limits": "2017 to September 2022; English, German, French. PROSPERO CRD42022343993",
+    "included_count_stated": "15 (across 7 drugs)"
+  },
+  "scope_note": "Subset: only the included evaluations where dupilumab is the intervention or a comparator (references 12, 13, 14, 16, 18, 19, 20, 22, 24, 25, 26). References 15, 17, 21 and 23 are about other drugs and are left out.",
+  "items": [
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref12",
+      "label": "NICE TA534 (2018), dupilumab for moderate to severe atopic dermatitis",
+      "ids": {
+        "pmid": "41406311"
+      },
+      "related_ids": {
+        "bookshelf": "NBK619772"
+      },
+      "kind": "hta_report",
+      "grey": true,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref13",
+      "label": "Heinz 2022, J Med Econ (upadacitinib vs dupilumab)",
+      "ids": {
+        "pmid": "35350959"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref14",
+      "label": "Kuznik 2017",
+      "ids": {
+        "pmid": "28933010"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref16",
+      "label": "Zimmermann 2018, J Drugs Dermatol",
+      "ids": {
+        "pmid": "30005097"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref18",
+      "label": "Fanelli 2020, Value Health abstract",
+      "ids": {
+        "doi": "10.1016/j.jval.2020.08.089"
+      },
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "DOI resolves to the Value Health abstract; abstract supplements are not indexed in PubMed",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref19",
+      "label": "Pedone 2020 abstract",
+      "ids": {},
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18",
+        "note": "The review's reference gives no journal or source"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref20",
+      "label": "CADTH 2018 pharmacoeconomic review report, dupilumab",
+      "ids": {
+        "pmid": "30933446"
+      },
+      "related_ids": {
+        "bookshelf": "NBK539194"
+      },
+      "kind": "hta_report",
+      "grey": true,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref22",
+      "label": "CADTH 2020 pharmacoeconomic report",
+      "ids": {},
+      "kind": "hta_report",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref24",
+      "label": "ICER 2017 draft evidence report, atopic dermatitis",
+      "ids": {},
+      "kind": "hta_report",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref25",
+      "label": "ICER 2021 final evidence report, atopic dermatitis",
+      "ids": {},
+      "related_ids": {
+        "pmid": "34949111",
+        "note": "JMCP summary of the report; not counted as finding the report"
+      },
+      "kind": "hta_report",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "Reference read in the review's full text (PMC); no PubMed or registry record is cited",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "dupilumab-ad-cost-effectiveness:ref26",
+      "label": "NICE TA681 (2021) baricitinib, dupilumab as comparator",
+      "ids": {
+        "pmid": "40737470"
+      },
+      "related_ids": {
+        "bookshelf": "NBK616517"
+      },
+      "kind": "hta_report",
+      "grey": true,
+      "synonym_only": true,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    }
+  ]
+}

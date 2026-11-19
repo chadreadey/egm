@@ -1,0 +1,242 @@
+{
+  "case_id": "adalimumab-biosimilars-ra-narrative",
+  "schema_version": 1,
+  "headline": false,
+  "drug": {
+    "query_name": "adalimumab",
+    "also_known_as": [
+      "Humira",
+      "ABP 501",
+      "Amgevita",
+      "BI 695501",
+      "Cyltezo",
+      "SB5",
+      "Imraldi",
+      "GP2017",
+      "Hyrimoz",
+      "MSB11022",
+      "FKB327",
+      "Hulio",
+      "PF-06410293",
+      "Abrilada"
+    ]
+  },
+  "indication": "Rheumatoid arthritis (adalimumab biosimilar trials)",
+  "review": {
+    "citation": "Lu X, Hu R, Peng L, Liu M, Sun Z. Efficacy and safety of adalimumab biosimilars: current critical clinical data in rheumatoid arthritis. Front Immunol. 2021;12:638444.",
+    "pmid": "33889152",
+    "pmcid": "PMC8055954",
+    "doi": "10.3389/fimmu.2021.638444",
+    "review_type": "narrative",
+    "search_date": null,
+    "databases": [],
+    "search_strings": [],
+    "limits": "Narrative review; no search reported",
+    "included_count_stated": null
+  },
+  "scope_note": "Not a systematic review, so its study list is not a complete answer set. Kept as a non-headline stress test of biosimilar code names; excluded from headline averages.",
+  "items": [
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item1",
+      "label": "ABP 501 phase 3",
+      "ids": {
+        "pmid": "28584187",
+        "nct": "NCT01970475"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item2",
+      "label": "ABP 501 open-label extension",
+      "ids": {
+        "pmid": "30922373"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item3",
+      "label": "BI 695501 extension",
+      "ids": {
+        "pmid": "31387417"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item4",
+      "label": "BI 695501 phase 3",
+      "ids": {
+        "pmid": "29514803",
+        "nct": "NCT02137226"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item5",
+      "label": "SB5 phase 3",
+      "ids": {
+        "pmid": "28950421",
+        "nct": "NCT02167139"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item6",
+      "label": "SB5 switching",
+      "ids": {
+        "pmid": "29439289"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item7",
+      "label": "SDZ-ADL (GP2017)",
+      "ids": {
+        "pmid": "33119861"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item8",
+      "label": "Wiland 2018, Arthritis Rheumatol 70 Suppl 10 (GP2017)",
+      "ids": {
+        "nct": "NCT02744755"
+      },
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "verified",
+        "method": "ClinicalTrials.gov v2 lookup by NCT ID; intervention and title match",
+        "checked_at": "2026-11-18",
+        "note": "Abstract has no PubMed record; trial registry record is the findable ID"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item9",
+      "label": "MSB11022",
+      "ids": {
+        "pmid": "31396834",
+        "nct": "NCT03052322"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item10",
+      "label": "FKB327 phase 3",
+      "ids": {
+        "pmid": "31831079",
+        "nct": "NCT02260791"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item11",
+      "label": "FKB327 long-term",
+      "ids": {
+        "pmid": "32371430"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC REST lookup by ID; author, year and title match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item12",
+      "label": "PF-06410293",
+      "ids": {
+        "pmid": "30111357",
+        "nct": "NCT02480153"
+      },
+      "kind": "journal_article",
+      "grey": false,
+      "synonym_only": false,
+      "verification": {
+        "status": "verified",
+        "method": "Europe PMC (PMID) and ClinicalTrials.gov v2 (NCT) lookups; both match the review's reference",
+        "checked_at": "2026-11-18"
+      }
+    },
+    {
+      "item_id": "adalimumab-biosimilars-ra-narrative:item13",
+      "label": "Fleischmann 2020, Ann Rheum Dis 79 Suppl 1:1439 (AB0289)",
+      "ids": {
+        "doi": "10.1136/annrheumdis-2020-eular.279"
+      },
+      "kind": "conference_abstract",
+      "grey": true,
+      "synonym_only": null,
+      "verification": {
+        "status": "citation_only",
+        "method": "DOI cited in the review; EULAR abstract supplements are not indexed in PubMed",
+        "checked_at": "2026-11-18"
+      }
+    }
+  ]
+}

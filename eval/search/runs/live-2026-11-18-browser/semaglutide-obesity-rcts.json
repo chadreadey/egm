@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "case_id": "semaglutide-obesity-rcts",
+  "mode": "live",
+  "captured_at": "2026-11-18",
+  "provenance": "Captured 2026-11-18 by hand in a browser against the live PubMed E-utilities and ClinicalTrials.gov v2 APIs, using the exact query strings the repo's buildQueriesForSubject produces (expandDrug with the bundled biosimilar fixture, no RxNorm). Same cap (300 per query) and same relevance sort as retrieve(). This is not an end-to-end run of the node pipeline; the laptop runner (packages/pipeline/src/searchgold/cli.ts) does that.",
+  "queries": [
+    {
+      "source": "pubmed",
+      "query_string": "(\"semaglutide\") AND ((\"Treatment Outcome\"[MeSH] OR effectiveness[tiab] OR efficacy[tiab] OR \"response rate\"[tiab] OR remission[tiab] OR survival[tiab]) OR (\"Medication Adherence\"[MeSH] OR adherence[tiab] OR persistence[tiab] OR \"treatment discontinuation\"[tiab]))",
+      "cap": 300,
+      "hit_count": 2477,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [
+        "35015037",
+        "30122305"
+      ]
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"semaglutide\") AND ((\"Drug-Related Side Effects and Adverse Reactions\"[MeSH] OR \"adverse event*\"[tiab] OR safety[tiab] OR toxicity[tiab]) OR (\"Hospitalization\"[MeSH] OR \"Length of Stay\"[MeSH] OR \"Health Resources\"[MeSH] OR \"resource utilization\"[tiab] OR \"health care utilization\"[tiab] OR \"healthcare utilization\"[tiab] OR \"hospital admission*\"[tiab]))",
+      "cap": 300,
+      "hit_count": 1878,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [
+        "30122305"
+      ]
+    },
+    {
+      "source": "pubmed",
+      "query_string": "(\"semaglutide\") AND ((\"Costs and Cost Analysis\"[MeSH] OR cost*[tiab] OR \"Cost-Benefit Analysis\"[MeSH]) OR (\"Quality of Life\"[MeSH] OR \"Patient Reported Outcome Measures\"[MeSH] OR \"quality of life\"[tiab] OR \"patient-reported\"[tiab]))",
+      "cap": 300,
+      "hit_count": 724,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": []
+    },
+    {
+      "source": "clinicaltrials.gov",
+      "query_string": "(\"semaglutide\")",
+      "cap": 300,
+      "hit_count": 838,
+      "retrieved_ids": null,
+      "gold_ids_within_cap": [
+        "NCT03548935",
+        "NCT03611582",
+        "NCT04263415"
+      ],
+      "gold_ids_reachable": [
+        "NCT03842202",
+        "NCT03548987",
+        "NCT03548935",
+        "NCT04263415",
+        "NCT04074161",
+        "NCT03611582",
+        "NCT02079870",
+        "NCT02453711"
+      ]
+    }
+  ],
+  "diagnostics": {
+    "pubmed_reachable": [
+      "30122305",
+      "33269530",
+      "33567185",
+      "33625476",
+      "33755728",
+      "35015037"
+    ],
+    "pubmed_drug_clause_matches_but_outcome_filters_drop": [
+      "28941314",
+      "34217774"
+    ],
+    "pubmed_drug_clause_misses": [],
+    "ctgov_reachable": [
+      "NCT02079870",
+      "NCT02453711",
+      "NCT03548935",
+      "NCT03548987",
+      "NCT03611582",
+      "NCT03842202",
+      "NCT04074161",
+      "NCT04263415"
+    ]
+  }
+}
