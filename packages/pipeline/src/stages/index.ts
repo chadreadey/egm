@@ -5,5 +5,6 @@ export * from "./promptLoader.js";
 export * from "./taxonomyBlock.js";
 export * from "./screen.js";
 export * from "./classify.js";
+export * from "./designSheetFile.js";
 export * from "./synthesize.js";
 export * from "./researchAgenda.js";

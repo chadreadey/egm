@@ -14,7 +14,7 @@ import { SCOPED_DRUG_ROLES, type MapRunInput } from "@egm/shared";
 import { runPipeline, type PipelineEvent, type RunPipelineDeps } from "@egm/pipeline";
 import { createStore, type Store } from "./db.js";
 import { createQueue, type RunPipelineFn } from "./queue.js";
-import { PROMPTS_DIR } from "@egm/pipeline";
+import { DEFAULT_DESIGN_SHEET_PATH, PROMPTS_DIR } from "@egm/pipeline";
 import { createRunPipelineDeps, DEFAULT_TAXONOMY_PATH, hasAnthropicKey as hasAnthropicKeyDefault } from "./deps.js";
 import { renderLoginPage } from "./loginPage.js";
 import { defaultProfileId, listProfiles, missingProviderEnvVar, type ProviderEnv } from "@egm/pipeline";
@@ -212,6 +212,8 @@ export function assertRuntimeFiles(): void {
   const required = [
     path.join(PROMPTS_DIR, "screen.v3.md"),
     path.join(PROMPTS_DIR, "classify.v1.md"),
+    path.join(PROMPTS_DIR, "classify.v2.md"),
+    DEFAULT_DESIGN_SHEET_PATH,
     path.join(PROMPTS_DIR, "synthesize.v3.md"),
     path.join(PROMPTS_DIR, "research-agenda.v1.md"),
     DEFAULT_TAXONOMY_PATH,

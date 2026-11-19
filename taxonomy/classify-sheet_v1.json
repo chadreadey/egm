@@ -1,0 +1,90 @@
+{
+  "version": "classify-sheet.provisional.1",
+  "taxonomy_version": "v1",
+  "status": "provisional — builder-drafted from docs/01-architecture/prompt-contracts-v2.md (classification sheet) and docs/02-evaluation/prompt-audit/classify-audit.md (F2 design precedence). Rows are binding until the domain partner rules; ratified rows are the ones the contract already records as ratified.",
+  "notes": "The model returns five design observations (prompt classify.v2.md); code walks these rows in order and the FIRST match sets the design code. A row matches when every field it names holds one of the listed values; an 'unclear' observation matches only a row that lists 'unclear', so an unclear field never forces a code. Reordering or editing rows re-derives every stored study without a model call. 'fit' feeds the three-field design record (design_verbatim / design / design_fit).",
+  "fallback_id": "C-06",
+  "fallback_reason": "nothing in the ladder fits: the model's nearest code is used and recorded with fit 'poor'. The study stays in the matrix (parking it would manufacture a false gap, FM-3); this deviates from the contract's 'confidence capped low' wording and needs the partner's ruling.",
+  "rows": [
+    {
+      "id": "C-01",
+      "when": { "randomized_allocation": ["yes"] },
+      "then": "RCT",
+      "fit": "exact",
+      "reason": "randomized allocation of this study's own participants, including open-label extensions of randomized trials",
+      "status": "ratified"
+    },
+    {
+      "id": "C-02",
+      "when": { "synthesises_published_studies": ["yes"] },
+      "then": "SLR",
+      "fit": "exact",
+      "reason": "synthesises previously published or independent studies (systematic review, meta-analysis, pooled literature)",
+      "status": "provisional"
+    },
+    {
+      "id": "C-03",
+      "when": { "results_modelled": ["yes"] },
+      "then": "ECON",
+      "fit": "exact",
+      "reason": "results are modelled or simulated estimates; observed costs from a trial, cohort or claims dataset are not",
+      "status": "provisional"
+    },
+    {
+      "id": "C-04",
+      "when": { "data_source": ["claims_or_pbm"] },
+      "then": "CLM",
+      "fit": "exact",
+      "reason": "administrative claims, dispensing or pharmacy-benefit data, even at a single time point, including claims linked to clinical data (taxonomy: accepted as drafted)",
+      "status": "provisional"
+    },
+    {
+      "id": "C-05",
+      "when": { "data_source": ["registry_or_ehr", "trial_collected"], "has_followup": ["yes"] },
+      "then": "COH",
+      "fit": "exact",
+      "reason": "longitudinal follow-up from clinical records, a registry, or non-randomized prospective collection",
+      "status": "provisional"
+    },
+    {
+      "id": "C-07",
+      "when": { "data_source": ["survey", "registry_or_ehr"], "has_followup": ["no"] },
+      "then": "XS",
+      "fit": "exact",
+      "reason": "a single point in time with no follow-up, from a survey or a non-claims record source",
+      "status": "provisional"
+    },
+    {
+      "id": "C-08",
+      "when": { "data_source": ["published_literature"] },
+      "then": "SLR",
+      "fit": "approximate",
+      "reason": "data drawn from published studies without a stated systematic synthesis (for example a pooled literature analysis)",
+      "status": "provisional"
+    },
+    {
+      "id": "C-09",
+      "when": { "data_source": ["registry_or_ehr", "trial_collected"], "has_followup": ["unclear"] },
+      "then": "COH",
+      "fit": "approximate",
+      "reason": "clinical-record or prospective data where follow-up is not stated; observational outcome studies are almost always longitudinal",
+      "status": "provisional"
+    },
+    {
+      "id": "C-10",
+      "when": { "data_source": ["survey"], "has_followup": ["unclear"] },
+      "then": "XS",
+      "fit": "approximate",
+      "reason": "a survey where repeat measurement is not stated",
+      "status": "provisional"
+    },
+    {
+      "id": "C-11",
+      "when": { "data_source": ["survey"], "has_followup": ["yes"] },
+      "then": "COH",
+      "fit": "approximate",
+      "reason": "repeated patient-reported measurement of a defined group over time is a cohort, not a cross-section",
+      "status": "provisional"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 // taxonomy (ADR-004) — never a hardcoded list of codes.
 
 import { z } from "zod";
-import type { Taxonomy, Population, Geography, ScreenObservations } from "@egm/shared";
+import { DESIGN_OBSERVATION_VALUES, type Taxonomy, type Population, type Geography, type ScreenObservations } from "@egm/shared";
 
 // --- Screen batch: {observations:[{id, record_type, human_subjects, drug_role, evidence_type, results}]}
 // Observations only, closed enums, no verdict and no free text (prompt-contracts-v2.md). Inclusion
@@ -51,7 +51,32 @@ function nonEmptyCodeList(codes: readonly string[], what: string): [string, ...s
   return [codes[0]!, ...codes.slice(1)];
 }
 
-export function classifyBatchSchema(taxonomy: Taxonomy) {
+export interface ClassifyBatchSchemaOptions {
+  /** classify.v2: the model also returns design observations and its own design words, and the
+   * design code is derived by the classification sheet (see @egm/shared designSheet.ts). */
+  designObservations?: boolean;
+}
+
+/** Design-observation keys the v2 prompt asks for, compact as the rest of the classify contract. */
+const partialObservationShape = {
+  dv: z.string().optional(),
+  rand: z.enum(DESIGN_OBSERVATION_VALUES.randomized_allocation).optional(),
+  syn: z.enum(DESIGN_OBSERVATION_VALUES.synthesises_published_studies).optional(),
+  mod: z.enum(DESIGN_OBSERVATION_VALUES.results_modelled).optional(),
+  src: z.enum(DESIGN_OBSERVATION_VALUES.data_source).optional(),
+  fu: z.enum(DESIGN_OBSERVATION_VALUES.has_followup).optional(),
+};
+
+const designObservationShape = {
+  dv: z.string(),
+  rand: z.enum(DESIGN_OBSERVATION_VALUES.randomized_allocation),
+  syn: z.enum(DESIGN_OBSERVATION_VALUES.synthesises_published_studies),
+  mod: z.enum(DESIGN_OBSERVATION_VALUES.results_modelled),
+  src: z.enum(DESIGN_OBSERVATION_VALUES.data_source),
+  fu: z.enum(DESIGN_OBSERVATION_VALUES.has_followup),
+};
+
+export function classifyBatchSchema(taxonomy: Taxonomy, options: ClassifyBatchSchemaOptions = {}) {
   const designCodes = nonEmptyCodeList(
     taxonomy.designs.map((d) => d.code),
     "design",
@@ -64,7 +89,7 @@ export function classifyBatchSchema(taxonomy: Taxonomy) {
   const designEnum = z.enum(designCodes);
   const outcomeEnum = z.enum(outcomeCodes);
 
-  const classificationItemSchema = z.object({
+  const baseItem = z.object({
     id: z.string(),
     d: designEnum,
     o: z.array(outcomeEnum).min(1),
@@ -73,6 +98,13 @@ export function classifyBatchSchema(taxonomy: Taxonomy) {
     geo: z.enum(GEOGRAPHY_VALUES),
     ind: z.string(),
   });
+  // v2 makes the observation keys REQUIRED on every record: a record missing them cannot be
+  // routed through the sheet, so it fails validation (and goes through salvage/needs_review)
+  // rather than silently falling back to the model's own code. Typed as the base shape plus
+  // optional keys so callers handle v1 and v2 records with one type.
+  const classificationItemSchema = (
+    options.designObservations === true ? baseItem.extend(designObservationShape) : baseItem.extend(partialObservationShape)
+  ) as unknown as ReturnType<typeof baseItem.extend<typeof partialObservationShape>>;
 
   return z.object({
     classifications: z.array(classificationItemSchema),

@@ -6,3 +6,4 @@ export * from "./ingest";
 export * from "./score";
 export * from "./diffReport";
 export * from "./results";
+export * from "./classifyGold";

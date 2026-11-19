@@ -30,7 +30,7 @@ import { applicableOutcomes, buildMatrix, summarizeRetrieval, toTaxonomySubject,
 import { isRetrievalError, retrieve, type CtgovConfig, type HttpClient, type PubmedConfig, type RateLimiter, type RetrievalCache, type RetrievalQuery } from "../retrieval/index.js";
 import { expandDrug, resolveSubject, toPubMedClause, type BiosimilarFixture, type RxNormOptions } from "../synonyms/index.js";
 import type { ModelClient, ResultCache, ThroughputHints } from "../llm/index.js";
-import { classifyStudies, mineResearchAgenda, screenStudies, synthesize } from "../stages/index.js";
+import { classifyStudies, mineResearchAgenda, screenStudies, synthesize, type LoadedDesignSheet } from "../stages/index.js";
 import type { QuarantinedBatch } from "../stages/types.js";
 
 // Pinned into every MapRun and every eval result (eval-framework.md). Bump on any change
@@ -103,6 +103,9 @@ export interface RunPipelineDeps {
    * overrides behaves exactly as before. Whether a cheaper model reads the observation fields as
    * well is measured, never assumed (ADR-024). */
   stageModels?: Partial<Record<ModelStage, StageModel>>;
+  /** Classification sheet (taxonomy/classify-sheet_v1.json). Present: classify.v2, design codes
+   * derived from observations. Absent: classify.v1. See stages/designSheetFile.ts. */
+  designSheet?: LoadedDesignSheet;
 }
 
 const NOOP_EVENT: OnPipelineEvent = () => {};
@@ -344,6 +347,7 @@ export async function runPipeline(
     subject: taxonomySubject,
     client: modelFor("classify").client,
     ...(deps.resultCache ? { cache: deps.resultCache } : {}),
+    ...(deps.designSheet ? { designSheet: deps.designSheet } : {}),
     ...(modelFor("classify").throughput
       ? { batchSize: modelFor("classify").throughput!.batch_size, concurrency: modelFor("classify").throughput!.concurrency }
       : {}),
@@ -352,6 +356,7 @@ export async function runPipeline(
   timings.classify = now() - classifyStart;
   quarantinedBatches.push(...classifyResult.quarantined);
   run.prompt_hashes.classify = classifyResult.prompt_hash;
+  if (classifyResult.sheet_hash !== undefined) run.prompt_hashes.classify_sheet = classifyResult.sheet_hash;
   const classifiedCount = classifyResult.studies.filter((s) => s.classification !== undefined).length;
   onEvent({
     step: "classify",

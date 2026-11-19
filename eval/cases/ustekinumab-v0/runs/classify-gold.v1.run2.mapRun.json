@@ -1,0 +1,546 @@
+{
+  "id": "classify-gold-ustekinumab-v0-v1-1795039671527",
+  "created_at": "2026-11-18T22:07:51.527Z",
+  "input": {
+    "subjects": [
+      "ustekinumab"
+    ],
+    "context": "classify-gold: oracle retrieval, every gold study included"
+  },
+  "taxonomy_version": "v1",
+  "model_id": "claude-sonnet-5",
+  "prompt_hashes": {
+    "classify": "63860678611a38803d8d80849c819bd6fbace59f7fa813fae9468b6565cc476b"
+  },
+  "queries": [],
+  "candidates_count": 20,
+  "included_count": 20,
+  "studies": [
+    {
+      "id": "S01",
+      "title": "Ustekinumab as Induction and Maintenance Therapy for Crohn's Disease",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "27959607",
+      "year": 2016,
+      "abstract": "BACKGROUND: Ustekinumab, a monoclonal antibody to the p40 subunit of interleukin-12 and interleukin-23, was evaluated as an intravenous induction therapy in two populations with moderately to severely active Crohn's disease. Ustekinumab was also evaluated as subcutaneous maintenance therapy. METHODS: We randomly assigned patients to receive a single intravenous dose of ustekinumab (either 130 mg or approximately 6 mg per kilogram of body weight) or placebo in two induction trials. The UNITI-1 trial included 741 patients who met the criteria for primary or secondary nonresponse to tumor necrosis factor (TNF) antagonists or had unacceptable side effects. The UNITI-2 trial included 628 patients in whom conventional therapy failed or unacceptable side effects occurred. Patients who completed these induction trials then participated in IM-UNITI, in which the 397 patients who had a response to ustekinumab were randomly assigned to receive subcutaneous maintenance injections of 90 mg of ustekinumab (either every 8 weeks or every 12 weeks) or placebo. The primary end point for the induction trials was a clinical response at week 6 (defined as a decrease from baseline in the Crohn's Disease Activity Index [CDAI] score of ≥100 points or a CDAI score <150). The primary end point for the maintenance trial was remission at week 44 (CDAI score <150). RESULTS: The rates of response at week 6 among patients receiving intravenous ustekinumab at a dose of either 130 mg or approximately 6 mg per kilogram were significantly higher than the rates among patients receiving placebo (in UNITI-1, 34.3%, 33.7%, and 21.5%, respectively, with P≤0.003 for both comparisons with placebo; in UNITI-2, 51.7%, 55.5%, and 28.7%, respectively, with P<0.001 for both doses). In the groups receiving maintenance doses of ustekinumab every 8 weeks or every 12 weeks, 53.1% and 48.8%, respectively, were in remission at week 44, as compared with 35.9% of those receiving placebo (P=0.005 and P=0.04, respectively). Within each trial, adverse-event rates were similar among treatment groups. CONCLUSIONS: Among patients with moderately to severely active Crohn's disease, those receiving intravenous ustekinumab had a significantly higher rate of response than did those receiving placebo. Subcutaneous ustekinumab maintained remission in patients who had a clinical response to induction therapy. (Funded by Janssen Research and Development; ClinicalTrials.gov numbers, NCT01369329 , NCT01369342 , and NCT01369355 .).",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "Crohn's disease",
+        "confidence": 0.95
+      }
+    },
+    {
+      "id": "S02",
+      "title": "Ustekinumab as Induction and Maintenance Therapy for Ulcerative Colitis",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "31553833",
+      "year": 2019,
+      "abstract": "BACKGROUND: The efficacy of ustekinumab, an antagonist of the p40 subunit of interleukin-12 and interleukin-23, as induction and maintenance therapy in patients with ulcerative colitis is unknown. METHODS: We evaluated ustekinumab as 8-week induction therapy and 44-week maintenance therapy in patients with moderate-to-severe ulcerative colitis. A total of 961 patients were randomly assigned to receive an intravenous induction dose of ustekinumab (either 130 mg [320 patients] or a weight-range-based dose that approximated 6 mg per kilogram of body weight [322]) or placebo (319). Patients who had a response to induction therapy 8 weeks after administration of intravenous ustekinumab were randomly assigned again to receive subcutaneous maintenance injections of 90 mg of ustekinumab (either every 12 weeks [172 patients] or every 8 weeks [176]) or placebo (175). The primary end point in the induction trial (week 8) and the maintenance trial (week 44) was clinical remission (defined as a total score of ≤2 on the Mayo scale [range, 0 to 12, with higher scores indicating more severe disease] and no subscore >1 [range, 0 to 3] on any of the four Mayo scale components). RESULTS: The percentage of patients who had clinical remission at week 8 among patients who received intravenous ustekinumab at a dose of 130 mg (15.6%) or 6 mg per kilogram (15.5%) was significantly higher than that among patients who received placebo (5.3%) (P<0.001 for both comparisons). Among patients who had a response to induction therapy with ustekinumab and underwent a second randomization, the percentage of patients who had clinical remission at week 44 was significantly higher among patients assigned to 90 mg of subcutaneous ustekinumab every 12 weeks (38.4%) or every 8 weeks (43.8%) than among those assigned to placebo (24.0%) (P = 0.002 and P<0.001, respectively). The incidence of serious adverse events with ustekinumab was similar to that with placebo. Through 52 weeks of exposure, there were two deaths (one each from acute respiratory distress syndrome and hemorrhage from esophageal varices) and seven cases of cancer (one each of prostate, colon, renal papillary, and rectal cancer and three nonmelanoma skin cancers) among 825 patients who received ustekinumab and no deaths and one case of cancer (testicular cancer) among 319 patients who received placebo. CONCLUSIONS: Ustekinumab was more effective than placebo for inducing and maintaining remission in patients with moderate-to-severe ulcerative colitis. (Funded by Janssen Research and Development; UNIFI ClinicalTrials.gov number, NCT02407236.).",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "ulcerative colitis",
+        "confidence": 0.95
+      }
+    },
+    {
+      "id": "S03",
+      "title": "Efficacy and safety of ustekinumab, a human interleukin-12/23 monoclonal antibody, in patients with psoriasis: 76-week results from a randomised, double-blind, placebo-controlled trial (PHOENIX 1)",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "18486739",
+      "year": 2008,
+      "abstract": "BACKGROUND: Interleukins 12 and 23 have important roles in the pathophysiology of psoriasis. We assessed ustekinumab, a human monoclonal antibody directed against these cytokines, for the treatment of psoriasis. METHODS: In this phase III, parallel, double-blind, placebo-controlled study, 766 patients with moderate-to-severe psoriasis were randomly assigned to receive ustekinumab 45 mg (n=255) or 90 mg (n=256) at weeks 0 and 4 and then every 12 weeks; or placebo (n=255) at weeks 0 and 4, with subsequent crossover to ustekinumab at week 12. Patients who were initially randomised to receive ustekinumab at week 0 who achieved long-term response (at least 75% improvement in psoriasis area and severity index [PASI 75] at weeks 28 and 40) were re-randomised at week 40 to maintenance ustekinumab or withdrawal from treatment until loss of response. Both randomisations were done with a minimisation method via a centralised interactive voice response system. The primary endpoint was the proportion of patients achieving PASI 75 at week 12. Analyses were by intention to treat. This study is registered with ClinicalTrials.gov, number NCT00267969. FINDINGS: All randomised patients were included in the efficacy analysis. 171 (67.1%) patients receiving ustekinumab 45 mg, 170 (66.4%) receiving ustekinumab 90 mg, and eight (3.1%) receiving placebo achieved PASI 75 at week 12 (difference in response rate vs placebo 63.9%, 95% CI 57.8-70.1, p<0.0001 for 45 mg and 63.3%, 57.1-69.4, p<0.0001 for 90 mg). At week 40, long-term response had been achieved by 150 patients in the 45 mg group and 172 patients in the 90 mg group. Of these, 162 patients were randomly assigned to maintenance ustekinumab and 160 to withdrawal. PASI 75 response was better maintained to at least 1 year in those receiving maintenance ustekinumab than in those withdrawn from treatment at week 40 (p<0.0001 by log-rank test). During the placebo-controlled phase, adverse events occurred in 278 (54.5%) of the 510 patients receiving ustekinumab and 123 (48.2%) of the 255 receiving placebo. Serious adverse events occurred in six (1.2%) of 510 patients receiving ustekinumab and in two (0.8%) of 255 receiving placebo in this phase. The pattern of adverse events was much the same in the placebo crossover and randomised withdrawal phases as it was in the placebo-controlled phase. INTERPRETATION: Ustekinumab seems to be efficacious for the treatment of moderate-to-severe psoriasis; dosing every 12 weeks maintains efficacy for at least a year in most patients.",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "psoriasis",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "S04",
+      "title": "Efficacy and safety of ustekinumab in patients with active psoriatic arthritis: 1 year results of the phase 3, multicentre, double-blind, placebo-controlled PSUMMIT 1 trial",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "23769296",
+      "year": 2013,
+      "abstract": "BACKGROUND: Many patients with psoriasis develop psoriatic arthritis, a chronic inflammatory disease that afflicts peripheral synovial, axial, and entheseal structures. The fully human monoclonal antibody ustekinumab is an efficacious treatment for moderate-to-severe plaque psoriasis. We did a randomised, placebo-controlled, phase 3 trial to assess the safety and efficacy of ustekinumab in patients with active psoriatic arthritis. METHODS: In this phase 3, multicentre, double-blind, placebo-controlled trial at 104 sites in Europe, North America, and Asia-Pacific, adults with active psoriatic arthritis (≥5 tender and ≥5 swollen joints, C-reactive protein ≥3·0 mg/L) were randomly assigned (1:1:1, by dynamic central randomisation based on an algorithm implemented by an interactive voice-web response system) to 45 mg ustekinumab, 90 mg ustekinumab, or placebo at week 0, week 4, and every 12 weeks thereafter. At week 16, patients with less than 5% improvement in both tender and swollen joint counts entered masked early-escape and were given 45 mg ustekinumab (if in the placebo group) or 90 mg ustekinumab (if in the 45 mg group). At week 24, all remaining patients in the placebo group received ustekinumab 45 mg, which they continued at week 28 and every 12 weeks thereafter. Our primary endpoint was 20% or greater improvement in American College of Rheumatology (ACR20) criteria at week 24. This trial is registered with ClinicalTrials.gov (NCT01009086) and EudraCT (2009-012264-14). FINDINGS: Between Nov 30, 2009, and March 30, 2011, 615 patients were randomly assigned-206 to placebo, 205 to 45 mg ustekinumab, and 204 to 90 mg ustekinumab. More ustekinumab-treated (87 of 205 [42·4%] in the 45 mg group and 101 of 204 [49·5%] in the 90 mg group) than placebo-treated (47 of 206 [22·8%]) patients achieved ACR20 at week 24 (p<0·0001 for both comparisons); responses were maintained at week 52. At week 16, proportions of patients with adverse events were similar in the ustekinumab and placebo groups (171 of 409 [41·8%] vs 86 of 205 [42·0%]). INTERPRETATION: Ustekinumab significantly improved active psoriatic arthritis compared with placebo, and might offer an alternative therapeutic mechanism of action to approved biological treatments. FUNDING: Janssen Research & Development.",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "psoriatic arthritis",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "S05",
+      "title": "Efficacy and safety of candidate biosimilar CT-P43 versus originator ustekinumab in moderate to severe plaque psoriasis (title partly from index pages)",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "37991693",
+      "doi": "10.1007/s40259-023-00630-5",
+      "nct_id": "NCT04673786",
+      "year": 2024,
+      "abstract": "BACKGROUND: CT-P43 is a candidate ustekinumab biosimilar in clinical development. OBJECTIVES: This paper aims to demonstrate equivalent efficacy of CT-P43 to originator ustekinumab in adults with moderate to severe plaque psoriasis. METHODS: This double-blind, phase III trial randomised patients (1:1) to receive subcutaneous CT-P43 or originator ustekinumab (45/90 mg for patients with baseline body weight ≤ 100 kg/> 100 kg) at week 0 and week 4 in Treatment Period I. Prior to week 16 dosing in Treatment Period II, patients receiving originator ustekinumab were re-randomised (1:1) to continue originator ustekinumab or switch to CT-P43; patients initially randomised to CT-P43 continued receiving CT-P43 (at weeks 16, 28 and 40). The primary endpoint of the trial was mean per cent improvement from baseline in Psoriasis Area Severity Index (PASI) score at week 12. Equivalence was concluded if confidence intervals (CIs) for the estimate of treatment difference were within pre-defined equivalence margins: ± 10% [90% CI; modified intent-to-treat set; Food and Drug Administration (FDA) approach] or ± 15% [95% CI; full analysis set for patients only receiving 45 mg doses in Treatment Period I; European Medicines Agency (EMA) approach]. Additional efficacy, pharmacokinetic, safety and immunogenicity endpoints were evaluated through week 52. Results to week 28 are reported here. RESULTS: In Treatment Period I, 509 patients were randomised (CT-P43: N = 256; originator ustekinumab: N = 253). The mean per cent improvement in PASI score at week12 was 77.93% and 75.89% for CT-P43 and originator ustekinumab, respectively (FDA approach); per the EMA approach, corresponding values were 78.26% and 77.33%. Estimated treatment differences were 2.05 (90% CI -0.23, 4.32) and 0.94 (95% CI -2.29, 4.16); equivalence was achieved for both sets of assumptions. Further efficacy parameters and pharmacokinetic, safety and immunogenicity outcomes were comparable between treatment groups, including after switching from originator ustekinumab to CT-P43. CONCLUSIONS: CT-P43 demonstrated equivalent efficacy to originator ustekinumab in patients with moderate to severe plaque psoriasis, with comparable pharmacokinetic, safety and immunogenicity profiles. CLINICAL TRIAL REGISTRATION: ClinicalTrials.gov Identifier: NCT04673786; date of registration: 17 December, 2020.",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF",
+          "IMM"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "plaque psoriasis",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "S06",
+      "title": "Biosimilar SB17 versus reference ustekinumab in moderate to severe plaque psoriasis after switching: phase 3 study results up to week 52",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "39658004",
+      "doi": "10.1080/09546634.2024.2436607",
+      "year": 2024,
+      "abstract": "INTRODUCTION: SB17 is a biosimilar to reference ustekinumab (UST). We compared the efficacy, safety, and immunogenicity of SB17 to UST up to Week 52, including switching from UST to SB17. METHODS: Subjects were randomized to receive 45 mg of SB17 or UST subcutaneously up to Week 40. At Week 28, subjects from the UST treatment group were re-randomized to either switch to SB17 or continue UST. Efficacy, safety, and immunogenicity were assessed up to Week 52. RESULTS: Among baseline randomized 503 subjects, 481 subjects were re-randomized at Week 28; continuing SB17 (SB17 + SB17, n  = 237), switching from UST to SB17 (UST+SB17, n  = 122) or continuing UST (UST+UST, n  = 122). The percent change from baseline in Psoriasis Area and Severity Index (PASI) was comparable between treatment groups up to Week 52 (SB17 + SB17: 95.8%, UST+SB17: 95.6%, UST+UST: 94.5% at Week 52). Other efficacy endpoints were also comparable. The incidence of treatment-emergent adverse events (SB17 + SB17: 16.5%, UST+SB17: 13.9%, UST+UST: 23.8%) and the overall incidence of anti-drug antibodies occurring after transition were comparable between treatment groups (SB17 + SB17: 5.6%, UST+SB17: 5.1%, and UST+UST: 6.7%). CONCLUSION: SB17 demonstrated clinical biosimilarity to UST after switching from UST, and maintained long-term comparable efficacy and safety with UST up to Week 52.",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF",
+          "IMM"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "plaque psoriasis",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "S07",
+      "title": "Repeated switching between biosimilar ABP 654 and reference ustekinumab in patients with moderate-to-severe plaque psoriasis (title truncated in source)",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "42212408",
+      "doi": "10.1093/bjd/ljag218",
+      "nct_id": "NCT04761627",
+      "year": 2026,
+      "abstract": "BACKGROUND: ABP 654 is a biosimilar to ustekinumab reference product (RP). It is approved for the treatment of patients with moderate-to-severe plaque psoriasis and other autoimmune disorders. OBJECTIVES: To demonstrate the interchangeability of ABP 654 and ustekinumab RP following multiple switches. METHODS: In this randomized, double-blinded study that evaluated pharmacokinetics (PK), efficacy, immunogenicity and safety, patients with moderate-to-severe plaque psoriasis received a subcutaneous injection of ustekinumab RP 45 mg or 90 mg (baseline bodyweight ≤ 100 kg or > 100 kg, respectively) on day 1 (week 0), week 4 and week 16 (run-in period). At week 28, patients with a 50% improvement in the Psoriasis Area and Severity Index (PASI) or better response were randomized in a 1 : 1 ratio to the 'continued-use' group or 'switching' group. Those in the continued-use group received ustekinumab RP at the same dose as in the run-in period at weeks 28, 40 and 52, while the switching group received ABP 654 at week 28, ustekinumab RP at week 40 and ABP 654 at week 52. The primary endpoints were area under the curve over the dosing interval (AUCtau) and maximum concentration (Cmax) between weeks 52 and 64. Secondary endpoints included time to maximum concentration between weeks 52 and 64, trough concentration at steady state between weeks 28 and 52, percentage improvement in PASI from baseline at week 64, ≥ 75% improvement in (PASI 75) and 100% improvement in PASI (PASI 100) responses at week 64, the incidence of antidrug antibodies (ADAs) and the incidence and severity of adverse events (AEs). RESULTS: Of the 494 enrolled patients, 453 successfully completed the run-in period and were randomized to the continued-use (n = 225) or switching (n = 228) groups. The point estimates and 90% confidence intervals (CIs) of the geometric mean ratios for AUCtau and Cmax between weeks 52 and 64 were 0.93 (90% CI 0.89-0.98) and 0.95 (90% CI 0.90-1.00), respectively. As both 90% CIs fell within the prespecified similarity margin of 0.8-1.25, PK similarity was demonstrated between the switching and continued-use groups. In addition, efficacy, and the incidence of ADAs and AEs were also similar between the groups. CONCLUSIONS: These results support the interchangeability of ABP 654 and ustekinumab RP.",
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF",
+          "IMM"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "plaque psoriasis",
+        "confidence": 0.88
+      }
+    },
+    {
+      "id": "S08",
+      "title": "Clinical outcomes and drug sustainability after non-medical switch from ustekinumab originator to biosimilars in inflammatory bowel disease",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "41480329",
+      "doi": "10.3748/wjg.v31.i48.114355",
+      "year": 2025,
+      "abstract": "BACKGROUND: Biologic therapies have transformed the management of inflammatory bowel disease (IBD), yet their high cost poses substantial challenges for healthcare systems. Biosimilars offer a cost-effective alternative, with extensive evidence supporting the safety and efficacy of non-medical switching for infliximab and adalimumab. However, real-world data on ustekinumab biosimilars in IBD remain limited. Given increasing mandates for non-medical switches in Canada, evaluating clinical outcomes is critical to ensure patient safety and treatment sustainability. We hypothesized that switching from originator ustekinumab to a biosimilar would preserve clinical efficacy, safety, and drug persistence in patients with IBD. AIM: To evaluate clinical efficacy, treatment persistence, biomarker activity, and adverse events in IBD patients who underwent non-medical biosimilar switching from the ustekinumab originator to a biosimilar. METHODS: This was an observational study of consecutive IBD patients who underwent a biosimilar switch. Disease activity, biomarkers, drug sustainability, and adverse events were captured 8 weeks before the switch, at the time of switch (baseline), 12 weeks, and 24 weeks after the switch. RESULTS: Of 81 patients were included [85.2% had Crohn's disease, the median age at inclusion: 42 years (interquartile ranges: 29-61)]. Previous biological exposure was 82.7% and a dose optimization of the originator ustekinumab was performed in 63% before the switch. Drug sustainability at 12 weeks and 24 weeks of switch was 96.3% and 95%, regardless of disease type or phenotype. The discontinuation rate was 4.9%. There was no significant difference in the rates of clinical remission at week 8 before switch, baseline, week 12, and 24 after switch: 87%, 85.9%, 84.3%, and 92.7%, P = not statistically significant. The biomarker activity was not significantly different for C-reactive protein, hemoglobin, albumin, and fecal calprotectin ( P = not statistically significant). All patients who stopped therapy after the non-medical switch needed a dose optimisation of the originator ustekinumab and had previous biological therapy prior to starting the ustekinumab originator. CONCLUSION: Despite prior biologic exposure and frequent dose escalation, switching to ustekinumab biosimilar showed stable efficacy, unchanged biomarkers, and high treatment persistence.",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "PER",
+          "SWB",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "inflammatory bowel disease",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S09",
+      "title": "Single centre induction outcomes with biosimilar ustekinumab (Wezenla: ABP 654) in patients with Crohn's disease",
+      "source": "gold-oracle",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "year": 2026,
+      "abstract": "Background: \n Ustekinumab, a monoclonal antibody targeting the p40 subunit of interleukin-12 and 23, is an established treatment for moderate-to-severe Crohn’s disease (CD). Wezenla, a biosimilar to originator ustekinumab (Stelara), has demonstrated analytical and pharmacokinetic equivalence, but real-world data on its safety and effectiveness are limited. This study aimed to describe induction outcomes in a group of patients with CD starting on Wezenla.\nMethods: \n A single centre prospective observational cohort study of patients with CD initiated on biosimilar ustekinumab (Wezenla) was conducted. Data was collected on consecutive patients at baseline and week 16, including disease activity (modified Harvey-Bradshaw Index (mHBI)), quality of life (IBD-Control questionnaire), and inflammatory biomarkers (C-reactive protein (CRP) and faecal calprotectin).\nResults: \n A total of 37 patients were initiated on Wezenla, with 36 remaining on treatment at the end of the 16 week induction period (one discontinued due to primary non-response). The summary demographics are 46% male, median (IQR) age at initiation was 45 (33-61) years and the median duration of CD at starting ustekinumab was 7 (2-17) years. 16% of patients were also on corticosteroids at initiation. 46% had never smoked, 46% were ex-smokers and 8% were current smokers. 11% of patients had perianal disease. 49% of patients were biologic naïve, 51% of patients had previously been on anti-TNF therapy (infliximab, adalimumab or golimumab) and 8% had been on vedolizumab. All those exposed to vedolizumab had also been on an anti-TNF medication.\n Comparison of baseline and week 16 results indicate Wezenla improved clinical disease activity scores and biomarkers. Median mHBI at baseline was 5 (2-8) which reduced to 2.5 (1-6) after 16 weeks (Figure 1A). 83% of patients remaining on ustekinumab were in remission or had mild clinical disease activity at week 16. CRP and faecal calprotectin reduced from baseline to week 16 (Figure 1B and 1C). Patient-reported outcome measures showed improvements with the median IBD-Control-8 subscore increasing from 7 (3-12) at baseline to 12 (7-15) following induction and IBD-Control-VAS increasing from 50 (40-70) to 80 (60-90).\nConclusion: \n Wezenla appears to show good induction outcomes in this small, real-world sample of patients with CD. Data collection will be ongoing with the aim of comparing real-world safety and effectiveness of Wezenla with originator ustekinumab.\n Conflict of interest:\n Mr. Elms, Charles: No conflict of interest\n Young, David: Payment or honoraria for lectures, presentations, speakers bureaus, manuscript writing or educational event attendance: Galapagos Biotech Limited, Takeda UK Ltd, Bristol-Myers Squibb and AbbVie Ltd. Support for attending meetings and/or travel: Galapagos Biotech Limited, Tillotts Pharma UK.\n Ganeshamoorthy, Evangeline: No conflict of interest\n Gwiggner, Marcus: No conflict of interest\n Cummings, Fraser: No conflict of interest",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "PRO",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "Crohn's disease",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S10",
+      "title": "Switching from ustekinumab originator to biosimilar: No adverse impact on inflammatory bowel disease control and well tolerated by patients in a UK multicentre study",
+      "source": "gold-oracle",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "year": 2026,
+      "abstract": "Background: \n Ustekinumab is an effective treatment for patients with Crohn’s disease (CD) and ulcerative colitis (UC). The availability of biosimilar ustekinumab in 2024 and potential healthcare savings drove a national agenda to use ustekinumab biosimilars for licensed indications. In the UK, pharmacists predominantly oversaw the switch. We aimed to assess the effectiveness, safety and tolerability of biosimilar ustekinumab when switching from ustekinumab originator in inflammatory bowel disease (IBD).\nMethods: \n Patients with IBD established on originator ustekinumab across 12 UK sites and undergoing a switch to biosimilar ustekinumab were included. Each site determined the specific biosimilar to be used for their patient cohort according to local medicines governance protocols. A retrospective review of prospectively collected records was performed 12 to 24 weeks after the switch. Baseline data included C-reactive protein (CRP), faecal calprotectin (FCP), clinical disease activity indices (Harvey-Bradshaw Index (HBI) for CD and Simple Clinical Colitis Activity Index (SCCAI) for UC) and a baseline physician’s global assessment (PGA). Demographic data, treatment history and adverse drug reactions (ADR) were recorded. Statistical method Wilcoxon signed rank test was used to compare pre- and post- switch variables via GraphPad Prism 10.6.1.\nResults: \n We included 545 patients (293, 54% female) of whom 461 (85%) had CD and 84 (15%) had UC. Three biosimilars were used; Wezenla 423 (77%) patients, Pyzchiva 80 (15%) patients and Uzpruvo 42 (8%) patients. Prior treatment exposure was anti-tumour necrosis factor agents (anti-TNF) in 440 (81%) patients, vedolizumab in 89 (16%) patients and both anti-TNF and vedolizumab in 65 (12%) patients. 14 (3%) patients received steroids at the time of switch. Between baseline and week 12-24 there were no statistically significant differences in biochemical or clinical markers (Table 1), except PGA scores increased significantly post switch (p = 0.0001). However, the absolute change in mean PGA values was small (0.31 to 0.51) and median difference was zero. There was treatment persistence with ustekinumab biosimilar in 495 (91%) patients. Of the remaining 50 (9%) patients, 39 (7%) were switched to another treatment and 11 (2%) switched back to the originator. 32 (6%) patients experienced an ADR (Table 2); 5 (0.9%) patients reported an injection site reaction.\nConclusion: \n We observed high treatment persistence rates and stable clinical disease activity and biomarkers with ustekinumab biosimilars. Biosimilar ustekinumab was well tolerated and appears to be safe. Biosimilar evaluation will continue with the 12-month review of this cohort.\n Conflict of interest:\n Mrs. Sharma, Esha: I have received speaking and/or advisory fees from the following pharmaceutical companies: Bristol Meyers-Squibb, Eli Lilly and Company, AbbVie, Dr Falk Pharma, Galapagos, Takeda, Janssen, Pfizer and Pharmacosmos\n Allah-Ditta, Mohammed: I have been paid honorarium from Abbvie, Takeda, Dr Falk, Sandoz, Ferring Pharma, Tillots, Eli Lilly\n Povlsen, Sebastian: No conflict of interest\n Greenwood, Joshua: No conflict of interest\n Shinh, Sunayna: No conflict of interest\n Omrani, Fatima: Speaker fees from AbbVie and Takeda\n Raftis, Katherine: No conflict of interest\n Leason, Georgina: No conflict of interest\n Rousseau, Camille: No conflict of interest\n Cattermull, Mark: None\n Leung, Natalie: No conflict of interest\n Sonwalkar, Sunil: No conflict of interest\n Toft, Jennifer: Have done speaking for Abbvie and Takeda\n Rees, Fiona: Speaker fees: J&J, Dr Falk, Gilead, Intercept, Ferring, Pfizer, Takeda, Abbvie, Lilly Support for conference attendance and training: Pharmacosmos, Dr Falk, Ferring, Intercept Conference attendance support: I do not know how this is different from above Consultation fees: Celltrion, BMS, Takeda, Violicom Other (please specify): Volunteer for BSG, CCUK, IBD-UK and UKCPA\n Aslam, Aneela: No conflict of interest\n Rashid, Zara: Sponsorship from Abbvie to attend ECCO 2024 Sponsorship for J&J to attend ECCO 2025 Speaker fees from Abbvie 2024\n Rudling, Ruth: Speaker fees for event paid by Ferring Conference attendance fee (plus travel etc) funded by AbbVie and Ferring Advisory board fee by Takeda Activate course (completed 2024) paid by Takeda\n Kwok, Jon: Speaker fees, advisory board, education events and conference sponsorship: Abbvie, Bristol Myers Squibb, Dr Falk Pharma, Eli Lilly and Company, Ferring, Johnson & Johnson, Pharmacosmos, Takeda Pharmaceutical Company, Tillotts Pharma, UCB Pharma\n Tavangari, Yasmin: No conflict of interest\n Kirkbride, Matthew: No conflict of interest\n Chau, Wai-Ling: Feb 2023: I have received a course and accommodation fee from Takeada to attend activate Takaeda pharmacist and development programme.\n Cripps, Sarah: Consultancy fees: Abbvie, Advanz, Dr Falk, Galapagos, Pfizer, Lilly, SALTs healthcare, Sandoz, Takeda Sponsorship: Abbvie, BMS, Celltrion, Gilead, Lilly, Tillots\n Bailey, Jon: AbbVie - speaker Galen - clinical consultation\n Lee, Hean Yeung: No conflict of interest\n Garcia Fuertes, Fernando: No conflict of interest\n Travers, Katie: Honorarium from Morph Consultancy Sponsorship from Tillotts Pharma UK to attend BSG Live 2025 Sponsorship from Abbvie to attend IBDistinction Roadshow 2025 Sponsorship from Dr Falk to attend SW and Wales Pharmacist Network Meeting 2024\n Taherzadeh, Nina: Takeda - paid panel session for IBD study day\n Bell, Iona: No conflict of interest\n Blaker, Paul Andrew: Received sponsorship to attend meetings from Celltrion, Jansen and Takeda. I have received speaker fees from Abbvie to provide educational meetings.\n Limdi, Jimmy: Speaker and Consultancy fees: Abbvie, Arena, AlfaSigma, BioHit, Bristol Myers Squibb, Celltrion, Eli Lilly, Ferring, Galapagos, Johnson & Johnson, MSD, Pfizer, Tillotts\n Samaan, Mark: Advisory fees: Janssen, Takeda, Sandoz, Samsung Bioepis, Galapagos, AbbVie, Pfizer, STADA, Bristol-Myers Squibb, MSD, Sanofi, Tillotts, MSD Lecture fees: Bristol-Myers Squibb, Janssen, Takeda, MSD, Falk, AbbVie, Galapagos, Lilly, Advanz",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "PER",
+          "SWB",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "inflammatory bowel disease",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S11",
+      "title": "Implementing a biosimilar switch",
+      "source": "gold-oracle",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "year": 2026,
+      "abstract": "Background: \n Experience with the use of biosimilars has shown switching between a biosimilar and its originator does not appear to impact on efficacy, safely or immunogenicity. The National Health Service ((NHS) has set targets for the uptake of best value biological medicines for both newly initiated and existing patients to achieve substantial savings for the UK publicly funded healthcare system.\n In September 2024, Ustekinumab became the third biosimilar available for IBD patients in the UK.\nMethods: \n Between October 2024 - April 2025 all patients initiated on or due prescription renewal in a large IBD tertiary referral centre were switched from the originator Stelara® to a biosimilar. As with most IBD centres implementation of the switch was predominantly overseen by the pharmacy team.\n Implementation steps included: Choice and procurement of biosimilar product (consideration of licensing, cost, formulation, presentation, excipients, stability)\n Patient notification via letter from the clinical team notifying them of the change and rationale\n Updating the Service Level Agreement with a homecare delivery company to dispense, deliver and provide administration support as required\n Providing a patient support line to answer queries and concerns\n One off face to face clinic for those requiring additional reassurance\n Collecting baseline data e.g. c-reactive protein and faecal calprotectin to be repeated at 6 and 12 months to assess the effectiveness, safety and tolerability of the biosimilar\nResults: \n In the 6 month transition period 482 patients were prescribed a biosimilar.\n 79% (n = 381) were switched from the originator as their current prescription expired and 21% (n = 101) were initiated on ustekinumab treatment with biosimilar.\n 2.6% (n = 10) contacted the clinical team with concerns which included a belief there was a complete change in medicine, a reduction in efficacy or potential for new side effects. 50% of these were seen face to face in clinic with a consultant and pharmacist. All ten patients agreed to subsequently switch.\n One patient switched back due to side effects\n 3.7% (n = 18) were switched to alternative treatment due to loss of response.\nConclusion: \n We successfully introduced another biosimilar medicine for the treatment of patients with Inflammatory Bowel Disease as part of ongoing efforts to enhance care and improve value for the NHS. The changeover to the biosimilar was carefully planned with the pharmacy team, IBD specialist nurses and Gastroenterologists all integral to the process with careful communication and support for affected patients. This collaborative team approach has enabled us to deliver sustainable care with savings that can be reinvested into patient care and service improvements.\n References:\n Department of Health and Social Care (DHSC), 2023. Guidance on the licensing of biosimilar products. [online] GOV.UK. Available at: https://www.gov.uk/government/publications/guidance-on-the-licensing-of-biosimilar-products/guidance-on-the-licensing-of-biosimilar-products [Accessed 21 May 2025].\n European Medicines Agency (EMA), 2022. Statement on the scientific rationale supporting the interchangeability of biosimilar medicines in the EU. [pdf] Available at: https://www.ema.europa.eu/en/documents/public-statement/statement-scientific-rationale-supporting-interchangeability-biosimilar-medicines-eu_en.pdf [Accessed 21 May 2025].\n NHS England, 2023. What is a biosimilar medicine? [online] Available at: https://www.england.nhs.uk/publication/what-is-a-biosimilar-medicine/ [Accessed 21 May 2025]. Specialist Pharmacy Service (SPS), 2023. Understanding biological and biosimilar medicines. [online] Available at: https://www.sps.nhs.uk/articles/understanding-biological-and-biosimilar-medicines/ [Accessed 21 May 2025].\n Conflict of interest:\n Cripps, Sarah: Consultancy fees: Abbvie, Advanz, Dr Falk, Galapagos, Pfizer, Lilly, SALTs healthcare, Sandoz, Takeda Sponsorship: Abbvie, BMS, Celltrion, Gilead, Lilly, Tillots\n Sanford, Jack: No conflict of interest\n Azzu, Hanan: speaker fees Takeda, Pfizer",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "PER",
+          "SWB",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "inflammatory bowel disease",
+        "confidence": 0.75
+      }
+    },
+    {
+      "id": "S12",
+      "title": "Persistence, Dose Titration, and Health Care Resource Utilization Among Crohn's Disease Patients Treated With Ustekinumab: A Real-World Analysis in the United States",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "32193810",
+      "doi": "10.1007/s12325-020-01276-3",
+      "year": 2020,
+      "abstract": "INTRODUCTION: Crohn's disease (CD) is a chronic inflammatory disease of the gastrointestinal tract. This real-world study evaluated persistence, dose titration, health care resource utilization (HCRU) and associated costs, and medication use among CD patients treated with ustekinumab (UST) in several pooled US commercial database populations. METHODS: CD patients aged ≥ 18 years with medical or pharmacy claims for UST were selected from pooled data from 3 large, national commercial databases. The first observed medical or pharmacy claim for UST was the index date. Patients were required to have had ≥ 1 medical claim with a CD diagnosis during the 12 months prior to the index date and continuous health plan enrollment for a minimum of 12 months prior to and 12 months after the index date. Comparisons of outcomes during the baseline and follow-up periods were conducted using inferential statistical tests. RESULTS: A total of 214 eligible UST patients were selected. The majority (74.8%) were biologic experienced (mean age: 41 years), and 83.6% remained treatment persistent during the 12-month post-index period. Among discontinuers, 25.7% restarted UST, and 8.6% switched from UST in the 12-month observation period. The mean treatment duration was 329 days. Most patients (77%) used the recommended UST dose, as defined as being within a 20% dose variation from label (90 mg/8 weeks ± 20%), 17.9% experienced dose escalation, and 5.1% experienced dose reduction. Post-index immunomodulator and corticosteroid use reduced by 20% and 28%, respectively, as compared with pre-index use among CD patients using UST. Annual all-cause ER visits and inpatient stays decreased by 20.5% and 30.3%, respectively, with similar downward trends for annual CD-related HCRU. CONCLUSIONS: The majority of CD patients prescribed UST were biologic experienced, and persistence was high over the 1-year follow-up. UST treatment initiation was associated with reductions in ER visits, inpatient stays, and steroid and other medication use.",
+      "classification": {
+        "design": "CLM",
+        "outcomes": [
+          "PER",
+          "SWB",
+          "HCRU",
+          "COST"
+        ],
+        "population": "adult",
+        "geography": "US",
+        "indication": "Crohn's disease",
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "S13",
+      "title": "Comparison of real-world healthcare resource utilization among advanced therapy-naive and advanced therapy-experienced patients with ulcerative colitis initiated on ustekinumab or vedolizumab",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "39104290",
+      "doi": "10.1080/03007995.2024.2388839",
+      "year": 2024,
+      "abstract": "OBJECTIVES: To describe and compare healthcare resource utilization (HRU) among advanced therapy-naïve and advanced therapy-experienced patients with ulcerative colitis (UC) initiating ustekinumab or vedolizumab in the United States. METHODS: Claims data from IQVIA PharMetrics Plus de-identified database (01/01/2015-06/30/2022) were used to identify adult patients with UC initiating ustekinumab or vedolizumab (index date) after 10/21/2019. Baseline characteristics were balanced using inverse probability of treatment weighting. All-cause and UC-related HRU (number of inpatient admissions, inpatient days, emergency department visits, and outpatient visits) were described during the post-index period, and Poisson regression models were used to evaluate associations between index therapy and HRU outcomes. Analyses were performed separately among advanced therapy-naïve or advanced therapy-experienced patients. RESULTS: A total of 444 (ustekinumab) and 1,917 (vedolizumab) advanced therapy-naïve patients, and 647 (ustekinumab) and 1,152 (vedolizumab) advanced therapy-experienced patients were identified. In advanced therapy-naïve patients, higher rates of UC-related inpatient days (rate ratio [95% confidence interval] = 1.84 [1.15, 3.58]; p  = 0.004), emergency department visits (1.39 [1.01, 2.17]; p  = 0.044), and outpatient visits (1.81 [1.61, 2.04]; p  < 0.001) were observed among patients initiating vedolizumab relative to ustekinumab. In advanced therapy-experienced patients, higher rates of UC-related inpatient admissions (1.47 [1.06, 2.12]; p  = 0.012), inpatient days (2.18 (1.44, 3.71); p  < 0.001), and outpatient visits (1.50 (1.19, 1.82); p  < 0.001) were observed among patients initiating vedolizumab relative to ustekinumab. Results were similar when all-cause HRU was examined. CONCLUSIONS: Among patients with UC with and without advanced therapy experience, higher rates of all-cause and UC-related HRU were observed among those treated with vedolizumab relative to ustekinumab.",
+      "classification": {
+        "design": "CLM",
+        "outcomes": [
+          "HCRU"
+        ],
+        "population": "adult",
+        "geography": "US",
+        "indication": "ulcerative colitis",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "S14",
+      "title": "Drug Adherence and Persistence of Patients with Moderate to Severe Psoriasis Treated with Biologic Medications in a US Commercially Insured Population",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "34710876",
+      "doi": "10.1159/000519176",
+      "year": 2022,
+      "abstract": "BACKGROUND: Adalimumab (ADA), certolizumab pegol (CER), etanercept (ETA), guselkumab (GUS), ixekizumab (IXE), secukinumab (SEC), and ustekinumab (UST) are biologic medications approved in the USA for the treatment of moderate to severe psoriasis. We examined drug adherence and persistence of patients with moderate to severe psoriasis who initiated these seven biologic medications. METHODS: Adult patients with ≥1 pharmacy/medical claim for any of the seven psoriasis medications and ≥1 diagnosis of psoriasis in the previous 6 months between July 1, 2014 and June 30, 2019 were selected from the IBM MarketScan® Commercial Claims and Encounters Database. The index date was defined as the date of the first prescription fill. Patients were required to have continuous health plan enrollment during the 6 months prior to their index date and ≥9 months after. Patients were grouped into seven study cohorts based upon their index biologic medication. Adherence was measured using the proportion of days covered (PDC) and defined by a PDC ≥80%. Adherence and persistence with index biologic medications were examined during fixed follow-up periods of 3, 6, and 9 months, with a subpopulation analysis carried out among patients with 12 months of follow-up. RESULTS: Among psoriasis patients with ≥9 months of continuous enrollment included in the study population, the number of those who initiated each biologic medication was 10,324 for ADA, 431 for CER, 3,092 for ETA, 821 for GUS, 1,766 for IXE, 4,132 for SEC, and 5,441 for UST. The mean age at the time of initiating biologic treatment was 46.9 years. During the 9-month follow-up period, the proportions of adherent patients (i.e., PDC ≥80%) were numerically higher among those treated with UST (59.9%) and GUS (56.9%), followed by those treated with SEC (46.1%), IXE (45.5%), ADA (44.7%), ETA (33.9%), and CER (22.0%). The proportions of patients who were persistent with their index biologic medication during the 9-month follow-up period were numerically higher among those treated with UST (70.1%) and GUS (67.8%), followed by those treated with IXE (47.3%), SEC (46.9%), ADA (28.7%), CER (14.8%), and ETA (10.7%). CONCLUSIONS: In this large healthcare claims database analysis of psoriasis patients treated with seven different biologic medications, adherence was numerically higher among those treated with UST or GUS. UST and GUS were also associated with numerically greater persistence.",
+      "classification": {
+        "design": "CLM",
+        "outcomes": [
+          "PER"
+        ],
+        "population": "adult",
+        "geography": "US",
+        "indication": "psoriasis",
+        "confidence": 0.92
+      }
+    },
+    {
+      "id": "S15",
+      "title": "Real-World Biologic Adherence, Persistence, and Monotherapy Comparisons in US Patients with Psoriasis: Results from IBM MarketScan Databases",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "35570242",
+      "doi": "10.1007/s12325-022-02155-9",
+      "year": 2022,
+      "abstract": "INTRODUCTION: Limited real-world data are available comparing multiple biologics on their adherence, persistence, and the use of concomitant biologics in the treatment of moderate-to-severe psoriasis in clinical practice. The objective was to compare persistence of and adherence to ixekizumab (IXE) treatment, as monotherapy or with concomitant medication, versus patients receiving other commonly prescribed biologics. METHODS: Patients who newly initiated IXE, adalimumab (ADA), etanercept (ETN), secukinumab (SEC), or ustekinumab (UST) in IBM MarketScan ® databases with diagnosis of psoriasis were identified. Treatment comparisons on medication persistence, adherence, and monotherapy were based on balanced samples after inverse probability of treatment weighting (IPTW). RESULTS: A higher proportion of patients receiving IXE had had previous biologic therapies (50.3%) versus other biologics (ADA: 9.1%, ETN: 10.9%, SEC: 33.9%, UST: 19.7%). Patients treated with IXE showed statistically (p < 0.001) greater persistence than patients treated with SEC, ADA, UST, or ETN at both 1-year follow-up and up to 3 years of follow-up. Adherence for patients treated with IXE was significantly (p < 0.001) higher compared to ADA, ETN, and UST at both 1-year follow-up and up to 3 years of follow-up. There was no significantly higher adherence in patients treated with IXE compared to those treated with SEC at 1-year follow-up, but IXE had higher adherence than SEC (p < 0.05) at 1-3 year follow-up. IXE showed longer time on monotherapy than ADA (p < 0.001), ETN (p < 0.001), SEC (p < 0.05), and UST (p < 0.001) for both 1-year and 1-3 year follow-up. Sensitivity analyses on persistence, adherence, and monotherapy with further model adjustments after IPTW confirmed the findings. CONCLUSIONS: Patients treated with IXE were more persistent on and adherent to treatment and remained on monotherapy longer compared to those on all other commonly prescribed biologics combined or with individual biologics.",
+      "classification": {
+        "design": "CLM",
+        "outcomes": [
+          "PER"
+        ],
+        "population": "adult",
+        "geography": "US",
+        "indication": "psoriasis",
+        "confidence": 0.92
+      }
+    },
+    {
+      "id": "S16",
+      "title": "Long-Term Effectiveness and Safety of Ustekinumab in Crohn's Disease: Results from a Large Real-Life Cohort Study",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "39685651",
+      "doi": "10.3390/jcm13237192",
+      "year": 2024,
+      "abstract": "Background: Ustekinumab (UST) is an interleukin-12/interleukin-23 receptor antagonist approved for the treatment of Crohn's disease (CD). Only limited real-life data on the long-term outcomes of CD patients treated with UST are available. This study assessed UST's long-term effectiveness and safety in a large population-based cohort of moderate to severe CD patients. Methods: This was a multicenter, retrospective, observational cohort study that included both naïve and biologic-experienced patients treated with UST who achieved clinical remission or clinical response after at least one year of treatment. Clinical activity was scored according to the Harvey-Bradshaw Index (HBI). The primary endpoints were the maintenance or achievement of clinical remission after a further 12-month period of treatment, defined as an HBI of ≤5, and safety. Other endpoints included steroid-free remission, mucosal healing (MH), steroid discontinuation, and the need for treatment optimization during the follow-up. Results: Out of 562 CD patients, after an overall 24-month follow-up, clinical remission was present in 450 (80.0%) patients, and at 12 months, clinical remission was observed in 417/437 (95.4%) patients; 33/125 (26.4%) showed clinical response at 12 months ( p = 0.000). A total of 38/103 (36.9%) patients achieved MH. Only 2.1% (12/562), 3% (17/562), and 1.1% (6/562) of patients required surgery, optimization, and re-induction, respectively. Adverse events occurred in eight patients (1.42%). According to a multivariate analysis, the only predictor of long-term remission was the presence of remission at the 12-month follow-up ( p = 0.000). Conclusions : Long-term treatment with UST presents good efficacy and safety profiles in CD patients, especially for patients who achieve remission after one year.",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "Crohn's disease",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S17",
+      "title": "Long-term effectiveness and safety of ustekinumab in bio-naive and bio-experienced anti-tumor necrosis factor patients with Crohn's disease: a real-world multicenter Brazilian study (title end truncated in source)",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "35448949",
+      "doi": "10.1186/s12876-022-02280-3",
+      "year": 2022,
+      "abstract": "BACKGROUND: The effectiveness of ustekinumab (UST) in the treatment of Crohn's disease (CD) has been demonstrated in the pivotal Phase 3 UNITI 1 and 2 and IM-UNITI studies in both anti-TNF-naïve and anti-TNF-exposed patients. Given the selective nature of pivotal trial designs, real-world effectiveness and safety studies are warranted. We report our experience with UST treatment in a large, real-world multicenter cohort of Brazilian patients with CD. METHODS: We performed a retrospective multicenter study including patients with CD, predominantly biologically refractory CD, who received UST. The primary endpoint was the proportion of patients in clinical remission at weeks 8, 24 and 56. Possible predictors of clinical and biological response/remission and safety outcomes were also assessed. RESULTS: Overall, 245 CD (mean age 39.9 [15-87]) patients were enrolled. Most patients (86.5%) had been previously exposed to biologics. According to nonresponder imputation analysis, the proportions of patients in clinical remission at weeks 8, 24 and 56 were 41.0% (n = 98/239), 64.0% (n = 153/239) and 39.3% (n = 94/239), respectively. A biological response was achieved in 55.4% of patients at week 8, and 59.3% were in steroid-free remission at the end of follow-up. No significant differences in either clinical or biological remission were noted between bio-naïve and bio-experienced patients. Forty-eight patients (19.6%) presented 60 adverse events during the follow-up, of which 8 (13.3%) were considered serious adverse events (3.2% of 245 patients). Overall, a proximal disease location, younger age, perianal involvement, and smoking were associated with lower rates of clinical remission over time. CONCLUSIONS: UST therapy was effective and safe in the long term in this large real-life cohort of Brazilian patients with refractory CD, regardless of previous exposure to other biological agents.",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "Crohn's disease",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S18",
+      "title": "STEP-CD study: ustekinumab use in paediatric Crohn's disease - a multicentre retrospective study (title from index records)",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "38700692",
+      "doi": "10.1007/s00431-024-05588-2",
+      "year": 2024,
+      "abstract": "Ustekinumab is an effective therapy for adult Crohn's disease (CD), but data in paediatric CD patients are scarce. The aim of the study was to describe the real-life effectiveness and safety of ustekinumab in paediatric CD. This is a multicentre review of children with Crohn's disease treated with ustekinumab. The aim of our study was to describe the effectiveness and safety of ustekinumab in paediatric real-life practice. This is a study of the Paediatric IBD (inflammatory bowel disease) Porto group of ESPGHAN. Corticosteroid (CS)- and exclusive enteral nutrition (EEN)-free remission, defined as weighted Paediatric Crohn's Disease Activity Index (wPCDAI) < 12.5, and physician global assessment (PGA) were determined at weeks 12 and 52. A total of 101 children were included at a median age of 15.4 years (IQR 12.7-17.2) with a median follow-up of 7.4 months (IQR 5.6-11.8). Ninety-nine percent had received prior anti-TNF, 63% ≥ 2 anti-TNFα therapies and 22% vedolizumab. Baseline median wPCDAI was 39 (IQR 25-57.5) (71 (70%) patients with moderate-severe activity). Weeks 12 and 52 CS- and EEN-free remission were both 40.5%. Clinical response at week 6, iv induction route and older age at onset of ustekinumab treatment were predictive factors associated with clinical remission at week 12. Seven minor adverse events probably related to ustekinumab were reported. One patient died from an unrelated cause.    Conclusion: Our results suggest that ustekinumab is effective and safe in children with chronically active or refractory CD. What is Known: • Ustekinumab is an effective therapy for adult moderate to severe Crohn's disease (CD). • Off-label use of ustekinumab in children is increasing especially in anti-TNF refractory CD. What is New: • Is the largest cohort of real-world use of ustekinumab in paediatric CD to date. • Clinical response at week 6, iv induction and older age at onset of ustekinumab were predictive factors associated with clinical response at week 12.",
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "pediatric",
+        "geography": "multinational",
+        "indication": "Crohn's disease",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S19",
+      "title": "A Systematic Review of the Economic and Health-Related Quality of Life Impact of Advanced Therapies Used to Treat Moderate-to-Severe Ulcerative Colitis",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "37000363",
+      "doi": "10.1007/s12325-023-02488-z",
+      "year": 2023,
+      "abstract": "INTRODUCTION: The clinical benefits of advanced therapies (i.e., biologics and small-molecule drugs) in the treatment of moderate-to-severe ulcerative colitis (UC) have been demonstrated; however, there is less clarity regarding the economic and health-related quality of life (HRQoL) impact of these treatments. We conducted a systematic literature review to synthesize data on cost, healthcare resource utilization (HCRU), and HRQoL for patients who received approved advanced therapies for moderate-to-severe UC in the United States and Europe. METHODS: Databases including MEDLINE, Embase, the Database of Abstracts of Reviews of Effects (DARE), the National Health Service Economic Evaluation Database (NHS EED), and EconLit were searched systematically to identify observational studies published between January 1, 2010 and October 14, 2021 that assessed the impact of advanced therapies on cost, HCRU, and/or HRQoL in adults with moderate-to-severe UC. Supplementary gray literature searches of conference proceedings from the past 4 years (January 2018 to October 2021) were also performed. RESULTS: 47 publications of 40 unique cost/HCRU studies and 13 publications of nine unique HRQoL studies were included. Findings demonstrated that biologics have a positive impact on indirect costs (i.e., productivity, presenteeism, and absenteeism) and HRQoL. High costs of biologics were not always fully offset by reductions in cost and HCRU associated with disease management. For many patients, treatment switching and dose escalations were required, thus increasing drug costs, particularly when switching across treatment classes. CONCLUSION: These findings highlight a high unmet need for therapies for moderate-to-severe UC that can reduce the healthcare burden and impact on society. Further research is warranted, as the reported evidence was limited by the small sample sizes of some treatment groups within a study.",
+      "classification": {
+        "design": "SLR",
+        "outcomes": [
+          "COST",
+          "HCRU",
+          "PRO"
+        ],
+        "population": "adult",
+        "geography": "multinational",
+        "indication": "ulcerative colitis",
+        "confidence": 0.85
+      }
+    },
+    {
+      "id": "S20",
+      "title": "Cost-effectiveness of ustekinumab in moderate to severe Crohn's disease in Sweden",
+      "source": "gold-oracle",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "gold study (oracle retrieval and screening)"
+      },
+      "pmid": "30123097",
+      "doi": "10.1186/s12962-018-0114-y",
+      "year": 2018,
+      "abstract": "BACKGROUND: Human monoclonal antibody ustekinumab is a novel Crohn's disease (CD) treatment blocking pro-inflammatory cytokines interleukin-12 and 23. The study's objective was to assess cost-effectiveness of ustekinumab in moderate to severely active CD in Sweden. METHODS: A cost-effectiveness model with an induction phase decision-tree structure and a maintenance phase Markov cohort structure was constructed. CD was represented by five health-states: remission, mild, moderate-severe, surgery and death. Ustekinumab was compared to adalimumab in patients who had failed conventional care, some of which had tried TNF-alpha-inhibitor(s) without experiencing treatment failure or side effects (\"conventional care failure population\") and to vedolizumab in patients previously failing TNF-alpha-inhibitor treatment. Discontinuation probabilities, utilities and ustekinumab induction efficacy were sourced from phase-III trials. Maintenance and comparator efficacy came from network-meta and treatment-sequence analyses. Resource use and unit costs were derived from literature and validated by clinical experts. The analysis had a societal perspective, a life-time time-horizon, and 2-year treatment duration. The results robustness was tested in univariate and probabilistic sensitivity analyses. Cost-effectiveness was estimated using quality-adjusted life-years (QALYs). RESULTS: Ustekinumab dominated adalimumab in conventional care failure population (costs: - €6984, QALYs: + 0.232). In TNF-alpha-inhibitor failure population ustekinumab accrued 0.133 more QALYs than vedolizumab, yielding a €30,282 incremental cost-effectiveness ratio. Results were sensitive to decreasing the time horizon and increased treatment duration. At Swedish reference willingness-to-pay of €63,000 (SEK 600,000), ustekinumab had 94% probability of being cost-effective versus adalimumab, and 72% versus vedolizumab. CONCLUSIONS: Results indicate ustekinumab dominates adalimumab in conventional care failure population, and is cost-effective versus vedolizumab in TNF-alpha-inhibitor failure population.",
+      "classification": {
+        "design": "ECON",
+        "outcomes": [
+          "COST"
+        ],
+        "population": "adult",
+        "geography": "non-US",
+        "indication": "Crohn's disease",
+        "confidence": 0.9
+      }
+    }
+  ],
+  "gaps": [],
+  "research_agenda": [],
+  "status": "done",
+  "timings": {
+    "classify": 6008
+  }
+}

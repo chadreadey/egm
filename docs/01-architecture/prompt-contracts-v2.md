@@ -1,6 +1,6 @@
 # Prompt Contracts v2: Observations, Owned Sheets, Computed Claims
 
-**Status:** design agreed 16 September 2026. Phase 1 implemented 16 September 2026 (screening observations with provisional sheet rows in `packages/pipeline/src/stages/screenSheet.ts`, candidate-count synthesis, validated salvage); a real-model run at scale has not yet confirmed it. Phases 2–4 not started.
+**Status:** design agreed 16 September 2026. Phase 1 implemented 16 September 2026 (screening observations with provisional sheet rows in `packages/pipeline/src/stages/screenSheet.ts`, candidate-count synthesis, validated salvage); a real-model run at scale has not yet confirmed it. Phase 2's classification half implemented 18 November 2026 (ADR-030: design observations in `prompts/classify.v2.md`, the provisional sheet in `taxonomy/classify-sheet_v1.json`, executed by `packages/shared/src/designSheet.ts`); not yet measured with a real model. The screening sheet's move to JSON, and Phases 3–4, not started.
 **Inputs:** the 14 September prompt audit (`02-evaluation/prompt-audit/`), which found 15 defects in screening, 17 in classification, and 17 across synthesis and the research agenda.
 **Extends:** ADR-003 (structured output is a breakable contract), ADR-004 (taxonomy is versioned data owned by the domain partner), ADR-010 (economic models never suppress a gap flag), ADR-015 (free public data only), ADR-016 (attributed leads stay separate from derived gaps), ADR-022 (three gap-cell states), ADR-024 (provider per stage is measured, not assumed).
 

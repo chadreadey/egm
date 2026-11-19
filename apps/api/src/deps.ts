@@ -15,7 +15,7 @@
 // required env var is present. Route handlers check it before queuing a pipeline and return 503
 // otherwise (see server.ts); a request naming a different (unavailable) profile is checked
 // per-profile in server.ts itself via `missingProviderEnvVar(process.env, id)`.
-import { createHttp, createCache, createModelClient, createProfileClient, defaultProfileId, missingProviderEnvVar, withTokenBucketPacing, type ModelClient, type ModelStage, type RunPipelineDeps, type StageModel, parseRetrievalCap } from "@egm/pipeline";
+import { classifyPromptVersion, loadDesignSheetFile, createHttp, createCache, createModelClient, createProfileClient, defaultProfileId, missingProviderEnvVar, withTokenBucketPacing, type ModelClient, type ModelStage, type RunPipelineDeps, type StageModel, parseRetrievalCap } from "@egm/pipeline";
 import { loadBiosimilarFixture } from "@egm/pipeline";
 import { loadTaxonomy, type Taxonomy } from "@egm/shared";
 import { readFileSync } from "node:fs";
@@ -135,6 +135,8 @@ export function createRunPipelineDeps(taxonomy: Taxonomy = loadDefaultTaxonomy()
     pubmedConfig,
     throughput,
     ...(Object.keys(stageModels).length > 0 ? { stageModels } : {}),
+    // classify.v2 + classification sheet by default; EGM_CLASSIFY_PROMPT=v1 keeps the old prompt.
+    ...(classifyPromptVersion(process.env) === "v2" ? { designSheet: loadDesignSheetFile(taxonomy) } : {}),
   };
 }
 

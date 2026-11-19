@@ -393,6 +393,24 @@ searched. v1 terms are builder-drafted and provisional; each was checked against
 screening cost per run (tamoxifen: up to ~1,200 before dedup vs 563). Tuning the cap and group
 size is EGM-39's sweep against the gold set.
 
+## ADR-030 · The design column is derived from observations by a classification sheet
+**Context:** classify.v1 asked the model for one design code. The taxonomy's own COH boundary says
+"the DATA SOURCE decides, not the design", but the abstract the model reads calls a MarketScan
+analysis a "retrospective cohort", so the one code fuses the study's wording with its data source
+(FM-2's "claims study labeled cohort"). The prompt audit (F2) also found no precedence when two
+columns fit: single-time-point claims could land in XS and fabricate a payer gap.
+**Decision:** phase 2 of prompt-contracts-v2, design axis only. classify.v2 asks for five design
+observations (randomized allocation, synthesises published studies, results modelled, data
+source, follow-up) plus the study's own design words (`design_verbatim`). Code walks an ordered,
+domain-owned sheet (`taxonomy/classify-sheet_v1.json`, first match wins, validated against the
+loaded taxonomy, hashed into `prompt_hashes.classify_sheet`) to set `design` and `design_fit`
+(exact / approximate / poor). When no row fits, the model's nearest code is kept with fit `poor`
+and the study STAYS in the matrix: parking it would move evidence out of a cell and manufacture a
+false gap (FM-3). That departs from the contract's "confidence capped low" and needs the partner's
+ruling. `EGM_CLASSIFY_PROMPT=v1` restores v1. **Consequences:** a sheet edit re-derives stored
+observations without a model call. Outcomes and facets are unchanged. The gain is unmeasured until
+`pnpm eval:classify-gold` runs v1 against v2 with a real model on the ustekinumab gold case.
+
 ## ADR-031 · The retrieval cap defaults to the source's ceiling, not a budget
 **Context:** ADR-026 set the per-query cap at 300 and called the number "a guess until EGM-39
 sweeps it against the gold set." The sweep happened on 2026-11-18 with the search gold set

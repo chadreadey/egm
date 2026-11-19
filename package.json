@@ -13,7 +13,8 @@
     "test": "pnpm -r --workspace-concurrency=1 test",
     "hygiene": "node scripts/check-hygiene.mjs",
     "analyze-run": "tsx scripts/analyze-run.ts",
-    "audit:ci": "pnpm audit --prod --audit-level=high"
+    "audit:ci": "pnpm audit --prod --audit-level=high",
+    "eval:classify-gold": "node --env-file=.env packages/eval/bin/egm-eval.mjs classify-gold --case eval/cases/ustekinumab-v0/gold.json --records eval/cases/ustekinumab-v0/records.json --prompt both --fetch-abstracts --out-dir eval/cases/ustekinumab-v0/runs --results eval/results.jsonl"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

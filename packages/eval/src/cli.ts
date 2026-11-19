@@ -5,9 +5,17 @@
  *   egm-eval ingest <xlsx> --out <json>
  *   egm-eval score --run <run.json> --case <gold.json> [--results eval/results.jsonl]
  *                  [--report out.md] [--bypass-cache] [--pipeline-version <v>]
+ *   egm-eval classify-gold --case <gold.json> --records <records.json> [--prompt v1|v2|both]
+ *                  [--profile <provider profile>] [--fetch-abstracts] [--out-dir <dir>]
+ *                  [--results eval/results.jsonl] [--repeat <n>]
+ *     Classification-only eval with oracle retrieval (classifyGold.ts). Calls the REAL model of
+ *     the chosen provider profile (keys from env, as `pnpm dev` reads them).
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { createHttp, createModelClient, createProfileClient, defaultProfileId, loadDesignSheetFile } from "@egm/pipeline";
+import { classifyGoldCase, fetchAbstracts, summarizeClassifyGold, summarizeRepeats, titleOnlyIndexes, type GoldRecord } from "./classifyGold";
 import type { GoldCase, MapRun } from "@egm/shared";
 import { defaultTaxonomy, ingestWorkbook } from "./ingest";
 import { scoreRun } from "./score";
@@ -109,14 +117,102 @@ async function runScore(args: ParsedArgs): Promise<number> {
   return 0;
 }
 
+async function runClassifyGold(args: ParsedArgs): Promise<number> {
+  const casePath = flagString(args.flags, "case");
+  const recordsPath = flagString(args.flags, "records");
+  if (casePath === undefined || recordsPath === undefined) {
+    console.error("usage: egm-eval classify-gold --case <gold.json> --records <records.json> [--prompt v1|v2|both] [--profile <id>] [--fetch-abstracts] [--out-dir <dir>] [--results <jsonl>] [--repeat <n>]");
+    return 1;
+  }
+  // eval-framework.md: LLM steps run 3x and report the range. One run cannot tell a prompt
+  // effect from sampling noise, so the default is 3; --repeat 1 is for a quick smoke run.
+  const repeatArg = flagString(args.flags, "repeat") ?? "3";
+  const repeat = Number(repeatArg);
+  if (!Number.isInteger(repeat) || repeat < 1) {
+    console.error(`--repeat must be a positive integer (got ${repeatArg})`);
+    return 1;
+  }
+  const promptArg = flagString(args.flags, "prompt") ?? "both";
+  if (!["v1", "v2", "both"].includes(promptArg)) {
+    console.error(`--prompt must be v1, v2 or both (got ${promptArg})`);
+    return 1;
+  }
+  const gold = JSON.parse(readFileSync(casePath, "utf8")) as GoldCase;
+  let records = JSON.parse(readFileSync(recordsPath, "utf8")) as GoldRecord[];
+  const taxonomy = defaultTaxonomy();
+
+  if (args.flags.has("fetch-abstracts")) {
+    const config = {
+      tool: process.env.NCBI_TOOL ?? "egm",
+      email: process.env.NCBI_EMAIL ?? "",
+      ...(process.env.NCBI_API_KEY ? { apiKey: process.env.NCBI_API_KEY } : {}),
+    };
+    const fetched = await fetchAbstracts(records, { http: createHttp(), config });
+    records = fetched.records;
+    if (fetched.unfilled.length > 0) {
+      console.error(`No abstract for ${fetched.unfilled.join(", ")}: classified from title only (paste text into records.json to change that).`);
+    }
+  }
+
+  const profileId = flagString(args.flags, "profile") ?? defaultProfileId(process.env);
+  let provider: ReturnType<typeof createProfileClient>;
+  try {
+    provider = createProfileClient(process.env, profileId);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    return 1;
+  }
+  const client = createModelClient({ anthropic: provider.client, model: provider.model });
+  const outDir = flagString(args.flags, "out-dir");
+  if (outDir !== undefined) mkdirSync(outDir, { recursive: true });
+  const resultsPath = flagString(args.flags, "results");
+  const pipelineVersion = flagString(args.flags, "pipeline-version");
+
+  const arms: Array<"v1" | "v2"> = promptArg === "both" ? ["v1", "v2"] : [promptArg as "v1" | "v2"];
+  const titleOnly = titleOnlyIndexes(records);
+  for (const arm of arms) {
+    const armResults = [];
+    for (let k = 1; k <= repeat; k++) {
+      const { run, result } = await classifyGoldCase({
+        records,
+        gold,
+        taxonomy,
+        client,
+        modelId: provider.model_id,
+        ...(arm === "v2" ? { designSheet: loadDesignSheetFile(taxonomy) } : {}),
+        batchSize: provider.throughput.batch_size,
+        concurrency: provider.throughput.concurrency,
+        ...(pipelineVersion !== undefined ? { pipelineVersion } : {}),
+      });
+      armResults.push(result);
+      const runLabel = repeat > 1 ? ` run ${k} of ${repeat}` : "";
+      const summary = summarizeClassifyGold(`classify-gold ${gold.case_id}, prompt ${arm}${runLabel} (oracle retrieval, LIVE model)`, gold, result, run, { titleOnlyIndexes: titleOnly });
+      console.log(`${summary}\n`);
+      if (outDir !== undefined) {
+        const stem = repeat > 1 ? `classify-gold.${arm}.run${k}` : `classify-gold.${arm}`;
+        writeFileSync(path.join(outDir, `${stem}.mapRun.json`), `${JSON.stringify(run, null, 2)}\n`, "utf8");
+        writeFileSync(path.join(outDir, `${stem}.md`), `${summary}\n\n${renderMissReport(result)}`, "utf8");
+      }
+      if (resultsPath !== undefined) appendResult(resultsPath, result);
+    }
+    const repeats = summarizeRepeats(`classify-gold ${gold.case_id}, prompt ${arm}`, armResults);
+    if (repeats !== "") {
+      console.log(`${repeats}\n`);
+      if (outDir !== undefined) writeFileSync(path.join(outDir, `classify-gold.${arm}.repeats.md`), `${repeats}\n`, "utf8");
+    }
+  }
+  return 0;
+}
+
 export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const args = parseArgs(rest);
 
   if (command === "ingest") return runIngest(args);
   if (command === "score") return runScore(args);
+  if (command === "classify-gold") return runClassifyGold(args);
 
-  console.error("usage: egm-eval <ingest|score> ...");
+  console.error("usage: egm-eval <ingest|score|classify-gold> ...");
   return 1;
 }
 

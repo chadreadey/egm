@@ -34,7 +34,8 @@ any total — 20 studies including them test more than 40 without them.
 | Field | Type | Rule |
 |---|---|---|
 | `ref` | string | citation as she has it — free text is fine |
-| `pmid` / `doi` / `nct_id` | string? | at least **one identifier** required, or the study cannot be matched to a retrieved record and is unscoreable |
+| `pmid` / `doi` / `nct_id` | string? | at least **one identifier** required, or the study cannot be matched to a retrieved record and is unscoreable. Exception: a conference abstract that has none may carry its exact `title`, which the scorer matches (normalized, exact) only when the row has no identifier |
+| `design_verbatim` / `design_fit` | string? / enum? | optional: the study's own words for its design, and how well `design` fits them (`exact` `approximate` `poor`) |
 | `year` | int | |
 | `design` | enum | exactly one of `RCT COH CLM XS SLR ECON` |
 | `outcomes` | enum list | one or more of `EFF PER SWB SAF IMM HCRU COST PRO`; **non-empty** |

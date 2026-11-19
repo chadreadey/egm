@@ -51,19 +51,43 @@ function identifierKeys(s: { pmid?: string; doi?: string; nct_id?: string }): st
   return keys;
 }
 
-/** Index run studies by every identifier they carry, so a gold study matches on any one. */
+function normalizeTitle(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Index run studies by every identifier they carry, so a gold study matches on any one, and by
+ * normalized title for gold rows that carry no identifier at all. */
 function indexRunStudies(studies: Study[]): Map<string, Study> {
   const index = new Map<string, Study>();
   for (const s of studies) {
     for (const key of identifierKeys(s)) index.set(key, s);
+    const titleKey = `title:${normalizeTitle(s.title)}`;
+    // Prefer an included record when two share a title (a poster and its duplicate), so a
+    // correctly deduplicated run is not scored on the copy it dropped.
+    const existing = index.get(titleKey);
+    if (existing === undefined || (existing.screen?.include !== true && s.screen?.include === true)) index.set(titleKey, s);
   }
   return index;
 }
 
+/**
+ * Identifiers first. Exact (normalized) title only when the gold row has NO identifier — the
+ * conference-abstract case, where no PMID, DOI or NCT id exists to match on. The fallback is
+ * automatic and exact, so it never becomes the hand adjudication gold-set-schema.md rules out.
+ */
+/** The run record a gold study matches (identifiers, then exact title for identifier-less rows). */
+export function findRunStudy(gold: GoldStudy, studies: Study[]): Study | undefined {
+  return matchGoldStudy(gold, indexRunStudies(studies));
+}
+
 function matchGoldStudy(gold: GoldStudy, index: Map<string, Study>): Study | undefined {
-  for (const key of identifierKeys(gold)) {
+  const keys = identifierKeys(gold);
+  for (const key of keys) {
     const hit = index.get(key);
     if (hit !== undefined) return hit;
+  }
+  if (keys.length === 0 && gold.title !== undefined && gold.title.trim() !== "") {
+    return index.get(`title:${normalizeTitle(gold.title)}`);
   }
   return undefined;
 }

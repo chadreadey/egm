@@ -1,0 +1,25 @@
+[
+  {
+    "eid": "E01",
+    "ref": "Wang QJ, Zhu Z, Lu GR. World J Gastroenterol 2026;32(19):117160",
+    "doi": "10.3748/wjg.v32.i19.117160",
+    "title": "Letter to the Editor: Missing mechanistic data and small inflammatory bowel disease cohorts... (truncated)",
+    "reason": "editorial_comment_letter",
+    "duplicate_of": null,
+    "pubmed_indexed": true,
+    "generic_in_title": true,
+    "notes": "Commentary on S08. If a tool includes it as evidence, that is a real screening false positive."
+  },
+  {
+    "eid": "E02",
+    "ref": "CAG/CDDW poster A282 (same team as S08)",
+    "pmcid": "PMC12901685",
+    "doi": null,
+    "title": "Clinical outcomes and drug sustainability after non-medical switch from ustekinumab originator to biosimilars in inflammatory bowel disease",
+    "reason": "duplicate_of",
+    "duplicate_of": "S08",
+    "pubmed_indexed": false,
+    "generic_in_title": true,
+    "notes": "Conference version of S08 with the identical title. Dedupe trap: counting both double-fills the cell."
+  }
+]

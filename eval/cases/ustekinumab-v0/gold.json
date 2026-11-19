@@ -1,0 +1,528 @@
+{
+  "case_id": "ustekinumab-v0",
+  "drug": "ustekinumab",
+  "indication_scope": "all",
+  "taxonomy_version": "v1",
+  "labeled_by": "Chad (engineer) - STRAWMAN, pending pharmacist review (Rosalie)",
+  "labeled_at": "2026-11-18",
+  "studies": [
+    {
+      "ref": "Feagan BG et al. NEJM 2016 (UNITI-1, UNITI-2, IM-UNITI)",
+      "pmid": "27959607",
+      "year": 2016,
+      "design": "RCT",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "Crohn's disease",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "phase 3 randomized, double-blind, placebo-controlled trials",
+      "design_fit": "exact",
+      "notes": "Outcome tags from the trial's known primary/secondary endpoints; abstract not read in this pass. Geography as labeled: multinational. Verified: search result: pubmed.ncbi.nlm.nih.gov/27959607 titled as above"
+    },
+    {
+      "ref": "Sands BE et al. NEJM 2019 (UNIFI)",
+      "pmid": "31553833",
+      "year": 2019,
+      "design": "RCT",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "ulcerative colitis",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "phase 3 randomized, placebo-controlled induction and maintenance trials",
+      "design_fit": "exact",
+      "notes": "Geography as labeled: multinational. Verified: search result: pubmed.ncbi.nlm.nih.gov/31553833 titled as above"
+    },
+    {
+      "ref": "Leonardi CL et al. Lancet 2008 (PHOENIX 1)",
+      "pmid": "18486739",
+      "year": 2008,
+      "design": "RCT",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "plaque psoriasis",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "randomised, double-blind, placebo-controlled trial",
+      "design_fit": "exact",
+      "notes": "Geography as labeled: US/Canada/Belgium (check). Verified: search result: read.qxmd.com/read/18486739 with the title above"
+    },
+    {
+      "ref": "McInnes IB et al. Lancet 2013 (PSUMMIT 1)",
+      "pmid": "23769296",
+      "year": 2013,
+      "design": "RCT",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "psoriatic arthritis",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "phase 3, multicentre, double-blind, placebo-controlled trial",
+      "design_fit": "exact",
+      "notes": "PSUMMIT reports HAQ-DI and SF-36; PRO tag left off until a pharmacist confirms it belongs. Geography as labeled: multinational. Verified: search result: qxmd.com/r/23769296 for PSUMMIT 1; title start confirmed ('Efficacy and safety of ustekinumab in patients with active psoria...'), rest from memory"
+    },
+    {
+      "ref": "Papp KA et al. BioDrugs 2024 (CT-P43 vs originator ustekinumab, phase 3)",
+      "pmid": "37991693",
+      "doi": "10.1007/s40259-023-00630-5",
+      "nct_id": "NCT04673786",
+      "year": 2024,
+      "design": "RCT",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "plaque psoriasis",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "randomized, active-controlled, double-blind phase 3 trial",
+      "design_fit": "exact",
+      "notes": "Registry title names the product only as CT-P43 and Stelara: a registry search on the generic in titles would miss it. Biosimilar trials usually report immunogenicity; IMM not tagged until confirmed. Geography as labeled: multinational (check). Verified: DOI from link.springer.com; PMID 37991693 from repeated index records for this paper; registry title from clinicaltrials.gov/study/NCT04673786 search result"
+    },
+    {
+      "ref": "Feldman SR et al. J Dermatolog Treat 2024 (SB17 switching, week 52)",
+      "doi": "10.1080/09546634.2024.2436607",
+      "year": 2024,
+      "design": "RCT",
+      "outcomes": [
+        "EFF",
+        "SAF",
+        "IMM"
+      ],
+      "population": "adult",
+      "geography": "unclear",
+      "indication": "plaque psoriasis",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "randomised phase 3 trial with re-randomisation (switch) at week 28",
+      "design_fit": "exact",
+      "notes": "PMID not confirmed; DOI is the matching key. Geography as labeled: not shown. Verified: DOAJ record read: title, design, PASI/TEAE/ADA results SWB removed 2026-11-18 after reading the PubMed abstract (PMID 39658004): the switching trial reports PASI, TEAEs and ADA but no discontinuation or reversion after the switch, so under taxonomy v1 it is not switch-back evidence. Pending pharmacist review."
+    },
+    {
+      "ref": "Blauvelt A et al. Br J Dermatol 2026 (ABP 654 repeated switching / interchangeability)",
+      "doi": "10.1093/bjd/ljag218",
+      "nct_id": "NCT04761627",
+      "year": 2026,
+      "design": "RCT",
+      "outcomes": [
+        "IMM",
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "plaque psoriasis",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "randomized, double-blinded interchangeability study (continued use vs repeated switching)",
+      "design_fit": "exact",
+      "notes": "Primary endpoint is PK (AUC, Cmax), hence IMM. Registry title names only ABP 654. Geography as labeled: multinational (87 centres, 8 countries). Verified: Center for Biosimilars article (Jul 2026) citing DOI and NCT; registry title from clinicaltrials.gov search result; paper itself not read SWB removed 2026-11-18 after reading the PubMed abstract (PMID 42212408): the interchangeability study reports PK, efficacy, safety and immunogenicity across repeated switches but no discontinuation or reversion, so under taxonomy v1 it is not switch-back evidence. Pending pharmacist review."
+    },
+    {
+      "ref": "Kritzinger J et al. World J Gastroenterol 2025",
+      "pmid": "41480329",
+      "doi": "10.3748/wjg.v31.i48.114355",
+      "year": 2025,
+      "design": "COH",
+      "outcomes": [
+        "EFF",
+        "PER",
+        "SWB",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "non-US",
+      "indication": "IBD (85% Crohn's)",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "retrospective observational study (EMR plus patient self-report for AEs)",
+      "design_fit": "exact",
+      "notes": "Biosimilar named in methods only (ustekinumab-stba / Steqeyma / CT-P43). Earlier CAG poster with the same title is on the Excluded sheet as a duplicate. Geography as labeled: Canada (Montreal). Verified: PMC article and wjgnet abstract read"
+    },
+    {
+      "ref": "Elms C et al. ECCO 2026 poster P0974",
+      "year": 2026,
+      "design": "COH",
+      "outcomes": [
+        "EFF",
+        "PRO"
+      ],
+      "population": "unclear",
+      "geography": "non-US",
+      "indication": "Crohn's disease",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "grey",
+      "design_verbatim": "single-centre prospective cohort",
+      "design_fit": "exact",
+      "title": "Single centre induction outcomes with biosimilar ustekinumab (Wezenla: ABP 654) in patients with Crohn's disease",
+      "notes": "abstract ECCO-JCC 2026;20(Suppl 1):jjaf231.1155.  Conference abstract. No DOI shown; supplement article id used as the matching key. Geography as labeled: UK (Southampton). Verified: hospitalhealthcare.com ECCO'26 report (Mar 2026) naming poster and supplement article id; abstract itself not read"
+    },
+    {
+      "ref": "Sharma E et al. ECCO 2026 poster P1139",
+      "year": 2026,
+      "design": "COH",
+      "outcomes": [
+        "EFF",
+        "PER",
+        "SWB",
+        "SAF"
+      ],
+      "population": "unclear",
+      "geography": "non-US",
+      "indication": "IBD (85% Crohn's)",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "grey",
+      "design_verbatim": "multicentre study (12 NHS sites; prospective vs retrospective not stated)",
+      "design_fit": "approximate",
+      "title": "Switching from ustekinumab originator to biosimilar: No adverse impact on inflammatory bowel disease control and well tolerated by patients in a UK multicentre study",
+      "notes": "abstract ECCO-JCC 2026;20(Suppl 1):jjaf231.1320.  n=545; Wezenla 77%, Pyzchiva 15%, Uzpruvo 8%. 2% reverted to originator. Geography as labeled: UK. Verified: hospitalhealthcare.com ECCO'26 report; abstract itself not read"
+    },
+    {
+      "ref": "Cripps S, Sanford J, Azzu H. ECCO 2026 poster P0646",
+      "year": 2026,
+      "design": "COH",
+      "outcomes": [
+        "SWB"
+      ],
+      "population": "unclear",
+      "geography": "non-US",
+      "indication": "IBD",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "grey",
+      "design_verbatim": "implementation study (pharmacy-led switch programme)",
+      "design_fit": "poor",
+      "title": "Implementing a biosimilar switch",
+      "notes": "abstract ECCO-JCC 2026;20(Suppl 1):jjaf231.827.  Title names no drug at all. Design does not fit the six codes: a service-implementation report. This is the case the design_fit field exists for. Geography as labeled: UK (Oxford). Verified: hospitalhealthcare.com ECCO'26 report; abstract itself not read"
+    },
+    {
+      "ref": "Obando C et al. Adv Ther 2020",
+      "pmid": "32193810",
+      "doi": "10.1007/s12325-020-01276-3",
+      "year": 2020,
+      "design": "CLM",
+      "outcomes": [
+        "PER",
+        "HCRU"
+      ],
+      "population": "adult",
+      "geography": "US",
+      "indication": "Crohn's disease",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "real-world analysis (US administrative claims)",
+      "design_fit": "exact",
+      "notes": "Claims source taken from the paper's framing; a news digest summarised it as reducing costs, so COST may also belong. Geography as labeled: US. Verified: title and DOI from springer / figshare / PMC search results; PMID from an earlier reviewed citation list"
+    },
+    {
+      "ref": "Zhdanava M et al. Curr Med Res Opin 2024",
+      "pmid": "39104290",
+      "doi": "10.1080/03007995.2024.2388839",
+      "year": 2024,
+      "design": "CLM",
+      "outcomes": [
+        "HCRU"
+      ],
+      "population": "adult",
+      "geography": "US",
+      "indication": "ulcerative colitis",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "claims analysis, IQVIA PharMetrics Plus, IPTW",
+      "design_fit": "exact",
+      "notes": "Geography as labeled: US. Verified: Analysis Group page and Informa abstract read; PMID from the page's abstract link"
+    },
+    {
+      "ref": "Dermatology 2022;238(3):438-447 (US psoriasis biologic adherence)",
+      "pmid": "34710876",
+      "doi": "10.1159/000519176",
+      "year": 2022,
+      "design": "CLM",
+      "outcomes": [
+        "PER"
+      ],
+      "population": "adult",
+      "geography": "US",
+      "indication": "plaque psoriasis",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "retrospective cohort, IBM MarketScan commercial claims",
+      "design_fit": "exact",
+      "notes": "Verbatim says 'cohort' but the data are claims only: the exact cohort-vs-claims conflation the three-field fix targets. Geography as labeled: US. Verified: PubMed text version read (via fetch)"
+    },
+    {
+      "ref": "Leonardi C et al. Adv Ther 2022",
+      "doi": "10.1007/s12325-022-02155-9",
+      "year": 2022,
+      "design": "CLM",
+      "outcomes": [
+        "PER"
+      ],
+      "population": "adult",
+      "geography": "US",
+      "indication": "plaque psoriasis",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "retrospective cohort, IBM MarketScan, IPTW",
+      "design_fit": "exact",
+      "notes": "Ixekizumab-sponsored comparison; ustekinumab is a comparator arm. Geography as labeled: US. Verified: springer article page read"
+    },
+    {
+      "ref": "Mocci G et al. J Clin Med 2024;13(23):7192",
+      "doi": "10.3390/jcm13237192",
+      "year": 2024,
+      "design": "COH",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "adult",
+      "geography": "unclear",
+      "indication": "Crohn's disease",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "multicenter retrospective observational cohort",
+      "design_fit": "exact",
+      "notes": "Geography as labeled: unclear (Italian centres likely; not shown). Verified: index page read; PMCID from NCBI search result; DOI from the MDPI article URL (2077-0383/13/23/7192)"
+    },
+    {
+      "ref": "Parra RS et al. BMC Gastroenterol 2022",
+      "doi": "10.1186/s12876-022-02280-3",
+      "year": 2022,
+      "design": "COH",
+      "outcomes": [
+        "EFF",
+        "SAF"
+      ],
+      "population": "mixed",
+      "geography": "non-US",
+      "indication": "Crohn's disease",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "retrospective multicenter study",
+      "design_fit": "exact",
+      "notes": "Includes adolescents, so population = mixed. Geography as labeled: Brazil. Verified: index page read (ages 15-87)"
+    },
+    {
+      "ref": "STEP-CD study, Eur J Pediatr 2024",
+      "pmid": "38700692",
+      "doi": "10.1007/s00431-024-05588-2",
+      "year": 2024,
+      "design": "COH",
+      "outcomes": [
+        "EFF"
+      ],
+      "population": "pediatric",
+      "geography": "multinational",
+      "indication": "Crohn's disease",
+      "must_find": true,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "multicentre retrospective study",
+      "design_fit": "exact",
+      "notes": "Only pediatric study in the set; safety likely reported but not tagged until confirmed. Geography as labeled: multinational (check). Verified: DOI from springer PDF result; PMID 38700692 from index records (bvsalud, nlk.cz); abstract not read"
+    },
+    {
+      "ref": "Cichewicz A et al. Adv Ther 2023 (systematic review)",
+      "doi": "10.1007/s12325-023-02488-z",
+      "year": 2023,
+      "design": "SLR",
+      "outcomes": [
+        "COST",
+        "HCRU",
+        "PRO"
+      ],
+      "population": "adult",
+      "geography": "multinational",
+      "indication": "ulcerative colitis",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "systematic literature review (47 studies)",
+      "design_fit": "exact",
+      "notes": "Not scoreable for cells. Generic name only in the body: a title/abstract query cannot find it. Geography as labeled: US and Europe. Verified: springer PDF read"
+    },
+    {
+      "ref": "Cost-effectiveness of ustekinumab in Crohn's disease in Sweden, Cost Eff Resour Alloc 2018",
+      "doi": "10.1186/s12962-018-0114-y",
+      "year": 2018,
+      "design": "ECON",
+      "outcomes": [
+        "COST"
+      ],
+      "population": "adult",
+      "geography": "non-US",
+      "indication": "Crohn's disease",
+      "must_find": false,
+      "synonym_only": false,
+      "source_tier": "indexed",
+      "design_verbatim": "economic evaluation (model)",
+      "design_fit": "exact",
+      "notes": "Not scoreable for cells: a model is not an observation. A tool that files it under COST x COH is wrong but the cell is unknown, so it is not penalised. Geography as labeled: Sweden. Verified: NCBI PMC and BMC search results with this title and DOI"
+    }
+  ],
+  "true_gaps": [
+    {
+      "outcome": "EFF",
+      "design": "CLM",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "EFF",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "SAF",
+      "design": "CLM",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "SAF",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "IMM",
+      "design": "COH",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "IMM",
+      "design": "CLM",
+      "status": "confident_empty",
+      "notes": "Anti-drug antibodies and drug levels are lab measures that billing/dispensing records do not contain."
+    },
+    {
+      "outcome": "IMM",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "PER",
+      "design": "RCT",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "PER",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "SWB",
+      "design": "CLM",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "SWB",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "HCRU",
+      "design": "RCT",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "HCRU",
+      "design": "COH",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "HCRU",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "COST",
+      "design": "RCT",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "COST",
+      "design": "COH",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "COST",
+      "design": "CLM",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "COST",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "PRO",
+      "design": "RCT",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    },
+    {
+      "outcome": "PRO",
+      "design": "CLM",
+      "status": "confident_empty",
+      "notes": "Claims and dispensing data contain no patient-reported measures by construction (unless survey-linked, which would make it XS/COH)."
+    },
+    {
+      "outcome": "PRO",
+      "design": "XS",
+      "status": "unknown",
+      "notes": "engineer cannot stand behind an absence claim at all-indication scope"
+    }
+  ],
+  "notes": "STRAWMAN pending pharmacist review. Engineer-labeled 2026-11-18; only two cells are confident_empty (PRO x CLM, IMM x CLM, both structural). Study identifiers were verified via search results and publisher pages because PubMed was blocked from the build environment. Synonyms recorded for the search gold set: Stelara, CNTO 1275, ABP 654, Wezlana, Wezenla, CT-P43, Steqeyma, SB17, Pyzchiva, AVT04, Selarsdi, FYB202, Otulfi, Bmab 1200, Yesintek, DMB-3115, Imuldosa, Uzpruvo, ustekinumab-auub, ustekinumab-stba, ustekinumab-aekn, ustekinumab-ttwe, ustekinumab-aauz, ustekinumab-srlf, ustekinumab-kfce."
+}

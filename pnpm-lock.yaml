@@ -121,6 +121,9 @@ importers:
 
   packages/eval:
     dependencies:
+      '@egm/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
       '@egm/shared':
         specifier: workspace:*
         version: link:../shared

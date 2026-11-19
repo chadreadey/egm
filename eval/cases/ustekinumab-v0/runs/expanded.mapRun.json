@@ -1,0 +1,395 @@
+{
+  "id": "simulated-expanded",
+  "created_at": "2026-11-18T00:00:00Z",
+  "input": {
+    "subjects": [
+      "ustekinumab"
+    ],
+    "context": "SIMULATED retrieval: PubMed + ClinicalTrials.gov + conference abstracts; generic OR brand/biosimilar/suffixed names; letter filter + title dedupe; same classifier."
+  },
+  "taxonomy_version": "v1",
+  "pipeline_version": "standalone-simulation",
+  "model_id": "title-keyword-regex (not an LLM)",
+  "prompt_hashes": {},
+  "queries": [],
+  "candidates_count": 21,
+  "included_count": 19,
+  "studies": [
+    {
+      "id": "expanded-0",
+      "pmid": "27959607",
+      "title": "Ustekinumab as Induction and Maintenance Therapy for Crohn's Disease",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-1",
+      "pmid": "31553833",
+      "title": "Ustekinumab as Induction and Maintenance Therapy for Ulcerative Colitis",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-2",
+      "pmid": "18486739",
+      "title": "Efficacy and safety of ustekinumab, a human interleukin-12/23 monoclonal antibody, in patients with psoriasis: 76-week results from a randomised, double-blind, placebo-controlled trial (PHOENIX 1)",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF",
+          "IMM"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-3",
+      "pmid": "23769296",
+      "title": "Efficacy and safety of ustekinumab in patients with active psoriatic arthritis: 1 year results of the phase 3, multicentre, double-blind, placebo-controlled PSUMMIT 1 trial",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-4",
+      "pmid": "37991693",
+      "doi": "10.1007/s40259-023-00630-5",
+      "nct_id": "NCT04673786",
+      "title": "Efficacy and safety of candidate biosimilar CT-P43 versus originator ustekinumab in moderate to severe plaque psoriasis (title partly from index pages)",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-5",
+      "doi": "10.1080/09546634.2024.2436607",
+      "title": "Biosimilar SB17 versus reference ustekinumab in moderate to severe plaque psoriasis after switching: phase 3 study results up to week 52",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "RCT",
+        "outcomes": [
+          "SWB"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-6",
+      "doi": "10.1093/bjd/ljag218",
+      "nct_id": "NCT04761627",
+      "title": "Repeated switching between biosimilar ABP 654 and reference ustekinumab in patients with moderate-to-severe plaque psoriasis (title truncated in source)",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-7",
+      "pmid": "41480329",
+      "doi": "10.3748/wjg.v31.i48.114355",
+      "title": "Clinical outcomes and drug sustainability after non-medical switch from ustekinumab originator to biosimilars in inflammatory bowel disease",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-8",
+      "title": "Single centre induction outcomes with biosimilar ustekinumab (Wezenla: ABP 654) in patients with Crohn's disease",
+      "source": "conference_abstracts",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-9",
+      "title": "Switching from ustekinumab originator to biosimilar: No adverse impact on inflammatory bowel disease control and well tolerated by patients in a UK multicentre study",
+      "source": "conference_abstracts",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "SAF",
+          "SWB"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-10",
+      "title": "Implementing a biosimilar switch",
+      "source": "conference_abstracts",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      }
+    },
+    {
+      "id": "expanded-11",
+      "pmid": "32193810",
+      "doi": "10.1007/s12325-020-01276-3",
+      "title": "Persistence, Dose Titration, and Health Care Resource Utilization Among Crohn's Disease Patients Treated With Ustekinumab: A Real-World Analysis in the United States",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "PER",
+          "HCRU"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-12",
+      "pmid": "39104290",
+      "doi": "10.1080/03007995.2024.2388839",
+      "title": "Comparison of real-world healthcare resource utilization among advanced therapy-naive and advanced therapy-experienced patients with ulcerative colitis initiated on ustekinumab or vedolizumab",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "HCRU"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-13",
+      "pmid": "34710876",
+      "doi": "10.1159/000519176",
+      "title": "Drug Adherence and Persistence of Patients with Moderate to Severe Psoriasis Treated with Biologic Medications in a US Commercially Insured Population",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "CLM",
+        "outcomes": [
+          "PER"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-14",
+      "doi": "10.1007/s12325-022-02155-9",
+      "title": "Real-World Biologic Adherence, Persistence, and Monotherapy Comparisons in US Patients with Psoriasis: Results from IBM MarketScan Databases",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "CLM",
+        "outcomes": [
+          "PER"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-15",
+      "doi": "10.3390/jcm13237192",
+      "title": "Long-Term Effectiveness and Safety of Ustekinumab in Crohn's Disease: Results from a Large Real-Life Cohort Study",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-16",
+      "doi": "10.1186/s12876-022-02280-3",
+      "title": "Long-term effectiveness and safety of ustekinumab in bio-naive and bio-experienced anti-tumor necrosis factor patients with Crohn's disease: a real-world multicenter Brazilian study (title end truncated in source)",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF",
+          "SAF"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-17",
+      "pmid": "38700692",
+      "doi": "10.1007/s00431-024-05588-2",
+      "title": "STEP-CD study: ustekinumab use in paediatric Crohn's disease - a multicentre retrospective study (title from index records)",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "COH",
+        "outcomes": [
+          "EFF"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-18",
+      "doi": "10.1186/s12962-018-0114-y",
+      "title": "Cost-effectiveness of ustekinumab in moderate to severe Crohn's disease in Sweden",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": true,
+        "reason": "included"
+      },
+      "classification": {
+        "design": "ECON",
+        "outcomes": [
+          "EFF",
+          "COST"
+        ],
+        "population": "unclear",
+        "geography": "unclear",
+        "indication": "unclear"
+      }
+    },
+    {
+      "id": "expanded-19",
+      "doi": "10.3748/wjg.v32.i19.117160",
+      "title": "Letter to the Editor: Missing mechanistic data and small inflammatory bowel disease cohorts... (truncated)",
+      "source": "pubmed",
+      "source_tier": "indexed",
+      "needs_review": false,
+      "screen": {
+        "include": false,
+        "reason": "publication type letter/comment"
+      }
+    },
+    {
+      "id": "expanded-20",
+      "title": "Clinical outcomes and drug sustainability after non-medical switch from ustekinumab originator to biosimilars in inflammatory bowel disease",
+      "source": "conference_abstracts",
+      "source_tier": "grey",
+      "needs_review": false,
+      "screen": {
+        "include": false,
+        "reason": "duplicate title"
+      }
+    }
+  ],
+  "gaps": [],
+  "research_agenda": [],
+  "status": "done",
+  "timings": {}
+}

@@ -57,8 +57,36 @@ export interface ScreenDecision {
   observations?: ScreenObservations;
 }
 
+/** What the classification model read off a record about its design (prompt-contracts-v2.md,
+ * "Classification"). Closed enums, `unclear` is the uncertainty channel. The design CODE is then
+ * derived from these by the classification sheet (designSheet.ts), never chosen by the model —
+ * so a "retrospective cohort" built on claims data lands in CLM by rule, not by the model's
+ * reading of the word "cohort". */
+export interface DesignObservations {
+  randomized_allocation: "yes" | "no" | "unclear";
+  synthesises_published_studies: "yes" | "no" | "unclear";
+  results_modelled: "yes" | "no" | "unclear";
+  data_source: "claims_or_pbm" | "registry_or_ehr" | "trial_collected" | "survey" | "published_literature" | "unclear";
+  has_followup: "yes" | "no" | "unclear";
+}
+
+/** How well the study's own design description fits the assigned code: `exact` (a clean sheet
+ * row), `approximate` (a sheet row written for a boundary case), `poor` (no row fit; the model's
+ * nearest code was used). */
+export type DesignFit = "exact" | "approximate" | "poor";
+
 export interface Classification {
   design: DesignCode;
+  /** The study's own words for its design, quoted from the title or abstract (three-field design,
+   * with `design` and `design_fit`). Absent on runs classified before the classification sheet. */
+  design_verbatim?: string;
+  design_fit?: DesignFit;
+  /** Classification-sheet row that produced `design` (e.g. "C-04"). */
+  design_rule?: string;
+  design_observations?: DesignObservations;
+  /** The model's own nearest-code pick. Used only when no sheet row fits (C-06), and kept for
+   * diagnostics: where it disagrees with `design`, the sheet overrode the model. */
+  design_model?: DesignCode;
   /** Non-empty. */
   outcomes: OutcomeCode[];
   confidence?: number;
@@ -275,6 +303,12 @@ export interface GoldStudy {
   synonym_only: boolean;
   source_tier: SourceTier;
   notes?: string;
+  /** Exact title. Used to match a run record only when the study carries no identifier at all
+   * (conference abstracts with no PMID, DOI or NCT id) — see score.ts. */
+  title?: string;
+  /** The study's own words for its design, and how well the gold `design` code fits them. */
+  design_verbatim?: string;
+  design_fit?: DesignFit;
 }
 
 export interface GoldGap {

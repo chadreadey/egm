@@ -13,6 +13,7 @@
     "lint": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@egm/pipeline": "workspace:*",
     "@egm/shared": "workspace:*",
     "exceljs": "^4.4.0"
   },
