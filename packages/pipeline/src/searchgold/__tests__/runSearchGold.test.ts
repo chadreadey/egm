@@ -9,6 +9,7 @@ import { loadTaxonomy } from "@egm/shared";
 import { createHttp } from "../../retrieval/http";
 import { loadBiosimilarFixture } from "../../synonyms/purpleBook";
 import { runSearchGoldCase } from "../runSearchGold";
+import { DEFAULT_RETRIEVAL_CAP } from "../../retrieval/cap";
 
 const taxonomy = loadTaxonomy(JSON.parse(readFileSync(new URL("../../../../../taxonomy/taxonomy_v1.json", import.meta.url), "utf8")));
 
@@ -60,7 +61,7 @@ describe("runSearchGoldCase", () => {
     const pubmed = run.queries.filter((q) => q.source === "pubmed");
     expect(pubmed.length).toBeGreaterThan(0);
     for (const q of pubmed) {
-      expect(q.cap).toBe(300);
+      expect(q.cap).toBe(DEFAULT_RETRIEVAL_CAP); // the runner uses the pipeline default when no --cap is given (ADR-031)
       expect(q.hit_count).toBe(500);
       expect(q.gold_ids_within_cap).toEqual(["1"]);
       expect(q.gold_ids_reachable).toEqual(["1", "2"]);
