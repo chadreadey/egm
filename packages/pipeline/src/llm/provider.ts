@@ -112,13 +112,21 @@ const KIMI_GROQ: ProfileDefinition = {
   throughput: { batch_size: 4, concurrency: 1, tokens_per_minute: 8000 },
 };
 
+/** Screening calls in flight for the Claude profiles. Measured 2026-11-19 against the key's
+ * rate-limit headers (10,000 requests/min, 10M input tokens/min): a screening call is ~12 records
+ * and ~5k input tokens, so a 1,500-call run fits inside one minute's token budget at this
+ * concurrency, and the stage's wall-clock drops from about an hour to minutes on the largest
+ * gold-set drugs. 429s are retried with backoff and the provider's retry-after (callStructured.ts).
+ * See docs/superpowers/specs/2026-11-19-screening-concurrency-and-deploy-design.md. */
+const CLAUDE_CONCURRENCY = 32;
+
 const CLAUDE: ProfileDefinition = {
   id: "claude",
   label: "Claude Sonnet 5",
   kind: "anthropic",
   resolveModel: (env) => env.EGM_ANTHROPIC_MODEL ?? "claude-sonnet-5",
   keyEnvVar: "ANTHROPIC_API_KEY",
-  throughput: { batch_size: 12, concurrency: 4 },
+  throughput: { batch_size: 12, concurrency: CLAUDE_CONCURRENCY },
 };
 
 const CLAUDE_OPUS: ProfileDefinition = {
@@ -127,7 +135,7 @@ const CLAUDE_OPUS: ProfileDefinition = {
   kind: "anthropic",
   resolveModel: (env) => env.EGM_ANTHROPIC_OPUS_MODEL ?? "claude-opus-5",
   keyEnvVar: "ANTHROPIC_API_KEY",
-  throughput: { batch_size: 12, concurrency: 4 },
+  throughput: { batch_size: 12, concurrency: CLAUDE_CONCURRENCY },
 };
 
 /** The cheap seat. Screening is a per-record lookup over thousands of abstracts — the stage
@@ -141,7 +149,7 @@ const CLAUDE_HAIKU: ProfileDefinition = {
   kind: "anthropic",
   resolveModel: (env) => env.EGM_ANTHROPIC_HAIKU_MODEL ?? "claude-haiku-4-5",
   keyEnvVar: "ANTHROPIC_API_KEY",
-  throughput: { batch_size: 12, concurrency: 4 },
+  throughput: { batch_size: 12, concurrency: CLAUDE_CONCURRENCY },
 };
 
 const OPENAI: ProfileDefinition = {

@@ -107,3 +107,79 @@ describe("dedupe", () => {
     expect(dedupe([])).toEqual([]);
   });
 });
+
+describe("dedupe at the E-utilities cap (ADR-031 scale)", () => {
+  const WORDS = "randomised trial cohort registry switching biosimilar originator infliximab adalimumab persistence adherence outcomes safety immunogenicity pharmacokinetics real world retrospective prospective multicentre single centre paediatric adult patients psoriasis crohn colitis arthritis cost effectiveness budget impact claims analysis maintenance induction week year follow up remission response".split(" ");
+  /** Deterministic pseudo-random titles: varied length and wording, like a real result set. */
+  function titles(n: number): string[] {
+    // mulberry32: a 32-bit generator that stays exact in JS doubles (a naive LCG overflows
+    // 2^53 and starts repeating, which produced thousands of identical titles).
+    let seed = 12345 >>> 0;
+    const rnd = () => {
+      seed = (seed + 0x6d2b79f5) >>> 0;
+      let z = seed;
+      z = Math.imul(z ^ (z >>> 15), z | 1);
+      z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+      return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+    };
+    return Array.from({ length: n }, () => {
+      const len = 6 + Math.floor(rnd() * 9);
+      return Array.from({ length: len }, () => WORDS[Math.floor(rnd() * WORDS.length)]).join(" ");
+    });
+  }
+  function study(i: number, title: string, year: number | undefined): Study {
+    return { id: `s${i}`, pmid: String(30000000 + i), title, year, source: "pubmed", source_tier: "indexed", needs_review: false } as Study;
+  }
+  /** A copy with no identifier, so only the title rule can link it. */
+  function withoutPmid(s: Study, patch: Partial<Study>): Study {
+    const { pmid: _pmid, ...rest } = s;
+    return { ...rest, ...patch } as Study;
+  }
+  /** The pre-ADR-032 rule, all pairs, unbounded edit distance: the reference the fast path must match. */
+  function referenceDuplicateCount(studies: Study[]): number {
+    let dups = 0;
+    for (let i = 0; i < studies.length; i += 1) {
+      for (let j = i + 1; j < studies.length; j += 1) {
+        const a = studies[i] as Study;
+        const b = studies[j] as Study;
+        const years = a.year === undefined || b.year === undefined || a.year === b.year;
+        if (titleSimilarity(a.title, b.title) > 0.9 && years) dups += 1;
+      }
+    }
+    return dups;
+  }
+
+  it("keeps the fuzzy-title rule: a near-identical same-year title still collapses, a different one does not", () => {
+    const a = study(1, "Ustekinumab as induction and maintenance therapy for Crohn's disease", 2016);
+    const b = withoutPmid(study(2, "Ustekinumab as induction and maintenance therapy for Crohn's disease.", 2016), {});
+    expect(dedupe([a, b])).toHaveLength(1);
+    const c = withoutPmid(study(3, "A completely different observational cohort of drug Y in colitis", 2016), {});
+    expect(dedupe([a, c])).toHaveLength(2);
+    const d = { ...b, year: 2019 } as Study; // same title, different year, both indexed: distinct
+    expect(dedupe([a, d])).toHaveLength(2);
+  });
+
+  it("matches the all-pairs reference on varied titles, including planted near-duplicates and year-less records", () => {
+    const base = titles(400);
+    const studies = base.map((title, i) => study(i, title, i % 7 === 0 ? undefined : 2010 + (i % 12)));
+    // Plant near-duplicates: tiny edits, same year, no shared identifier.
+    for (let k = 0; k < 20; k += 1) {
+      const src = studies[k * 15] as Study;
+      studies.push(withoutPmid(src, { id: `dup${k}`, title: `${src.title}s` }));
+    }
+    const out = dedupe(studies);
+    expect(studies.length - out.length).toBe(referenceDuplicateCount(studies));
+    expect(studies.length - out.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it("dedupes 6,000 varied candidates well inside the API healthcheck window", () => {
+    const studies = titles(6000).map((title, i) => study(i, title, 2008 + (i % 18)));
+    const start = Date.now();
+    const out = dedupe(studies);
+    const ms = Date.now() - start;
+    expect(out.length).toBeGreaterThan(5900);
+    // The unbounded all-pairs version blocked the event loop for minutes at this size; Railway's
+    // healthcheck timeout is 30 s. Generous bound so slow CI runners don't flake.
+    expect(ms).toBeLessThan(5_000);
+  });
+});

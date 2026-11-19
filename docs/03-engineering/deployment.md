@@ -49,17 +49,18 @@ injects variables directly). `.env` / `node --env-file` stays a `pnpm dev`-only 
 ## CI → deploy gate
 
 `.github/workflows/ci.yml` runs on every push and PR (typecheck/lint/test) and is the
-pass/fail signal shown on commits and PRs — untouched by this change.
+pass/fail signal shown on commits and PRs.
 
-`.github/workflows/deploy.yml` runs on push to `main`: it repeats the same checks in a `check`
-job, then a `deploy` job (`needs: check`) runs `railway up` via the Railway CLI, gated on
-`RAILWAY_TOKEN` and `RAILWAY_SERVICE` (GitHub Actions secrets).
+Deploys run through **Railway's GitHub integration** on the `egm` service, with its **Wait for
+CI** setting on (Settings → Source). Railway then deploys a push to `main` only after the repo's
+GitHub check suites (`ci.yml`) pass, so CI is the single gate and Railway is the single trigger.
 
-We deploy with the Railway CLI from Actions rather than Railway's built-in GitHub integration
-on purpose: Railway's own integration deploys on every push to `main` regardless of CI status,
-which would give two independent deploy triggers — a race, and a way for a red build to ship
-anyway. Driving `railway up` from the Actions job that already ran the checks makes `check` the
-single, unambiguous gate. Do not also enable Railway's GitHub auto-deploy for this service.
+History: until 2026-11-19 the repo deployed with the Railway CLI from an Actions job
+(`deploy.yml`, now removed), on the argument that Railway's integration would ship red builds.
+"Wait for CI" removes that objection, and the Actions path had been failing since 2026-10-26 on
+an expired `RAILWAY_TOKEN`, so production sat three weeks behind `main` without anyone noticing
+(ADR-032). There is no token to rotate now; if deploys stop, look at the service's Deployments
+tab and its Source settings, not at GitHub secrets.
 
 ## Rollback
 
@@ -79,11 +80,8 @@ Because SQLite lives on the volume, rolling back the app image does not touch ex
 3. Set the environment variables above on the service (at minimum: one model provider key,
    `EGM_DB_PATH=/data/egm.db`; `EGM_CACHE_DIR=/data/cache` if you want the retrieval cache to
    persist too).
-4. Create a Railway API token (Account Settings → Tokens, or a project-scoped token) and note
-   the service name; add them to the GitHub repo as Actions secrets `RAILWAY_TOKEN` and
-   `RAILWAY_SERVICE`.
-5. Do **not** enable Railway's GitHub push integration for this service — `deploy.yml` is the
-   only deploy path (see "CI → deploy gate" above).
+4. Connect the GitHub repo as the service's source (branch `main`) and turn on **Wait for CI** in
+   Settings → Source. No GitHub Actions secrets are needed.
 
 ## What's explicitly NOT here yet
 

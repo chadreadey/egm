@@ -431,3 +431,22 @@ the real price of recall. The provenance panel's "capped" marker now means PubMe
 more, which is rare and worth a reader's attention. EGM-38 (adaptive stopping by screening yield)
 is the principled way to spend less than the ceiling and is unchanged by this.
 
+## ADR-032 · Screening concurrency is set from the provider's measured limits; Railway deploys from GitHub, gated on CI
+**Context:** ADR-031 made a large biologic screen ~18,000 records; screening ran four model
+calls at a time, so the stage took on the order of an hour, and the product needs live-demo
+speed. The Anthropic key's rate-limit headers, read on 2026-11-19, allow 10,000 requests and
+10M input tokens per minute; a 1,500-call screen is ~7.5M input tokens. The alternative,
+stopping a relevance-ordered query early once includes dry up (EGM-38), was checked against the
+search gold set: gold studies sit as deep as rank 8,265 of 10,452 with gaps of thousands between
+hits, so yield is not a safe stopping signal on broad queries. Separately, production had not
+deployed since 2026-10-26: the Actions deploy job's `RAILWAY_TOKEN` was invalid, and the repo
+has since been connected to Railway directly. **Decision:** Claude profiles default to 32
+screening calls in flight (`EGM_CONCURRENCY` still overrides; batch size unchanged at 12); no
+adaptive stop. Railway's GitHub integration with "Wait for CI" is the single deploy path;
+`.github/workflows/deploy.yml` is removed. **Consequences:** The largest gold-set drug screens in
+minutes rather than an hour, with identical inclusions. Four queued runs at 32 each is 128 calls
+in flight, still inside the request limit; a lower provider tier would show as retried 429s in
+`timings.model_retries`, which is the signal to lower `EGM_CONCURRENCY`. EGM-38 stays open but
+needs a better relevance signal than PubMed's before it is safe. Deploys now depend on a Railway
+setting rather than a GitHub secret, and `deployment.md` says where to look when they stop.
+

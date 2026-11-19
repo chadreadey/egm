@@ -18,7 +18,7 @@ Layout: `apps/web` · `apps/api` · `packages/shared` · `packages/pipeline` · 
 ## Deploy
 
 One Railway service: the API (`apps/api`) also serves the built web app — no separate frontend
-host. `main` deploys only after CI (typecheck/lint/test) passes, via `.github/workflows/deploy.yml`
-using the Railway CLI. SQLite lives on a Railway volume mounted at `/data`.
+host. `main` deploys only after CI (typecheck/lint/test) passes, through Railway's GitHub
+integration with "Wait for CI" on. SQLite lives on a Railway volume mounted at `/data`.
 
 Full topology, env vars, and rollback steps: `docs/03-engineering/deployment.md`.

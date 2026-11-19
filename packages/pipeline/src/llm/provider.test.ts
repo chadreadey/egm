@@ -206,9 +206,9 @@ describe("createProfileClient — throughput", () => {
     expect(throughput).toEqual({ batch_size: 4, concurrency: 1, tokens_per_minute: 8000 });
   });
 
-  it("claude: batch_size 12, concurrency 4, no tokens_per_minute", () => {
+  it("claude: batch_size 12, concurrency 32 (ADR-032), no tokens_per_minute", () => {
     const { throughput } = createProfileClient({ ANTHROPIC_API_KEY: "sk-ant-fake" }, "claude");
-    expect(throughput).toEqual({ batch_size: 12, concurrency: 4 });
+    expect(throughput).toEqual({ batch_size: 12, concurrency: 32 });
     expect(throughput.tokens_per_minute).toBeUndefined();
   });
 
@@ -238,7 +238,7 @@ describe("createProfileClient — throughput", () => {
       { ANTHROPIC_API_KEY: "sk-ant-fake", EGM_BATCH_SIZE: "not-a-number", EGM_CONCURRENCY: "-1" },
       "claude",
     );
-    expect(throughput).toEqual({ batch_size: 12, concurrency: 4 });
+    expect(throughput).toEqual({ batch_size: 12, concurrency: 32 });
   });
 });
 

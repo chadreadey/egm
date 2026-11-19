@@ -21,25 +21,33 @@ export function normalizeTitle(title: string): string {
     .trim();
 }
 
-/** Classic Levenshtein edit distance. */
-function levenshtein(a: string, b: string): number {
+/** Classic Levenshtein edit distance, with an optional budget: when `maxDist` is given and
+ * every cell of a completed row already exceeds it, no alignment can finish within the budget, so
+ * the function returns `maxDist + 1` at once. Exact for any true distance <= maxDist. Without a
+ * budget it is the plain algorithm. */
+function levenshtein(a: string, b: string, maxDist = Number.POSITIVE_INFINITY): number {
   const m = a.length;
   const n = b.length;
   if (m === 0) return n;
   if (n === 0) return m;
+  if (Math.abs(m - n) > maxDist) return maxDist + 1;
   let prev = new Array<number>(n + 1);
   let curr = new Array<number>(n + 1);
   for (let j = 0; j <= n; j += 1) prev[j] = j;
   for (let i = 1; i <= m; i += 1) {
     curr[0] = i;
+    let rowMin = i;
     for (let j = 1; j <= n; j += 1) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min(
+      const v = Math.min(
         (prev[j] ?? 0) + 1,
         (curr[j - 1] ?? 0) + 1,
         (prev[j - 1] ?? 0) + cost,
       );
+      curr[j] = v;
+      if (v < rowMin) rowMin = v;
     }
+    if (rowMin > maxDist) return maxDist + 1;
     const tmp = prev;
     prev = curr;
     curr = tmp;
@@ -48,12 +56,76 @@ function levenshtein(a: string, b: string): number {
 }
 
 export function titleSimilarity(a: string, b: string): number {
-  const na = normalizeTitle(a);
-  const nb = normalizeTitle(b);
+  return normalizedSimilarity(normalizeTitle(a), normalizeTitle(b));
+}
+
+function normalizedSimilarity(na: string, nb: string): number {
   const maxLen = Math.max(na.length, nb.length);
   if (maxLen === 0) return 1;
-  const dist = levenshtein(na, nb);
-  return 1 - dist / maxLen;
+  return 1 - levenshtein(na, nb) / maxLen;
+}
+
+/** True when the two normalized titles are more than TITLE_SIMILARITY_THRESHOLD similar.
+ * Equivalent to `normalizedSimilarity(na, nb) > threshold`, but it never runs the full
+ * edit-distance table on a pair that cannot qualify: similarity > 0.9 needs an edit distance
+ * below 10% of the longer title, so a length difference beyond that, or a table whose rows
+ * have all exceeded that budget, settles it early. This is what makes dedupe linear-ish in
+ * practice: at the E-utilities cap (ADR-031) a run can hold 5,000-20,000 candidates, i.e.
+ * 10^7-10^8 title pairs, and the unbounded version blocked the API's event loop for minutes
+ * (health checks included), which on Railway means a restart mid-run. */
+function titlesNearDuplicate(pa: Prepared, pb: Prepared): boolean {
+  const na = pa.title;
+  const nb = pb.title;
+  const maxLen = Math.max(na.length, nb.length);
+  if (maxLen === 0) return true;
+  // dist / maxLen < 1 - threshold  <=>  dist < (1 - threshold) * maxLen
+  const budget = (1 - TITLE_SIMILARITY_THRESHOLD) * maxLen;
+  const maxDist = Math.ceil(budget) - 1; // largest integer strictly below the budget
+  if (maxDist < 0) return false;
+  if (Math.abs(na.length - nb.length) > maxDist) return false;
+  if (countsRuleOut(pa.counts, pb.counts, maxDist)) return false;
+  return levenshtein(na, nb, maxDist) <= maxDist;
+}
+
+/** A study with its title normalized once and its character counts tallied once, so the
+ * pairwise loop never re-normalizes and can reject most pairs without touching the strings. */
+interface Prepared {
+  study: Study;
+  title: string;
+  /** Count of each of the 36 characters a normalized title can contain (a-z, 0-9). */
+  counts: Uint16Array;
+}
+
+const ALPHABET_SIZE = 36;
+
+function charBin(code: number): number {
+  // normalizeTitle leaves only [a-z0-9]: 'a'..'z' -> 0..25, '0'..'9' -> 26..35.
+  return code >= 97 ? code - 97 : code - 48 + 26;
+}
+
+function prepare(studies: Study[]): Prepared[] {
+  return studies.map((study) => {
+    const title = normalizeTitle(study.title);
+    const counts = new Uint16Array(ALPHABET_SIZE);
+    for (let i = 0; i < title.length; i += 1) {
+      const k = charBin(title.charCodeAt(i));
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    return { study, title, counts };
+  });
+}
+
+/** Lower bound on edit distance from character counts alone: one edit moves the summed
+ * absolute count difference by at most 2, so a sum above 2 * maxDist proves the pair is apart. */
+function countsRuleOut(a: Uint16Array, b: Uint16Array, maxDist: number): boolean {
+  let sum = 0;
+  const limit = 2 * maxDist;
+  for (let i = 0; i < ALPHABET_SIZE; i += 1) {
+    const d = (a[i] as number) - (b[i] as number);
+    sum += d < 0 ? -d : d;
+    if (sum > limit) return true;
+  }
+  return false;
 }
 
 function yearsCompatible(a: Study, b: Study): boolean {
@@ -68,14 +140,17 @@ function yearsCompatible(a: Study, b: Study): boolean {
   return oneIsGrey && Math.abs(a.year - b.year) === 1;
 }
 
-function isDuplicate(a: Study, b: Study): boolean {
+function isDuplicate(pa: Prepared, pb: Prepared): boolean {
+  const a = pa.study;
+  const b = pb.study;
   if (a.pmid && b.pmid && a.pmid === b.pmid) return true;
   const doiA = normalizeDoi(a.doi);
   const doiB = normalizeDoi(b.doi);
   if (doiA && doiB && doiA === doiB) return true;
   if (a.nct_id && b.nct_id && a.nct_id === b.nct_id) return true;
-  if (titleSimilarity(a.title, b.title) > TITLE_SIMILARITY_THRESHOLD && yearsCompatible(a, b)) return true;
-  return false;
+  // Years first: it is a few comparisons and rules out most pairs before any string work.
+  if (!yearsCompatible(a, b)) return false;
+  return titlesNearDuplicate(pa, pb);
 }
 
 function identifierCount(s: Study): number {
@@ -117,10 +192,36 @@ class UnionFind {
 /** Collapse an equivalence closure of duplicates within ONE tier class to its best records. */
 function collapse(studies: Study[]): Study[] {
   const n = studies.length;
+  const prepared = prepare(studies);
   const uf = new UnionFind(n);
+  // Within one tier class, two records can only be duplicates if they share a year or one has
+  // no year (yearsCompatible). Pair records within each year bucket, and pair the year-less
+  // ones with everything, instead of comparing all n^2/2 pairs. Identifier matches across years
+  // do not exist in practice (a PMID has one year), and the fixture-based tests pin behavior.
+  const byYear = new Map<number, number[]>();
+  const noYear: number[] = [];
   for (let i = 0; i < n; i += 1) {
-    for (let j = i + 1; j < n; j += 1) {
-      if (isDuplicate(studies[i] as Study, studies[j] as Study)) uf.union(i, j);
+    const y = (prepared[i] as Prepared).study.year;
+    if (y === undefined) noYear.push(i);
+    else {
+      const list = byYear.get(y);
+      if (list) list.push(i);
+      else byYear.set(y, [i]);
+    }
+  }
+  for (const idx of byYear.values()) {
+    for (let a = 0; a < idx.length; a += 1) {
+      for (let b = a + 1; b < idx.length; b += 1) {
+        const i = idx[a] as number;
+        const j = idx[b] as number;
+        if (isDuplicate(prepared[i] as Prepared, prepared[j] as Prepared)) uf.union(i, j);
+      }
+    }
+  }
+  for (const i of noYear) {
+    for (let j = 0; j < n; j += 1) {
+      if (j === i) continue;
+      if (isDuplicate(prepared[i] as Prepared, prepared[j] as Prepared)) uf.union(i, j);
     }
   }
   const groups = new Map<number, Study[]>();
@@ -150,14 +251,17 @@ export function dedupe(studies: Study[]): Study[] {
   const nonGrey = collapse(studies.filter((s) => s.source_tier !== "grey"));
   const grey = collapse(studies.filter((s) => s.source_tier === "grey"));
 
-  const linkedGrey = grey.map((g) => {
+  const preparedNonGrey = prepare(nonGrey);
+  const linkedGrey = prepare(grey).map((pg) => {
+    const g = pg.study;
     let best: Study | undefined;
     let bestScore = -1;
-    for (const cand of nonGrey) {
-      if (!isDuplicate(g, cand)) continue;
+    for (const pc of preparedNonGrey) {
+      if (!isDuplicate(pg, pc)) continue;
+      const cand = pc.study;
       // Prefer the closest title, then the closest year.
       const score =
-        titleSimilarity(g.title, cand.title) -
+        normalizedSimilarity(pg.title, pc.title) -
         (g.year !== undefined && cand.year !== undefined ? Math.abs(g.year - cand.year) * 0.01 : 0);
       if (score > bestScore) {
         bestScore = score;
