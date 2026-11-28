@@ -16,7 +16,6 @@ Every document is written so a ticket or PR can be lifted from it with minimal r
 - `03-engineering/` — stack, API contracts, reliability, security. PR reviewers check against these.
 - `04-roadmap/` — milestones M0→M4 and a ticket-ready backlog (EGM-1 …) with acceptance criteria.
 - `05-process/` — ticket template, PR template, and the decision log (ADRs) seeded with choices already made.
-- `06-interviews/` — design-partner interview transcripts and their summaries.
 
 These docs live in the repository, beside the code they describe. A second standalone copy existed at
 `~/Downloads/egm-docs` and drifted apart from this one: it went stale on the engineering docs while
