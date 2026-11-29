@@ -20,6 +20,109 @@ So the design rule is that no gap is ever asserted by a model. A gap is an empty
 from classified records, and every cell can be traced back to the exact searches, the screening
 decision for each record and the reason given for it.
 
+## Architecture
+
+### The system
+
+One Docker container on Railway. The API serves the web app, runs jobs on an in-process queue,
+and keeps every run in SQLite on a persistent volume. The only things outside the box are the
+public data sources and the model provider.
+
+```mermaid
+flowchart TB
+    user(["Researcher in a browser"])
+
+    subgraph railway["Railway: one container, one process"]
+        direction LR
+        web["React SPA<br/>matrix, provenance, gap cards"]
+        api["Fastify API<br/>auth, rate limits,<br/>serves the SPA"]
+        queue["In-process job queue<br/>4 runs at a time"]
+        pipeline["Pipeline<br/>packages/pipeline"]
+        db[("SQLite<br/>runs + feedback,<br/>on a /data volume")]
+        cache[("Retrieval cache<br/>7-day TTL")]
+
+        web -- "POST /api/runs" --> api
+        api -- "SSE progress" --> web
+        api -- "enqueue" --> queue
+        queue -- "runPipeline()" --> pipeline
+        queue -- "save MapRun" --> db
+        api -- "read run" --> db
+        pipeline --- cache
+    end
+
+    subgraph external["External services"]
+        direction LR
+        rxnorm["RxNorm<br/>drug names"]
+        pubmed["PubMed<br/>NCBI E-utilities"]
+        ctgov["ClinicalTrials.gov<br/>API v2"]
+        llm["Model provider<br/>Claude by default;<br/>OpenAI, Groq, compatible"]
+    end
+
+    user --> web
+    pipeline --> rxnorm & pubmed & ctgov & llm
+
+    classDef ext fill:#eef2ff,stroke:#6366f1,color:#1e1b4b
+    classDef store fill:#f0fdf4,stroke:#16a34a,color:#052e16
+    class rxnorm,pubmed,ctgov,llm ext
+    class db,cache store
+```
+
+**A run, end to end:** the browser posts a drug name, the API queues the job and returns a run
+id, the browser subscribes to a Server-Sent Events stream for live stage progress, and the
+finished `MapRun` (studies, decisions, matrix, gaps, provenance) is written to SQLite as one
+record. Reopening a run later is a single read.
+
+### The pipeline
+
+**Green** boxes are plain code and give the same answer for the same input. **Orange** boxes
+call a model, and every model answer is checked against a schema before it is used. Two
+versioned files steer the run: the taxonomy (rows, columns and search terms of the matrix) and
+the prompts. Both are stamped on every stored run.
+
+```mermaid
+flowchart LR
+    drug(["Drug name"])
+    expand["1 · Expand names<br/>RxNorm + biosimilar list"]
+    retrieve["2 · Retrieve<br/>PubMed +<br/>ClinicalTrials.gov"]
+    screen["3 · Screen<br/>include / exclude<br/>+ one-line reason"]
+    classify["4 · Classify<br/>design, outcomes,<br/>population, geography"]
+    matrix["5 · Build matrix<br/>empty cell = gap"]
+    synth["6 · Synthesize<br/>up to 3 gap write-ups"]
+    agenda["Research agenda<br/>quotes from reviews"]
+    run[("MapRun<br/>+ provenance")]
+
+    drug --> expand --> retrieve --> screen --> classify --> matrix --> synth --> run
+    classify --> agenda --> run
+
+    classDef code fill:#dcfce7,stroke:#16a34a,color:#052e16
+    classDef model fill:#ffedd5,stroke:#ea580c,color:#431407
+    classDef data fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    class expand,retrieve,matrix code
+    class screen,classify,synth,agenda model
+    class drug,run data
+```
+
+### Design choices worth knowing
+
+- **No model decides that a gap exists.** A gap is an empty cell, computed by a pure function
+  over classified records. Models read abstracts and answer from a closed list, and the final
+  step only writes up cells the code has already found empty.
+- **Search is deterministic.** Queries are built in code from drug synonyms and the taxonomy's
+  outcome terms, not written by a model, so the exact search string is stored and can be rerun.
+- **Every model call goes through one validation path:** parse, unwrap a code fence, salvage the
+  valid records, re-ask once with the validator's error, then park the batch for review. A run
+  that loses records says how many, and the write-up step refuses to claim absences when too
+  much of the corpus went unread.
+- **Models are chosen per stage.** Screening reads thousands of abstracts and is where cost
+  lives, so it can be routed to a cheaper model (`EGM_PROFILE_SCREEN`); synthesis stays on the
+  stronger one. Each run records which model did which stage.
+- **Everything is versioned.** Taxonomy version, prompt hashes, pipeline version and the model
+  per stage are stamped on each run, so an old map can still be explained after the prompts
+  change.
+- **Deliberately one box.** A single process with SQLite and an in-memory queue is enough at
+  this scale and has nothing to operate. The known cost is that a run in flight is lost on a
+  restart; the next step up would be a durable queue and Postgres.
+
 ## How it works
 
 | Stage | What happens | Who decides |
